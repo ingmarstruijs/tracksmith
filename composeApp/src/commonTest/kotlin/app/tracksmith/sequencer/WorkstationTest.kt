@@ -1,0 +1,159 @@
+package app.tracksmith.sequencer
+
+import app.tracksmith.domain.Cell
+import app.tracksmith.domain.CellFormat
+import app.tracksmith.domain.PadMode
+import app.tracksmith.domain.Project
+import app.tracksmith.domain.Track
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class WorkstationTest {
+    @Test
+    fun demoPlaybackLightsKickAndHat() = runWs(Project.demo()) { ws ->
+        ws.play()
+        ws.onClockTick()
+        val state = ws.state.value
+        assertEquals(0, state.playheadRow)
+        assertEquals(setOf(0, 2), state.litPads)
+    }
+
+    @Test
+    fun fifthTickLightsKickSnareAndHat() = runWs(Project.demo()) { ws ->
+        ws.play()
+        repeat(5) { ws.onClockTick() }
+        assertEquals(4, ws.state.value.playheadRow)
+        assertEquals(setOf(0, 1, 2), ws.state.value.litPads)
+    }
+
+    @Test
+    fun padHitDoesNotWriteUntilRecord() = runWs { ws ->
+        ws.hitPad(0, 100)
+        assertEquals(Cell(), cell(ws, 0, 0))
+        assertTrue(0 in ws.state.value.litPads)
+    }
+
+    @Test
+    fun stepRecordWritesAndAdvances() = runWs { ws ->
+        ws.toggleRecord()
+        ws.hitPad(0, 0x64)
+        assertEquals("C-4 01 64 000", CellFormat.format(cell(ws, 0, 0)))
+        assertEquals(1, ws.state.value.cursorRow)
+        ws.hitPad(1, 0x40)
+        assertEquals("C-4 02 40 000", CellFormat.format(cell(ws, 1, 1)))
+        assertEquals(2, ws.state.value.cursorRow)
+    }
+
+    @Test
+    fun stepRecordWrapsThePattern() = runWs { ws ->
+        ws.toggleRecord()
+        ws.setCursor(0, 15)
+        ws.hitPad(0, 100)
+        assertEquals(0, ws.state.value.cursorRow)
+    }
+
+    @Test
+    fun liveRecordWritesThePlayhead() = runWs { ws ->
+        ws.toggleRecord()
+        ws.play()
+        ws.onClockTick()
+        ws.hitPad(3, 100)
+        assertEquals(4, cell(ws, 3, 0).instrument)
+        assertEquals(0, ws.state.value.cursorRow)
+    }
+
+    @Test
+    fun sixteenLevelsWritesAChromaticNote() = runWs { ws ->
+        ws.setPadMode(PadMode.SIXTEEN_LEVELS)
+        ws.setLevelSlot(2)
+        ws.setCursor(4, 0)
+        ws.toggleRecord()
+        ws.hitPad(3, 0x64)
+        assertEquals("D#4 03 64 000", CellFormat.format(cell(ws, 4, 0)))
+        assertEquals(1, ws.state.value.cursorRow)
+    }
+
+    @Test
+    fun patternTrigWhileStoppedSwitchesNow() = runWs { ws ->
+        ws.setPadMode(PadMode.PATTERN_TRIG)
+        ws.hitPad(3, 100)
+        assertEquals(3, ws.state.value.project.activePattern)
+        assertNull(ws.state.value.pendingPattern)
+    }
+
+    @Test
+    fun patternTrigWhilePlayingWaitsForTheNextRow() = runWs { ws ->
+        val marked = ws.state.value.project.withCell(
+            patternIndex = 1,
+            channel = 4,
+            row = 1,
+            cell = Cell(pitch = Track.DRUM_PITCH, instrument = 5, volume = 0x64, effect = 0),
+        )
+        ws.replaceProject(marked)
+        ws.play()
+        ws.onClockTick()
+        ws.requestPattern(1)
+        assertEquals(1, ws.state.value.pendingPattern)
+        assertEquals(0, ws.state.value.project.activePattern)
+        ws.onClockTick()
+        assertEquals(1, ws.state.value.project.activePattern)
+        assertNull(ws.state.value.pendingPattern)
+        assertEquals(1, ws.state.value.playheadRow)
+        assertTrue(4 in ws.state.value.litPads)
+    }
+
+    @Test
+    fun micSampleArmsASlot() = runWs { ws ->
+        ws.setPadMode(PadMode.MIC_SAMPLE)
+        ws.hitPad(5, 80)
+        assertEquals(5, ws.state.value.armedMicSlot)
+        assertEquals(Cell(), cell(ws, 5, 0))
+    }
+
+    @Test
+    fun patternLengthKeepsExistingNotes() = runWs(Project.demo()) { ws ->
+        ws.setPatternLength(32)
+        assertEquals(32, cellCount(ws))
+        assertEquals("C-4 01 64 000", CellFormat.format(cell(ws, 0, 0)))
+        ws.setPatternLength(16)
+        assertEquals(16, cellCount(ws))
+        assertEquals("C-4 01 64 000", CellFormat.format(cell(ws, 0, 0)))
+    }
+
+    @Test
+    fun keyboardWritesTheCursorCell() = runWs { ws ->
+        ws.enterPitch(49)
+        assertEquals(49, cell(ws, 0, 0).pitch)
+        assertEquals(1, cell(ws, 0, 0).instrument)
+        assertEquals(1, ws.state.value.cursorRow)
+        ws.clearCell()
+        assertEquals(Cell(), cell(ws, 0, 1))
+    }
+}
+
+private class ManualClock : SequencerClock {
+    override fun start(bpm: Int, onTick: () -> Unit) = Unit
+    override fun stop() = Unit
+    override fun setBpm(bpm: Int) = Unit
+}
+
+private fun runWs(project: Project = Project(), block: (Workstation) -> Unit) {
+    val workstation = Workstation(project.normalized(), ManualClock())
+    try {
+        block(workstation)
+    } finally {
+        workstation.close()
+    }
+}
+
+private fun cell(workstation: Workstation, channel: Int, row: Int): Cell {
+    val project = workstation.state.value.project
+    return project.patterns[project.activePattern].channels[channel].cells[row]
+}
+
+private fun cellCount(workstation: Workstation): Int {
+    val project = workstation.state.value.project
+    return project.patterns[project.activePattern].channels[0].cells.size
+}

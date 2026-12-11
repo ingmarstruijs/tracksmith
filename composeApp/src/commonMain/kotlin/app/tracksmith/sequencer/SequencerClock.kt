@@ -1,0 +1,21 @@
+package app.tracksmith.sequencer
+
+import app.tracksmith.domain.Track
+
+interface SequencerClock {
+    fun start(bpm: Int, onTick: () -> Unit)
+    fun stop()
+    fun setBpm(bpm: Int)
+    fun close() {
+        stop()
+    }
+}
+
+object RowTiming {
+    const val ROWS_PER_BEAT = 4
+
+    fun millis(bpm: Int): Long {
+        val safe = bpm.coerceIn(Track.MIN_BPM, Track.MAX_BPM)
+        return (60_000.0 / safe / ROWS_PER_BEAT).toLong().coerceAtLeast(1)
+    }
+}
