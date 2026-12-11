@@ -1,0 +1,31 @@
+---
+description: TRACKSMITH architecture, stack, and roadmap constraints
+alwaysApply: true
+---
+
+# TRACKSMITH
+
+`MANIFESTO.md` is the source of truth. Native offline workstation for desktop and Android. No subscriptions, no cloud inference, no browser runtime.
+
+## Stack
+
+- UI and domain live in Kotlin Multiplatform + Compose Multiplatform (`commonMain`). Platform code stays in `desktopMain` / `androidMain`.
+- Audio is `miniaudio` via JNI/C-interop: 48 kHz, 32-bit float. The sample clock comes from the native audio callback, never the UI thread.
+- MIDI is `javax.sound.midi` on desktop and `android.media.midi` on Android. Raw SysEx stays in platform drivers. First driver: Akai MPK Mini.
+- Projects and hardware profiles are `kotlinx-serialization-json` (`.tsm`). Sample picking uses FileKit (`.wav`).
+- Co-producer AI is on-device only. Android: MediaPipe LLM. Desktop: `llama.cpp` JNI (Gemma 3 / Qwen 2.5). No network calls for AI features.
+
+## Domain
+
+- 8 velocity-sensitive pads. Modes: `DRUM KIT`, `16 LEVELS`, `PATTERN TRIG`, `MIC SAMPLE`.
+- Tracker: 8 channels, 16/32/64 rows. Cell layout `NOTE | INST | VOL | FX`, hex notation `C-4 01 64 000`.
+- Ship a built-in 808-style synth so playback works with no samples loaded.
+
+## Build order
+
+Finish the current roadmap phase before starting the next:
+
+1. Compose UI, domain models, mock sequencer
+2. FileKit `.wav` loader and miniaudio engine
+3. `UniversalMidiManager`, MIDI Learn JSON profiles, `AkaiMpkMiniDriver`
+4. `LocalAiCoproducer` (humanize, extend, lyric-to-melody)
