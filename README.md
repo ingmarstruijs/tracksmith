@@ -1,16 +1,5 @@
 # TRACKSMITH
 
-> **No subscriptions. No cloud latency. No browser limitations.**  
-> A native, ultra-fast hardware-tracker workstation where **MPC pads**, **FastTracker II precision**, **universal MIDI/SysEx hardware**, and **100% offline Micro-AI** fuse into one.
-
-![Platform](https://shields.io)
-![Kotlin](https://shields.io)
-![UI](https://shields.io)
-![Audio](https://shields.io)
-![AI](https://shields.io)
-
----
-
 ## 🔥 Why TRACKSMITH?
 
 Modern DAWs drown musicians in endless menus, subscriptions, and mouse clicks. Browser-based beatmakers suffer from sandbox limits and audio/MIDI restrictions. 
