@@ -1,0 +1,320 @@
+package app.tracksmith.sequencer
+
+import app.tracksmith.audio.DrumSynth
+import app.tracksmith.domain.Cell
+import app.tracksmith.domain.CellFormat
+import app.tracksmith.domain.PadMode
+import app.tracksmith.domain.Project
+import app.tracksmith.domain.Track
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+data class WorkstationState(
+    val project: Project,
+    val cursorChannel: Int,
+    val cursorRow: Int,
+    val playheadRow: Int?,
+    val playing: Boolean,
+    val recording: Boolean,
+    val padMode: PadMode,
+    val levelSlot: Int,
+    val armedMicSlot: Int?,
+    val litPads: Set<Int>,
+    val pendingPattern: Int?,
+    val octave: Int,
+    val status: String,
+)
+
+class Workstation(
+    initial: Project,
+    private val clock: SequencerClock = MockSequencerClock(),
+    private val synth: DrumSynth = DrumSynth(),
+) {
+    private val mutex = Mutex()
+    private val flashScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var project: Project = initial.normalized()
+    private var cursorChannel: Int = 0
+    private var cursorRow: Int = 0
+    private var nextRow: Int = 0
+    private var playheadRow: Int? = null
+    private var playing: Boolean = false
+    private var recording: Boolean = false
+    private var padMode: PadMode = PadMode.DRUM_KIT
+    private var levelSlot: Int = 0
+    private var armedMicSlot: Int? = null
+    private var litPads: Set<Int> = emptySet()
+    private var pendingPattern: Int? = null
+    private var octave: Int = 4
+    private var status: String = "Ready"
+    private val flashToken = IntArray(Track.PADS)
+    private val _state = MutableStateFlow(snapshot())
+    val state: StateFlow<WorkstationState> = _state.asStateFlow()
+
+    fun play() {
+        val bpm = runBlocking {
+            mutex.withLock {
+                if (playing) return@withLock null
+                playing = true
+                nextRow = cursorRow.coerceIn(0, project.patternLength - 1)
+                status = "Playing"
+                publish()
+                project.bpm
+            }
+        } ?: return
+        clock.start(bpm) { onClockTick() }
+    }
+
+    fun stop() {
+        clock.stop()
+        update {
+            playing = false
+            playheadRow = null
+            pendingPattern = null
+            litPads = emptySet()
+            status = "Stopped"
+        }
+    }
+
+    fun togglePlay() {
+        val start = runBlocking { mutex.withLock { !playing } }
+        if (start) play() else stop()
+    }
+
+    fun toggleRecord() {
+        update {
+            recording = !recording
+            status = if (recording) "Record" else "Record off"
+        }
+    }
+
+    fun setBpm(bpm: Int) {
+        val clamped = bpm.coerceIn(Track.MIN_BPM, Track.MAX_BPM)
+        update {
+            project = project.copy(bpm = clamped).normalized()
+            status = "$clamped BPM"
+        }
+        clock.setBpm(clamped)
+    }
+
+    fun setPatternLength(rows: Int) {
+        update {
+            project = project.copy(patternLength = rows).normalized()
+            cursorRow = cursorRow.coerceIn(0, project.patternLength - 1)
+            nextRow = nextRow.coerceIn(0, project.patternLength - 1)
+            status = "${project.patternLength} rows"
+        }
+    }
+
+    fun requestPattern(index: Int) {
+        update { applyPatternRequest(index) }
+    }
+
+    fun setPadMode(mode: PadMode) {
+        update {
+            padMode = mode
+            status = mode.label
+        }
+    }
+
+    fun setLevelSlot(slot: Int) {
+        update { levelSlot = slot.coerceIn(0, Track.PADS - 1) }
+    }
+
+    fun nudgeOctave(delta: Int) {
+        update { octave = (octave + delta).coerceIn(0, 8) }
+    }
+
+    fun setCursor(channel: Int, row: Int) {
+        update {
+            cursorChannel = channel.coerceIn(0, Track.CHANNELS - 1)
+            cursorRow = row.coerceIn(0, project.patternLength - 1)
+        }
+    }
+
+    fun moveCursor(channels: Int, rows: Int) {
+        update {
+            cursorChannel = (cursorChannel + channels).mod(Track.CHANNELS)
+            cursorRow = (cursorRow + rows).mod(project.patternLength)
+        }
+    }
+
+    fun jumpToRow(row: Int) {
+        update { cursorRow = row.coerceIn(0, project.patternLength - 1) }
+    }
+
+    fun enterPitch(pitch: Int) {
+        update {
+            val instrument = (if (padMode == PadMode.SIXTEEN_LEVELS) levelSlot else cursorChannel) + 1
+            val row = cursorRow
+            write(cursorChannel, row, pitch, instrument, Track.DEFAULT_VOLUME)
+            synth.noteOn(instrument - 1, Track.DEFAULT_VOLUME, pitch)
+            cursorRow = (row + 1) % project.patternLength
+        }
+    }
+
+    fun clearCell() {
+        update {
+            project = project.withCell(project.activePattern, cursorChannel, cursorRow, Cell())
+            status = CellFormat.format(Cell())
+        }
+    }
+
+    fun hitPad(index: Int, velocity: Int) {
+        if (index !in 0 until Track.PADS) return
+        val vel = velocity.coerceIn(1, 127)
+        update {
+            when (padMode) {
+                PadMode.DRUM_KIT -> {
+                    light(index)
+                    synth.noteOn(index, vel, Track.DRUM_PITCH)
+                    if (recording) {
+                        val row = if (playing) playheadRow ?: cursorRow else cursorRow
+                        write(index, row, Track.DRUM_PITCH, index + 1, vel)
+                        if (!playing) cursorRow = (row + 1) % project.patternLength
+                        cursorChannel = index
+                    }
+                }
+                PadMode.SIXTEEN_LEVELS -> {
+                    light(index)
+                    val pitch = Track.DRUM_PITCH + index
+                    synth.noteOn(levelSlot, vel, pitch)
+                    if (recording) {
+                        val row = if (playing) playheadRow ?: cursorRow else cursorRow
+                        write(cursorChannel, row, pitch, levelSlot + 1, vel)
+                        if (!playing) cursorRow = (row + 1) % project.patternLength
+                    }
+                }
+                PadMode.PATTERN_TRIG -> applyPatternRequest(index)
+                PadMode.MIC_SAMPLE -> {
+                    armedMicSlot = index
+                    light(index)
+                    status = "MIC SAMPLE armed: slot ${index + 1}"
+                }
+            }
+        }
+    }
+
+    fun onClockTick() {
+        update {
+            if (!playing) return@update
+            pendingPattern?.let { index ->
+                project = project.copy(activePattern = index)
+                pendingPattern = null
+            }
+            val length = project.patternLength
+            val row = nextRow.mod(length)
+            playheadRow = row
+            val pads = mutableSetOf<Int>()
+            project.patterns[project.activePattern].channels.forEach { channel ->
+                val cell = channel.cells.getOrNull(row) ?: return@forEach
+                val pitch = cell.pitch
+                if (pitch != null && cell.instrument in 1..Track.PADS) {
+                    pads += cell.instrument - 1
+                    synth.noteOn(cell.instrument - 1, cell.volume.coerceAtLeast(1), pitch)
+                }
+            }
+            litPads = pads.toSet()
+            for (i in flashToken.indices) flashToken[i]++
+            nextRow = (row + 1) % length
+        }
+    }
+
+    fun replaceProject(loaded: Project) {
+        clock.stop()
+        update {
+            project = loaded.normalized()
+            playing = false
+            recording = false
+            playheadRow = null
+            cursorChannel = 0
+            cursorRow = 0
+            nextRow = 0
+            pendingPattern = null
+            litPads = emptySet()
+            status = "Opened ${project.name}"
+        }
+    }
+
+    fun setStatus(text: String) {
+        update { status = text }
+    }
+
+    fun close() {
+        clock.close()
+        flashScope.cancel()
+    }
+
+    private fun applyPatternRequest(index: Int) {
+        if (index !in 0 until Track.PATTERNS) return
+        if (playing) {
+            pendingPattern = index
+            status = "Pattern ${index + 1} on next row"
+        } else {
+            project = project.copy(activePattern = index)
+            pendingPattern = null
+            status = "Pattern ${index + 1}"
+        }
+    }
+
+    private fun write(channel: Int, row: Int, pitch: Int, instrument: Int, volume: Int) {
+        val safeRow = row.coerceIn(0, project.patternLength - 1)
+        val safeChannel = channel.coerceIn(0, Track.CHANNELS - 1)
+        val existing = project.patterns[project.activePattern].channels[safeChannel].cells[safeRow]
+        val cell = Cell(pitch, instrument, volume, existing.effect)
+        project = project.withCell(project.activePattern, safeChannel, safeRow, cell)
+        status = CellFormat.format(cell.clamped())
+    }
+
+    private fun light(pad: Int) {
+        litPads = litPads + pad
+        if (playing) return
+        val token = ++flashToken[pad]
+        flashScope.launch {
+            delay(90)
+            mutex.withLock {
+                if (flashToken[pad] != token) return@withLock
+                litPads = litPads - pad
+                publish()
+            }
+        }
+    }
+
+    private fun update(block: () -> Unit) {
+        runBlocking {
+            mutex.withLock {
+                block()
+                publish()
+            }
+        }
+    }
+
+    private fun publish() {
+        _state.value = snapshot()
+    }
+
+    private fun snapshot() = WorkstationState(
+        project = project,
+        cursorChannel = cursorChannel,
+        cursorRow = cursorRow,
+        playheadRow = playheadRow,
+        playing = playing,
+        recording = recording,
+        padMode = padMode,
+        levelSlot = levelSlot,
+        armedMicSlot = armedMicSlot,
+        litPads = litPads.toSet(),
+        pendingPattern = pendingPattern,
+        octave = octave,
+        status = status,
+    )
+}
