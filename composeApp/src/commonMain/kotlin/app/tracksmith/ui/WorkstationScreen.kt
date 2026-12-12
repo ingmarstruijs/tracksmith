@@ -50,9 +50,9 @@ fun TracksmithApp(store: ProjectStore) {
                     "rec" -> station.toggleRecord()
                 }
             },
-            onCutoff = station::setCutoff,
-            onStatus = station::setStatus,
-            onLearned = station::learned,
+            onCutoff = { value -> station.setCutoff(value) },
+            onStatus = { text -> station.setStatus(text) },
+            onLearned = { target -> station.learned(target) },
         )
         station = Workstation(Project.demo(), clock, engine, midi)
         midi.start()
