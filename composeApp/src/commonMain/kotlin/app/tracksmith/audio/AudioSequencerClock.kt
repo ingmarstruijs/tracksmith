@@ -13,11 +13,13 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
 class AudioSequencerClock(
-    private val synth: DrumSynth,
+    private val engine: VoiceEngine,
     private val output: PcmOutput,
 ) : SequencerClock {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val job: Job
+    private val job: Job?
+    private var mic: MicReader? = null
+    private val micBuffer = FloatArray(2048)
 
     @Volatile
     private var alive: Boolean = true
@@ -34,28 +36,25 @@ class AudioSequencerClock(
     @Volatile
     private var rowSamplesLeft: Int = 0
 
+    @Volatile
+    private var nativeMode: Int = 0
+
     init {
-        job = scope.launch {
-            val frames = 256
-            val mix = FloatArray(frames)
-            while (isActive && alive) {
-                var produced = 0
-                while (produced < frames) {
-                    if (ticking && rowSamplesLeft <= 0) {
-                        onTick?.invoke()
-                        rowSamplesLeft = samplesPerRow(bpm)
-                    }
-                    val count = if (ticking) {
-                        minOf(rowSamplesLeft, frames - produced)
-                    } else {
-                        frames - produced
-                    }
-                    synth.render(mix, produced, count)
-                    if (ticking) rowSamplesLeft -= count
-                    produced += count
+        nativeMode = startNativeAudio { input, rendered, frames ->
+            if (engine.isCapturing() && nativeMode == 2) engine.appendCapture(input, frames)
+            render(rendered, frames)
+        }
+        job = if (nativeMode == 0) {
+            scope.launch {
+                val mix = FloatArray(256)
+                while (isActive && alive) {
+                    pumpMicrophone()
+                    render(mix, mix.size)
+                    output.write(mix)
                 }
-                output.write(mix)
             }
+        } else {
+            null
         }
     }
 
@@ -77,9 +76,38 @@ class AudioSequencerClock(
     override fun close() {
         alive = false
         ticking = false
+        mic?.close()
+        mic = null
+        stopNativeAudio()
         output.close()
-        runBlocking { withTimeoutOrNull(500) { job.join() } }
+        runBlocking { withTimeoutOrNull(500) { job?.join() } }
         scope.cancel()
+    }
+
+    private fun pumpMicrophone() {
+        if (!engine.isCapturing()) {
+            mic?.close()
+            mic = null
+            return
+        }
+        if (mic == null) mic = openMicReader()
+        val count = mic?.poll(micBuffer) ?: 0
+        if (count > 0) engine.appendCapture(micBuffer, count)
+    }
+
+    private fun render(destination: FloatArray, frames: Int) {
+        var produced = 0
+        while (produced < frames) {
+            if (ticking && rowSamplesLeft <= 0) {
+                onTick?.invoke()
+                rowSamplesLeft = samplesPerRow(bpm)
+            }
+            val count = if (ticking) minOf(rowSamplesLeft, frames - produced) else frames - produced
+            if (count <= 0) break
+            engine.render(destination, produced, count)
+            if (ticking) rowSamplesLeft -= count
+            produced += count
+        }
     }
 }
 

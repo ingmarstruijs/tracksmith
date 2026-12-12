@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,8 +30,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tracksmith.domain.PadMode
 import app.tracksmith.domain.Track
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import io.github.vinceglb.filekit.name
+import io.github.vinceglb.filekit.readBytes
 import app.tracksmith.persist.ProjectStore
+import kotlinx.coroutines.launch
 import app.tracksmith.sequencer.Workstation
 import app.tracksmith.sequencer.WorkstationState
 
@@ -40,6 +47,19 @@ fun TransportBar(
     workstation: Workstation,
     store: ProjectStore,
 ) {
+    val scope = rememberCoroutineScope()
+    val wavPicker = rememberFilePickerLauncher(
+        type = FileKitType.File("wav"),
+    ) { file ->
+        if (file == null) return@rememberFilePickerLauncher
+        scope.launch {
+            val bytes = runCatching { file.readBytes() }.getOrNull()
+            if (bytes == null) workstation.setStatus("WAV read failed")
+            else workstation.loadWav(file.name, bytes)
+        }
+    }
+    val slot = if (state.padMode == PadMode.SIXTEEN_LEVELS) state.levelSlot else state.cursorChannel
+    val cutoff = state.project.slotSamples.find { it.slot == slot }?.cutoff ?: 127
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         verticalAlignment = Alignment.CenterVertically,
@@ -98,6 +118,18 @@ fun TransportBar(
         )
         ChassisKey(label = "+", active = false, onClick = { workstation.nudgeOctave(1) })
         Spacer(Modifier.width(8.dp))
+        ChassisKey(label = "WAV", active = false, onClick = { wavPicker.launch() })
+        ChassisKey(label = "MIDI", active = false, onClick = workstation::cycleMidi)
+        ChassisKey(label = "SYNC", active = false, onClick = workstation::syncHardware)
+        ChassisKey(label = "LEARN", active = state.learning != null, onClick = { workstation.learn("cutoff") })
+        ChassisKey(label = "CUT-", active = false, onClick = { workstation.setCutoff(cutoff - 8) })
+        Text(
+            cutoff.toString(),
+            color = Chassis.text,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 14.sp,
+        )
+        ChassisKey(label = "CUT+", active = false, onClick = { workstation.setCutoff(cutoff + 8) })
         ChassisKey(label = "SAVE", active = false, onClick = { save(workstation, store) })
         ChassisKey(label = "OPEN", active = false, onClick = { open(workstation, store) })
     }
