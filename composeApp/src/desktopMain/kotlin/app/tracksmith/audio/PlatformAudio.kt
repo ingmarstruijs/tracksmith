@@ -1,8 +1,10 @@
 package app.tracksmith.audio
 
+import java.io.File
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.SourceDataLine
+import javax.sound.sampled.TargetDataLine
 
 actual fun openPcmOutput(): PcmOutput = DesktopPcmOutput()
 
@@ -41,4 +43,55 @@ private class DesktopPcmOutput : PcmOutput {
     } catch (_: Exception) {
         null
     }
+}
+
+internal actual fun openMicReader(): MicReader? = try {
+    val format = AudioFormat(48_000f, 16, 1, true, false)
+    val line = AudioSystem.getTargetDataLine(format)
+    line.open(format, 4_096)
+    line.start()
+    DesktopMic(line)
+} catch (_: Exception) {
+    null
+}
+
+private class DesktopMic(private val line: TargetDataLine) : MicReader {
+    private val bytes = ByteArray(4096)
+
+    override fun poll(into: FloatArray): Int {
+        val available = line.available() / 2
+        if (available <= 0) return 0
+        val frames = minOf(available, into.size, bytes.size / 2)
+        val got = line.read(bytes, 0, frames * 2)
+        val count = got / 2
+        for (index in 0 until count) {
+            val value = (bytes[index * 2].toInt() and 0xFF) or ((bytes[index * 2 + 1].toInt() and 0xFF) shl 8)
+            val signed = if (value and 0x8000 != 0) value or -0x10000 else value
+            into[index] = signed / 32768f
+        }
+        return count
+    }
+
+    override fun close() {
+        line.stop()
+        line.flush()
+        line.close()
+    }
+}
+
+internal actual fun persistSample(slot: Int, wav: ByteArray): String? = try {
+    val dir = File(System.getProperty("user.home"), "Tracksmith/samples")
+    dir.mkdirs()
+    val file = File(dir, "slot-$slot.wav")
+    file.writeBytes(wav)
+    file.absolutePath
+} catch (_: Exception) {
+    null
+}
+
+internal actual fun readPersistedSample(path: String): ByteArray? = try {
+    val file = File(path)
+    if (file.isFile) file.readBytes() else null
+} catch (_: Exception) {
+    null
 }
