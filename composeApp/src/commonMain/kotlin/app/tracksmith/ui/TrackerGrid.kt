@@ -49,6 +49,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tracksmith.domain.CellFormat
@@ -58,6 +60,7 @@ import app.tracksmith.sequencer.Workstation
 import app.tracksmith.sequencer.WorkstationState
 
 private val RowLabel = 40.dp
+private val HeaderHeight = 58.dp
 
 @Composable
 fun TrackerGrid(
@@ -84,7 +87,7 @@ fun TrackerGrid(
             .background(Chassis.panel)
             .border(1.dp, Chassis.line, stage),
     ) {
-        val stretchedRow = (maxHeight - 44.dp) / rows
+        val stretchedRow = (maxHeight - HeaderHeight - 16.dp) / rows
         val rowHeight = if (stretchedRow > minRow) stretchedRow else minRow
         val stretchedCell = (maxWidth - RowLabel - 16.dp) / Track.CHANNELS
         val cellWidth = if (stretchedCell > 96.dp) stretchedCell else 96.dp
@@ -103,7 +106,7 @@ fun TrackerGrid(
                 }
                 .onKeyEvent { event -> handleKey(event, state, workstation) }
                 .pointerInput(cellWidth, rowHeight, rows) {
-                    val header = 32.dp.toPx()
+                    val header = HeaderHeight.toPx()
                     val label = RowLabel.toPx()
                     val cell = cellWidth.toPx()
                     val rowPx = rowHeight.toPx()
@@ -125,7 +128,7 @@ fun TrackerGrid(
                 .horizontalScroll(horizontal)
                 .verticalScroll(vertical),
         ) {
-            Row(Modifier.height(32.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.height(HeaderHeight), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "RW",
                     Modifier.width(RowLabel),
@@ -134,22 +137,7 @@ fun TrackerGrid(
                     fontSize = 11.sp,
                 )
                 state.project.kit.forEachIndexed { index, voice ->
-                    Column(Modifier.width(cellWidth)) {
-                        Box(
-                            Modifier
-                                .padding(end = 4.dp)
-                                .fillMaxWidth()
-                                .height(3.dp)
-                                .background(padAccent(index)),
-                        )
-                        Text(
-                            voice.short,
-                            color = padAccent(index),
-                            fontFamily = ChassisType.ui,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                            fontSize = 11.sp,
-                        )
-                    }
+                    TrackHead(state, index, voice.short, Modifier.width(cellWidth))
                 }
             }
             pattern.channels.first().cells.indices.forEach { row ->
@@ -208,6 +196,68 @@ fun TrackerGrid(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TrackHead(state: WorkstationState, index: Int, short: String, modifier: Modifier) {
+    val sample = state.project.slotSamples.find { it.slot == index }
+    val sampleName = sample?.name ?: "808"
+    val tune = (sample?.root ?: Track.DRUM_PITCH) - Track.DRUM_PITCH
+    val tuneLabel = if (tune > 0) "+$tune" else tune.toString()
+    val level = sample?.level ?: 127
+    val decay = sample?.decay ?: 127
+    val accent = padAccent(index)
+    val here = index == state.cursorChannel
+    val shape = RoundedCornerShape(6.dp)
+    val number = "%02d".format(index + 1)
+    ChassisTip(
+        "Pad $number, $sampleName. Level $level, tune $tuneLabel semitones, decay $decay. The knobs follow this pad while the cursor is in this column.",
+        modifier.padding(end = 4.dp),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(if (here) accent.copy(alpha = 0.16f) else Color.Transparent)
+                .padding(horizontal = 4.dp, vertical = 2.dp),
+        ) {
+            Box(Modifier.fillMaxWidth().height(3.dp).background(accent))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    number,
+                    color = accent,
+                    fontFamily = ChassisType.ui,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                )
+                Text(
+                    short,
+                    color = if (here) Chassis.text else accent,
+                    fontFamily = ChassisType.ui,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(start = 6.dp),
+                    maxLines = 1,
+                )
+            }
+            Text(
+                sampleName,
+                color = Chassis.text,
+                fontFamily = ChassisType.ui,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                "Lv $level · ${tuneLabel}st",
+                color = Chassis.muted,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
