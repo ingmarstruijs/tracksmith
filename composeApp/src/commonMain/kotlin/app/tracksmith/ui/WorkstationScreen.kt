@@ -56,6 +56,7 @@ fun TracksmithApp(store: ProjectStore) {
             onDevice = { name -> station.setMidiDevice(name) },
         )
         station = Workstation(Project.demo(), clock, engine, midi)
+        midi.follow(station.state.value.project.bpm, station.state.value.octave)
         midi.start()
         station
     }

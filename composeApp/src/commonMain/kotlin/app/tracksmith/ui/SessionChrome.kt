@@ -284,7 +284,7 @@ fun ToolDock(
         if (showTransportExtras) {
             DockBand(
                 title = "HARDWARE",
-                hint = "MIDI cycles the input. LEARN, then move a knob. SYNC writes pad notes to an MPK Mini 3.",
+                hint = "BPM and OCT write the MPK Mini 3. MIDI cycles the input. SYNC also writes the pad notes.",
             ) {
                 ChassisKey(label = "MIDI", active = false, onClick = workstation::cycleMidi)
                 ChassisKey(label = "SYNC", active = false, onClick = workstation::syncHardware)

@@ -18,6 +18,8 @@ class UniversalMidiManager(
     private var inputIndex = -1
     private var ramProgram: ByteArray? = null
     private var pendingSync = false
+    private var wantedBpm = 120
+    private var wantedOctave = 4
     private val transportArmed = mutableMapOf<String, Boolean>()
 
     fun start() {
@@ -55,7 +57,16 @@ class UniversalMidiManager(
             onStatus("Reading MPK")
             return
         }
-        writeRam(base)
+        writeRam(base, announce = true)
+    }
+
+    fun follow(bpm: Int, octave: Int) {
+        wantedBpm = bpm
+        wantedOctave = octave
+        val base = ramProgram ?: return
+        if (!AkaiMpkMiniDriver.isMk3(currentDevice())) return
+        if (AkaiMpkMiniDriver.hardwareMatches(base, bpm, octave)) return
+        writeRam(base, announce = false)
     }
 
     fun close() {
@@ -94,10 +105,13 @@ class UniversalMidiManager(
             val data = message.sysex ?: return
             if (AkaiMpkMiniDriver.isProgramDump(data)) {
                 ramProgram = data
-                if (pendingSync) {
-                    pendingSync = false
-                    writeRam(data)
-                }
+                val announce = pendingSync
+                val push = pendingSync || (
+                    AkaiMpkMiniDriver.isMk3(currentDevice()) &&
+                        !AkaiMpkMiniDriver.hardwareMatches(data, wantedBpm, wantedOctave)
+                    )
+                pendingSync = false
+                if (push) writeRam(data, announce)
             }
             return
         }
@@ -143,15 +157,15 @@ class UniversalMidiManager(
         return high && !was
     }
 
-    private fun writeRam(base: ByteArray) {
+    private fun writeRam(base: ByteArray, announce: Boolean) {
         val notes = IntArray(8) { pad ->
             profile.bindings.find { it.target == "pad:$pad" && it.kind == "note" }?.number ?: (36 + pad)
         }
         val cutoff = profile.bindings.find { it.target == "cutoff" && it.kind == "cc" }?.number ?: 70
-        val program = AkaiMpkMiniDriver.ramProgram(base, notes, cutoff) ?: return
+        val program = AkaiMpkMiniDriver.ramProgram(base, notes, cutoff, wantedBpm, wantedOctave) ?: return
         port.send(sysex(program))
         ramProgram = program
-        onStatus("Synced MPK RAM")
+        if (announce) onStatus("Synced MPK RAM")
     }
 
     private fun currentDevice(): String = port.inputs().getOrNull(inputIndex) ?: profile.device

@@ -11,6 +11,7 @@ import app.tracksmith.domain.Project
 import app.tracksmith.domain.SlotSample
 import app.tracksmith.domain.Track
 import app.tracksmith.vocal.VocalAccompaniment
+import app.tracksmith.midi.AkaiMpkMiniDriver
 import app.tracksmith.midi.UniversalMidiManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -149,11 +150,13 @@ class Workstation(
 
     fun setBpm(bpm: Int) {
         val clamped = bpm.coerceIn(Track.MIN_BPM, Track.MAX_BPM)
+        val shown = AkaiMpkMiniDriver.deviceBpm(clamped)
         update {
             project = project.copy(bpm = clamped).normalized()
-            status = "$clamped BPM"
+            status = if (shown == clamped) "$clamped BPM" else "$clamped BPM, MPK shows $shown"
         }
         clock.setBpm(clamped)
+        pushHardware()
     }
 
     fun setPatternLength(rows: Int) {
@@ -195,14 +198,28 @@ class Workstation(
     }
 
     fun nudgeOctave(delta: Int) {
-        update { octave = (octave + delta).coerceIn(0, 8) }
+        update {
+            octave = (octave + delta).coerceIn(0, 8)
+            status = octaveStatus(octave)
+        }
+        pushHardware()
     }
 
     fun setOctave(value: Int) {
         update {
             octave = value.coerceIn(0, 8)
-            status = "Octave $octave"
+            status = octaveStatus(octave)
         }
+        pushHardware()
+    }
+
+    private fun octaveStatus(value: Int): String {
+        val shown = AkaiMpkMiniDriver.deviceOctave(value)
+        return if (shown == value) "Octave $value" else "Octave $value, MPK stays at $shown"
+    }
+
+    private fun pushHardware() {
+        midi?.follow(state.value.project.bpm, state.value.octave)
     }
 
     fun setCursor(channel: Int, row: Int) {
@@ -262,6 +279,7 @@ class Workstation(
             playheadRow = null
             status = "Empty song. SLOT is one pattern. SONG is the bar order, still empty, so SLOT 01 loops."
         }
+        pushHardware()
     }
 
     fun pullRhythm() {

@@ -57,7 +57,44 @@ class MidiLearnTest {
         assertEquals(40, written[44].toInt() and 0xFF)
         assertEquals(47, written[65].toInt() and 0xFF)
         assertEquals(74, written[93].toInt() and 0xFF)
+        assertEquals(0, written[AkaiMpkMiniDriver.TEMPO].toInt() and 0xFF)
+        assertEquals(120, written[AkaiMpkMiniDriver.TEMPO + 1].toInt() and 0xFF)
+        assertEquals(4, written[AkaiMpkMiniDriver.KEYBED_OCTAVE].toInt() and 0xFF)
+        val fast = AkaiMpkMiniDriver.ramProgram(base, IntArray(8) { 36 + it }, 70, bpm = 128, keyOctave = 5)
+        kotlin.test.assertNotNull(fast)
+        assertEquals(1, fast[AkaiMpkMiniDriver.TEMPO].toInt() and 0xFF)
+        assertEquals(0, fast[AkaiMpkMiniDriver.TEMPO + 1].toInt() and 0xFF)
+        assertEquals(5, fast[AkaiMpkMiniDriver.KEYBED_OCTAVE].toInt() and 0xFF)
         assertEquals(9, AkaiMpkMiniDriver.queryRam().size)
+    }
+
+    @Test
+    fun programDumpReceivesTheAppTempoAndOctave() {
+        val port = FakeMidiPort()
+        val manager = UniversalMidiManager(
+            port = port,
+            store = MemoryProfileStore(),
+            onPad = { _, _ -> },
+            onNote = { _, _ -> },
+            onTransport = {},
+            onCutoff = {},
+            onStatus = {},
+            onLearned = {},
+        )
+        manager.follow(128, 5)
+        manager.start()
+        val dump = ByteArray(AkaiMpkMiniDriver.PROGRAM_BYTES)
+        dump[0] = 0xF0.toByte()
+        dump[1] = 0x47
+        dump[3] = 0x49
+        dump[4] = 0x67
+        dump[253] = 0xF7.toByte()
+        port.emit(MidiMessage(MidiKind.SYSEX, sysex = dump))
+        val sent = port.sent.last { it.kind == MidiKind.SYSEX }.sysex
+        kotlin.test.assertNotNull(sent)
+        assertEquals(1, sent[AkaiMpkMiniDriver.TEMPO].toInt() and 0xFF)
+        assertEquals(0, sent[AkaiMpkMiniDriver.TEMPO + 1].toInt() and 0xFF)
+        assertEquals(5, sent[AkaiMpkMiniDriver.KEYBED_OCTAVE].toInt() and 0xFF)
     }
 
     @Test

@@ -52,7 +52,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "MPK Mini",
-        "The header names the MIDI input. Pads on channel 10 play the eight pads, including the other pad banks. The keys write notes. K1 is the filter. MIDI cycles the input when the wrong port is open. SYNC speaks to an MPK Mini 3.",
+        "The header names the MIDI input. Pads on channel 10 play the eight pads, including the other pad banks. The keys write notes. BPM and OCT change the Mini 3 tempo and the keyboard octave, from 60 to 240 and octave 0 to 7. K1 is the filter. MIDI cycles the input. SYNC also writes the pad notes.",
     ),
     HelpTopic(
         "Look",
