@@ -65,6 +65,8 @@ class MidiLearnTest {
         assertEquals(1, fast[AkaiMpkMiniDriver.TEMPO].toInt() and 0xFF)
         assertEquals(0, fast[AkaiMpkMiniDriver.TEMPO + 1].toInt() and 0xFF)
         assertEquals(5, fast[AkaiMpkMiniDriver.KEYBED_OCTAVE].toInt() and 0xFF)
+        assertEquals(44, fast[AkaiMpkMiniDriver.BANK_B].toInt() and 0xFF)
+        assertEquals(51, fast[AkaiMpkMiniDriver.BANK_B + 21].toInt() and 0xFF)
         assertEquals(9, AkaiMpkMiniDriver.queryRam().size)
     }
 
@@ -102,20 +104,24 @@ class MidiLearnTest {
         val port = FakeMidiPort()
         val pads = mutableListOf<Int>()
         val notes = mutableListOf<Int>()
+        val slots = mutableListOf<Int>()
         val manager = UniversalMidiManager(
             port = port,
             store = MemoryProfileStore(),
             onPad = { pad, _ -> pads += pad },
             onNote = { pitch, _ -> notes += pitch },
+            onPattern = { slots += it },
             onTransport = {},
             onCutoff = {},
             onStatus = {},
             onLearned = {},
         )
         manager.start()
+        port.emit(MidiMessage(MidiKind.NOTE_ON, channel = 9, data1 = 36, data2 = 90))
         port.emit(MidiMessage(MidiKind.NOTE_ON, channel = 9, data1 = 44, data2 = 90))
         port.emit(MidiMessage(MidiKind.NOTE_ON, channel = 0, data1 = 44, data2 = 90))
         assertEquals(listOf(0), pads)
+        assertEquals(listOf(0), slots)
         assertEquals(listOf(44), notes)
     }
 

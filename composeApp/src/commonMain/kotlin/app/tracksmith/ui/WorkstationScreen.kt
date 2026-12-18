@@ -54,6 +54,7 @@ fun TracksmithApp(store: ProjectStore) {
             onStatus = { text -> station.setStatus(text) },
             onLearned = { target -> station.learned(target) },
             onDevice = { name -> station.setMidiDevice(name) },
+            onPattern = { index -> station.requestPattern(index) },
         )
         station = Workstation(Project.demo(), clock, engine, midi)
         midi.follow(station.state.value.project.bpm, station.state.value.octave)

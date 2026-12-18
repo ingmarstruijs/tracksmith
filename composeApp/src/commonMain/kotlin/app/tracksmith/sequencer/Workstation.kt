@@ -677,11 +677,11 @@ class Workstation(
         if (index !in 0 until Track.PATTERNS) return
         if (playing) {
             pendingPattern = index
-            status = "Pattern ${index + 1} on next row"
+            status = "Slot ${index + 1} on the next row"
         } else {
             project = project.copy(activePattern = index)
             pendingPattern = null
-            status = "Pattern ${index + 1}"
+            status = "Slot ${index + 1}"
         }
     }
 

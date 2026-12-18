@@ -13,9 +13,16 @@ object AkaiMpkMiniDriver {
         return name.contains("mini 3") || name.contains("mini3") || name.contains("mk3") || name.contains("mk 3")
     }
 
+    const val BANK_B = 68
+
     fun padFor(channel: Int, note: Int): Int? {
-        if (channel != 9 || note !in 36..99) return null
-        return (note - 36) % 8
+        if (channel != 9 || note !in 36..43) return null
+        return note - 36
+    }
+
+    fun slotFor(channel: Int, note: Int): Int? {
+        if (channel != 9 || note !in 44..51) return null
+        return note - 44
     }
 
     fun factoryProfile(device: String): HardwareProfile = HardwareProfile(
@@ -67,9 +74,12 @@ object AkaiMpkMiniDriver {
     fun hardwareMatches(program: ByteArray, bpm: Int, keyOctave: Int): Boolean {
         if (!isProgramDump(program)) return false
         val (high, low) = tempoBytes(bpm)
-        return u(program, KEYBED_OCTAVE) == deviceOctave(keyOctave) &&
-            u(program, TEMPO) == high &&
-            u(program, TEMPO + 1) == low
+        if (u(program, KEYBED_OCTAVE) != deviceOctave(keyOctave)) return false
+        if (u(program, TEMPO) != high || u(program, TEMPO + 1) != low) return false
+        for (pad in 0 until 8) {
+            if (u(program, BANK_B + pad * 3) != 44 + pad) return false
+        }
+        return true
     }
 
     fun ramProgram(
@@ -94,6 +104,7 @@ object AkaiMpkMiniDriver {
         for (pad in 0 until 8) {
             val note = padNotes.getOrElse(pad) { 36 + pad }
             if (note in 0..127) out[44 + pad * 3] = note.toByte()
+            out[BANK_B + pad * 3] = (44 + pad).toByte()
         }
         out[92] = 0
         out[93] = cutoffCc.coerceIn(0, 127).toByte()

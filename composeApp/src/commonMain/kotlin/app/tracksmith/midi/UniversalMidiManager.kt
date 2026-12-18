@@ -10,6 +10,7 @@ class UniversalMidiManager(
     private val onStatus: (String) -> Unit,
     private val onLearned: (String) -> Unit,
     private val onDevice: (String) -> Unit = {},
+    private val onPattern: (Int) -> Unit = {},
 ) {
     var profile: HardwareProfile = store.load() ?: HardwareProfile()
         private set
@@ -123,6 +124,13 @@ class UniversalMidiManager(
         if (learning != null && message.kind == MidiKind.CC) {
             bind(learning, "cc", message.channel, message.data1)
             return
+        }
+        if (message.kind == MidiKind.NOTE_ON && message.data2 > 0) {
+            val slot = AkaiMpkMiniDriver.slotFor(message.channel, message.data1)
+            if (slot != null) {
+                onPattern(slot)
+                return
+            }
         }
         val binding = profile.bindings.find { it.matches(message) }
         if (binding == null) {

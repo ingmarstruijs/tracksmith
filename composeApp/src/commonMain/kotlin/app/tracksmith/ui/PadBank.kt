@@ -77,7 +77,7 @@ fun PadBank(
             }
         }
         Text(
-            "VOCAL reads the wav on the current pad and writes a melody, a kick, a hat, a tone, and a chop. ASK is groove, extend, and lyric.",
+            "BANK A plays the kit. BANK B jumps to a slot: pad 01 is slot 01. While playing, the jump waits for the next row.",
             color = Chassis.muted,
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
