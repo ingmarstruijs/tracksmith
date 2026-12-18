@@ -76,13 +76,12 @@ fun PadBank(
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             PadMode.entries.forEach { mode ->
                 ChassisKey(
                     label = shortMode(mode),
                     active = state.padMode == mode,
                     onClick = { workstation.setPadMode(mode) },
-                    modifier = Modifier.weight(1f),
                     hint = padModeHelp(mode),
                 )
             }
