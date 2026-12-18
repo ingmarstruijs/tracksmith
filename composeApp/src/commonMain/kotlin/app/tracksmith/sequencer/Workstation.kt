@@ -144,6 +144,13 @@ class Workstation(
         update { octave = (octave + delta).coerceIn(0, 8) }
     }
 
+    fun setOctave(value: Int) {
+        update {
+            octave = value.coerceIn(0, 8)
+            status = "Octave $octave"
+        }
+    }
+
     fun setCursor(channel: Int, row: Int) {
         update {
             cursorChannel = channel.coerceIn(0, Track.CHANNELS - 1)
@@ -306,6 +313,16 @@ class Workstation(
             project = project.withSlotSample(sample)
             engine.setCutoff(slot, cutoff)
             status = "Cutoff $cutoff"
+        }
+    }
+
+    fun revise(next: Project, statusText: String) {
+        val normalized = next.normalized()
+        update {
+            project = normalized
+            cursorRow = cursorRow.coerceIn(0, project.patternLength - 1)
+            nextRow = nextRow.coerceIn(0, project.patternLength - 1)
+            status = statusText
         }
     }
 

@@ -1,36 +1,36 @@
 package app.tracksmith.ui
 
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.runtime.collectAsState
 import app.tracksmith.audio.AudioSequencerClock
 import app.tracksmith.audio.VoiceEngine
 import app.tracksmith.audio.openPcmOutput
 import app.tracksmith.domain.CellFormat
+import app.tracksmith.domain.Project
+import app.tracksmith.handoff.ProjectHandoff
+import app.tracksmith.handoff.projectHandoff
 import app.tracksmith.midi.UniversalMidiManager
 import app.tracksmith.midi.openMidiPort
 import app.tracksmith.midi.platformProfileStore
 import app.tracksmith.persist.ProjectStore
 import app.tracksmith.sequencer.Workstation
 import app.tracksmith.sequencer.WorkstationState
-import app.tracksmith.domain.Project
 
 @Composable
 fun TracksmithApp(store: ProjectStore) {
@@ -61,59 +61,107 @@ fun TracksmithApp(store: ProjectStore) {
     DisposableEffect(workstation) {
         onDispose { workstation.close() }
     }
-    ChassisTheme {
-        WorkstationScreen(workstation, store)
-    }
-}
-
-@Composable
-fun WorkstationScreen(workstation: Workstation, store: ProjectStore) {
-    val state by workstation.state.collectAsState()
-    Column(Modifier.fillMaxSize().padding(12.dp)) {
-        TransportBar(state, workstation, store)
-        Spacer(Modifier.height(10.dp))
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            if (maxWidth >= 980.dp) {
-                Row(Modifier.fillMaxSize()) {
-                    TrackerGrid(
-                        state = state,
-                        workstation = workstation,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    PadBank(
-                        state = state,
-                        workstation = workstation,
-                        modifier = Modifier.width(320.dp).fillMaxHeight(),
-                    )
-                }
-            } else {
-                Column(Modifier.fillMaxSize()) {
-                    TrackerGrid(
-                        state = state,
-                        workstation = workstation,
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    PadBank(
-                        state = state,
-                        workstation = workstation,
-                        modifier = Modifier.fillMaxWidth().height(340.dp),
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            statusLine(state),
-            color = Chassis.muted,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
+    val handoff = remember { projectHandoff() }
+    var lookName by rememberSaveable { mutableStateOf(ChassisLook.Amber.name) }
+    var touch by rememberSaveable { mutableStateOf(false) }
+    val look = ChassisLook.valueOf(lookName)
+    ChassisTheme(look = look, touchForced = touch) {
+        WorkstationScreen(
+            workstation = workstation,
+            store = store,
+            handoff = handoff,
+            look = look,
+            touch = touch,
+            onLook = { lookName = it.name },
+            onTouch = { touch = it },
         )
     }
 }
 
-private fun statusLine(state: WorkstationState): String {
+@Composable
+fun WorkstationScreen(
+    workstation: Workstation,
+    store: ProjectStore,
+    handoff: ProjectHandoff,
+    look: ChassisLook,
+    touch: Boolean,
+    onLook: (ChassisLook) -> Unit,
+    onTouch: (Boolean) -> Unit,
+) {
+    val state by workstation.state.collectAsState()
+    val doors = rememberProjectDoors(workstation, store, handoff)
+    val form = LocalFormFactor.current
+    var palette by remember { mutableStateOf(false) }
+    var pageName by rememberSaveable { mutableStateOf(PhonePage.Pads.name) }
+    val page = PhonePage.valueOf(pageName)
+    val effects = AcceleratorEffects(
+        setLook = onLook,
+        setTouch = onTouch,
+        setPage = { pageName = it.name },
+        save = doors.save,
+        open = doors.open,
+        carry = doors.carry,
+        catch = doors.catch,
+        wav = doors.wav,
+    )
+    Box(
+        Modifier
+            .fillMaxSize()
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                val command = event.isCtrlPressed || event.isMetaPressed
+                when {
+                    command && event.key == Key.K -> {
+                        palette = true
+                        true
+                    }
+                    palette && event.key == Key.Escape -> {
+                        palette = false
+                        true
+                    }
+                    else -> false
+                }
+            },
+    ) {
+        when (form) {
+            FormFactor.Phone -> PhoneBench(
+                state = state,
+                workstation = workstation,
+                doors = doors,
+                page = page,
+                look = look,
+                onPage = { pageName = it.name },
+                onLook = onLook,
+                onPalette = { palette = true },
+                effects = effects,
+            )
+            FormFactor.Tablet, FormFactor.Desktop -> BenchFrame(
+                state = state,
+                workstation = workstation,
+                doors = doors,
+                form = form,
+                look = look,
+                touch = touch,
+                onLook = onLook,
+                onTouch = onTouch,
+                onPalette = { palette = true },
+                effects = effects,
+            )
+        }
+        if (palette) {
+            CommandPalette(
+                onRun = { line ->
+                    val known = applyAccelerator(line, workstation, effects)
+                    if (!known) workstation.setStatus("No such command. Try humanize, carry, ptn 2.")
+                    palette = false
+                },
+                onDismiss = { palette = false },
+            )
+        }
+    }
+}
+
+fun statusLine(state: WorkstationState): String {
     val cell = state.project.patterns[state.project.activePattern]
         .channels[state.cursorChannel]
         .cells[state.cursorRow]
