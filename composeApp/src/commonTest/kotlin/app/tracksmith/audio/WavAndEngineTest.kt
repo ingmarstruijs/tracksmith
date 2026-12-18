@@ -191,4 +191,62 @@ class WavAndEngineTest {
             workstation.close()
         }
     }
+
+    @Test
+    fun darknessProtocolLoadsItsSamplesAndPlaysTheArrangement() {
+        val text = checkNotNull(
+            WavAndEngineTest::class.java.classLoader.getResourceAsStream("darkness-protocol.tsm"),
+        ).use { it.readBytes().decodeToString() }
+        val project = ProjectCodec.decode(text)
+        assertEquals("Darkness Protocol", project.name)
+        assertEquals(140, project.bpm)
+        assertEquals(32, project.patternLength)
+        assertEquals(28, project.chain.size)
+        assertEquals(8, project.slotSamples.size)
+
+        var tick: (() -> Unit)? = null
+        val clock = object : SequencerClock {
+            override fun start(bpm: Int, onTick: () -> Unit) {
+                assertEquals(140, bpm)
+                tick = onTick
+            }
+            override fun stop() { tick = null }
+            override fun setBpm(bpm: Int) = Unit
+        }
+        val engine = VoiceEngine()
+        val workstation = Workstation(Project(), clock, engine)
+        try {
+            workstation.replaceProject(project)
+            for (slot in project.slotSamples) {
+                val pcm = assertNotNull(engine.peek(slot.slot), slot.name)
+                assertTrue(pcm.any { abs(it) > 0.05f }, slot.name)
+            }
+            for ((slot, clip) in listOf(6 to "vocal-darkness", 7 to "vocal-adlib")) {
+                assertEquals("bundled:techno/$clip.wav", project.slotSamples[slot].path)
+                assertTrue(checkNotNull(engine.peek(slot)).size > 96_000, clip)
+            }
+
+            workstation.requestPlay()
+            val onTick = assertNotNull(tick)
+            val played = mutableSetOf<Int>()
+            val pcm = FloatArray(48_000 * 60 / (project.bpm * 4))
+            for ((bar, pattern) in project.chain.withIndex()) {
+                repeat(project.patternLength) { row ->
+                    onTick()
+                    val state = workstation.state.value
+                    assertEquals(bar, state.chainStep)
+                    assertEquals(pattern, state.project.activePattern)
+                    assertEquals(row, state.playheadRow)
+                    played += state.litPads
+                    engine.render(pcm, 0, pcm.size)
+                    if (state.litPads.isNotEmpty()) assertTrue(pcm.any { abs(it) > 0.01f })
+                }
+            }
+            assertEquals((0..7).toSet(), played)
+            onTick()
+            assertEquals(0, workstation.state.value.chainStep)
+        } finally {
+            workstation.close()
+        }
+    }
 }

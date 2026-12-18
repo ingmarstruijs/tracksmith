@@ -4,6 +4,144 @@
   "patternLength": 16,
   "patterns": [
     {
+      "name": "INTRO",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 114,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 98,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 104,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 108,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 52,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 56,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 50,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 54,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {
+              "pitch": 52,
+              "instrument": 7,
+              "volume": 108,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 45,
+              "instrument": 7,
+              "volume": 96,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 52,
+              "instrument": 8,
+              "volume": 96,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "BOOM",
       "channels": [
         {
@@ -20,20 +158,20 @@
             {},
             {},
             {},
-            {},
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 86,
+              "effect": 0
+            },
             {},
             {},
             {
               "pitch": 48,
               "instrument": 1,
-              "volume": 108,
+              "volume": 112,
               "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {}
+            }
           ]
         },
         {
@@ -45,7 +183,7 @@
             {
               "pitch": 48,
               "instrument": 2,
-              "volume": 116,
+              "volume": 118,
               "effect": 0
             },
             {},
@@ -60,20 +198,22 @@
               "instrument": 2,
               "volume": 120,
               "effect": 0
-            },
-            {},
-            {},
-            {}
+            }
           ]
         },
         {
           "cells": [
-            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 46,
+              "effect": 0
+            },
             {},
             {
               "pitch": 48,
               "instrument": 3,
-              "volume": 58,
+              "volume": 60,
               "effect": 0
             },
             {},
@@ -89,259 +229,14 @@
             {
               "pitch": 48,
               "instrument": 3,
-              "volume": 40,
+              "volume": 44,
               "effect": 0
             },
             {},
             {
               "pitch": 48,
               "instrument": 3,
-              "volume": 52,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 3,
-              "volume": 60,
-              "effect": 0
-            },
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {
-              "pitch": 36,
-              "instrument": 5,
-              "volume": 110,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {
-              "pitch": 34,
-              "instrument": 5,
-              "volume": 86,
-              "effect": 0
-            },
-            {},
-            {},
-            {
-              "pitch": 36,
-              "instrument": 5,
-              "volume": 96,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 6,
-              "volume": 54,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 6,
-              "volume": 48,
-              "effect": 0
-            },
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 8,
-              "volume": 30,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 8,
-              "volume": 28,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {}
-          ]
-        }
-      ]
-    },
-    {
-      "name": "HOOK",
-      "channels": [
-        {
-          "cells": [
-            {
-              "pitch": 48,
-              "instrument": 1,
-              "volume": 124,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 1,
-              "volume": 90,
-              "effect": 0
-            },
-            {},
-            {
-              "pitch": 48,
-              "instrument": 1,
-              "volume": 108,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 2,
-              "volume": 116,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 2,
-              "volume": 120,
-              "effect": 0
-            },
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 3,
-              "volume": 60,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 3,
-              "volume": 66,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 3,
-              "volume": 54,
+              "volume": 56,
               "effect": 0
             },
             {},
@@ -352,8 +247,7 @@
               "instrument": 3,
               "volume": 62,
               "effect": 0
-            },
-            {}
+            }
           ]
         },
         {
@@ -375,18 +269,17 @@
             {
               "pitch": 48,
               "instrument": 4,
-              "volume": 70,
+              "volume": 68,
               "effect": 0
-            },
-            {}
+            }
           ]
         },
         {
           "cells": [
             {
-              "pitch": 36,
+              "pitch": 40,
               "instrument": 5,
-              "volume": 110,
+              "volume": 112,
               "effect": 0
             },
             {},
@@ -395,45 +288,275 @@
             {},
             {},
             {
-              "pitch": 31,
+              "pitch": 38,
               "instrument": 5,
-              "volume": 84,
+              "volume": 92,
               "effect": 0
             },
             {},
             {},
             {},
             {
-              "pitch": 36,
+              "pitch": 40,
+              "instrument": 5,
+              "volume": 106,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 43,
+              "instrument": 5,
+              "volume": 96,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {
+              "pitch": 52,
+              "instrument": 7,
+              "volume": 104,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 45,
+              "instrument": 7,
+              "volume": 96,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 52,
+              "instrument": 8,
+              "volume": 88,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HOOK A",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 124,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 92,
+              "effect": 0
+            },
+            {},
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 114,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 118,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 122,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 62,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 66,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 58,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 64,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 74,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 40,
+              "instrument": 5,
+              "volume": 114,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 43,
               "instrument": 5,
               "volume": 96,
               "effect": 0
             },
             {},
             {},
+            {
+              "pitch": 45,
+              "instrument": 5,
+              "volume": 108,
+              "effect": 0
+            },
             {},
             {},
-            {}
+            {},
+            {
+              "pitch": 47,
+              "instrument": 5,
+              "volume": 94,
+              "effect": 0
+            }
           ]
         },
         {
           "cells": [
+            {
+              "pitch": 59,
+              "instrument": 6,
+              "volume": 98,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 57,
+              "instrument": 6,
+              "volume": 90,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 55,
+              "instrument": 6,
+              "volume": 96,
+              "effect": 0
+            },
             {},
             {},
             {},
+            {
+              "pitch": 52,
+              "instrument": 6,
+              "volume": 102,
+              "effect": 0
+            },
             {},
             {},
             {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
+            {
+              "pitch": 55,
+              "instrument": 6,
+              "volume": 92,
+              "effect": 0
+            }
           ]
         },
         {
@@ -441,7 +564,7 @@
             {
               "pitch": 52,
               "instrument": 7,
-              "volume": 78,
+              "volume": 108,
               "effect": 0
             },
             {},
@@ -452,64 +575,37 @@
             {},
             {},
             {
-              "pitch": 55,
+              "pitch": 45,
               "instrument": 7,
-              "volume": 72,
+              "volume": 102,
               "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
+            }
           ]
         },
         {
           "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
+            {
+              "pitch": 52,
+              "instrument": 8,
+              "volume": 92,
+              "effect": 0
+            }
           ]
         }
       ]
     },
     {
-      "name": "SWITCH",
+      "name": "HOOK B",
       "channels": [
         {
           "cells": [
             {
               "pitch": 48,
               "instrument": 1,
-              "volume": 120,
+              "volume": 124,
               "effect": 0
             },
             {},
-            {},
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 1,
-              "volume": 100,
-              "effect": 0
-            },
             {},
             {},
             {},
@@ -523,24 +619,26 @@
             },
             {},
             {},
-            {}
-          ]
-        },
-        {
-          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 114,
+              "effect": 0
+            },
             {},
             {},
             {},
             {},
             {
               "pitch": 48,
-              "instrument": 2,
-              "volume": 112,
+              "instrument": 1,
+              "volume": 86,
               "effect": 0
-            },
-            {},
-            {},
-            {},
+            }
+          ]
+        },
+        {
+          "cells": [
             {},
             {},
             {},
@@ -553,73 +651,76 @@
             },
             {},
             {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {
-              "pitch": 48,
-              "instrument": 3,
-              "volume": 40,
-              "effect": 0
-            },
+            {},
+            {},
             {},
             {},
             {},
             {
               "pitch": 48,
-              "instrument": 3,
-              "volume": 48,
+              "instrument": 2,
+              "volume": 122,
               "effect": 0
-            },
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 3,
-              "volume": 40,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 3,
-              "volume": 48,
-              "effect": 0
-            },
-            {},
-            {},
-            {}
+            }
           ]
         },
         {
           "cells": [
             {},
             {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 62,
+              "effect": 0
+            },
             {},
             {},
             {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 66,
+              "effect": 0
+            },
             {},
             {},
             {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 60,
+              "effect": 0
+            },
             {},
             {},
             {},
-            {},
-            {},
-            {},
-            {},
-            {}
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 66,
+              "effect": 0
+            }
           ]
+        },
+        {
+          "cells": []
         },
         {
           "cells": [
             {
-              "pitch": 34,
+              "pitch": 45,
+              "instrument": 5,
+              "volume": 112,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 47,
               "instrument": 5,
               "volume": 104,
               "effect": 0
@@ -627,65 +728,220 @@
             {},
             {},
             {},
+            {
+              "pitch": 43,
+              "instrument": 5,
+              "volume": 106,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 38,
+              "instrument": 5,
+              "volume": 98,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 62,
+              "instrument": 6,
+              "volume": 104,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 59,
+              "instrument": 6,
+              "volume": 94,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 57,
+              "instrument": 6,
+              "volume": 98,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 55,
+              "instrument": 6,
+              "volume": 96,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 52,
+              "instrument": 6,
+              "volume": 100,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 45,
+              "instrument": 7,
+              "volume": 106,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
             {},
             {},
             {},
             {},
             {
-              "pitch": 36,
+              "pitch": 47,
+              "instrument": 7,
+              "volume": 104,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 45,
+              "instrument": 8,
+              "volume": 92,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "BREAK",
+      "channels": [
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 44,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 44,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {
+              "pitch": 40,
               "instrument": 5,
+              "volume": 98,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 45,
+              "instrument": 5,
+              "volume": 94,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 64,
+              "instrument": 6,
               "volume": 96,
               "effect": 0
             },
             {},
             {},
             {},
-            {},
-            {},
             {
-              "pitch": 39,
-              "instrument": 5,
-              "volume": 80,
-              "effect": 0
-            },
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {
-              "pitch": 48,
+              "pitch": 62,
               "instrument": 6,
-              "volume": 64,
+              "volume": 92,
               "effect": 0
             },
             {},
             {},
             {},
+            {
+              "pitch": 59,
+              "instrument": 6,
+              "volume": 96,
+              "effect": 0
+            },
             {},
             {},
             {},
-            {},
-            {}
+            {
+              "pitch": 57,
+              "instrument": 6,
+              "volume": 90,
+              "effect": 0
+            }
           ]
         },
         {
           "cells": [
-            {},
-            {},
-            {},
-            {},
             {
               "pitch": 52,
               "instrument": 7,
-              "volume": 70,
+              "volume": 114,
               "effect": 0
             },
             {},
@@ -696,59 +952,56 @@
             {},
             {},
             {
-              "pitch": 55,
+              "pitch": 47,
               "instrument": 7,
-              "volume": 74,
+              "volume": 108,
               "effect": 0
-            },
-            {},
-            {},
-            {}
+            }
           ]
         },
         {
           "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
+            {
+              "pitch": 52,
+              "instrument": 8,
+              "volume": 106,
+              "effect": 0
+            }
           ]
         }
       ]
     },
     {
-      "name": "SPACE",
+      "name": "SWITCH",
       "channels": [
         {
           "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 122,
+              "effect": 0
+            },
             {},
             {},
             {},
             {},
             {},
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 104,
+              "effect": 0
+            },
             {},
             {},
             {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 110,
+              "effect": 0
+            }
           ]
         },
         {
@@ -760,7 +1013,7 @@
             {
               "pitch": 48,
               "instrument": 2,
-              "volume": 100,
+              "volume": 116,
               "effect": 0
             },
             {},
@@ -773,68 +1026,74 @@
             {
               "pitch": 48,
               "instrument": 2,
-              "volume": 108,
+              "volume": 120,
               "effect": 0
             },
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
             {},
             {},
             {
               "pitch": 48,
-              "instrument": 3,
-              "volume": 50,
+              "instrument": 2,
+              "volume": 78,
               "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
+            }
+          ]
+        },
+        {
+          "cells": [
             {
               "pitch": 48,
               "instrument": 3,
               "volume": 46,
               "effect": 0
             },
-            {}
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 54,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 54,
+              "effect": 0
+            }
           ]
         },
         {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
+          "cells": []
         },
         {
           "cells": [
             {
-              "pitch": 36,
+              "pitch": 47,
+              "instrument": 5,
+              "volume": 110,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 45,
               "instrument": 5,
               "volume": 100,
               "effect": 0
@@ -842,7 +1101,31 @@
             {},
             {},
             {},
+            {
+              "pitch": 43,
+              "instrument": 5,
+              "volume": 106,
+              "effect": 0
+            },
             {},
+            {},
+            {},
+            {
+              "pitch": 38,
+              "instrument": 5,
+              "volume": 96,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 55,
+              "instrument": 6,
+              "volume": 94,
+              "effect": 0
+            },
             {},
             {},
             {},
@@ -851,14 +1134,154 @@
             {},
             {},
             {
-              "pitch": 34,
-              "instrument": 5,
-              "volume": 80,
+              "pitch": 59,
+              "instrument": 6,
+              "volume": 98,
               "effect": 0
             },
             {},
             {},
-            {}
+            {},
+            {
+              "pitch": 62,
+              "instrument": 6,
+              "volume": 102,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 47,
+              "instrument": 7,
+              "volume": 106,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 52,
+              "instrument": 7,
+              "volume": 102,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 47,
+              "instrument": 8,
+              "volume": 90,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HOOK A",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 124,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 92,
+              "effect": 0
+            },
+            {},
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 114,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 118,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 122,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 62,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 66,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 58,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 64,
+              "effect": 0
+            }
           ]
         },
         {
@@ -877,8 +1300,95 @@
             {},
             {},
             {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 74,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 40,
+              "instrument": 5,
+              "volume": 114,
+              "effect": 0
+            },
             {},
-            {}
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 43,
+              "instrument": 5,
+              "volume": 96,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 45,
+              "instrument": 5,
+              "volume": 108,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 47,
+              "instrument": 5,
+              "volume": 94,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 59,
+              "instrument": 6,
+              "volume": 98,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 57,
+              "instrument": 6,
+              "volume": 90,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 55,
+              "instrument": 6,
+              "volume": 96,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 52,
+              "instrument": 6,
+              "volume": 102,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 55,
+              "instrument": 6,
+              "volume": 92,
+              "effect": 0
+            }
           ]
         },
         {
@@ -886,34 +1396,7 @@
             {
               "pitch": 52,
               "instrument": 7,
-              "volume": 84,
-              "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {
-              "pitch": 48,
-              "instrument": 8,
-              "volume": 34,
+              "volume": 108,
               "effect": 0
             },
             {},
@@ -924,676 +1407,71 @@
             {},
             {},
             {
-              "pitch": 48,
-              "instrument": 8,
-              "volume": 30,
+              "pitch": 45,
+              "instrument": 7,
+              "volume": 102,
               "effect": 0
-            },
-            {},
-            {},
-            {},
-            {},
-            {}
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 52,
+              "instrument": 8,
+              "volume": 92,
+              "effect": 0
+            }
           ]
         }
       ]
     },
     {
-      "name": "05",
+      "name": "OUTRO",
       "channels": [
         {
           "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 102,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {
+              "pitch": 52,
+              "instrument": 7,
+              "volume": 104,
+              "effect": 0
+            }
           ]
         },
         {
           "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        }
-      ]
-    },
-    {
-      "name": "06",
-      "channels": [
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        }
-      ]
-    },
-    {
-      "name": "07",
-      "channels": [
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        }
-      ]
-    },
-    {
-      "name": "08",
-      "channels": [
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
-          ]
-        },
-        {
-          "cells": [
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {}
+            {
+              "pitch": 52,
+              "instrument": 8,
+              "volume": 102,
+              "effect": 0
+            }
           ]
         }
       ]
@@ -1612,98 +1490,114 @@
   "slotSamples": [
     {
       "slot": 0,
-      "name": "boom kick",
+      "name": "dusty kick",
       "path": "bundled:boom/kick.wav",
-      "cutoff": 78,
+      "cutoff": 118,
       "root": 48,
       "level": 122,
-      "decay": 110
+      "decay": 127
     },
     {
       "slot": 1,
-      "name": "dust snare",
+      "name": "vinyl snare",
       "path": "bundled:boom/snare.wav",
-      "cutoff": 108,
+      "cutoff": 122,
       "root": 48,
-      "level": 112,
-      "decay": 110
+      "level": 108,
+      "decay": 127
     },
     {
       "slot": 2,
-      "name": "dust hat",
+      "name": "swung hat",
       "path": "bundled:boom/hat.wav",
-      "cutoff": 116,
+      "cutoff": 120,
       "root": 48,
-      "level": 78,
-      "decay": 110
+      "level": 64,
+      "decay": 127
     },
     {
       "slot": 3,
       "name": "open hat",
       "path": "bundled:boom/open.wav",
-      "cutoff": 110,
+      "cutoff": 118,
       "root": 48,
-      "level": 84,
-      "decay": 110
+      "level": 66,
+      "decay": 127
     },
     {
       "slot": 4,
-      "name": "round bass",
+      "name": "warm bass",
       "path": "bundled:boom/bass.wav",
-      "cutoff": 52,
-      "root": 36,
-      "level": 104,
-      "decay": 110
+      "cutoff": 96,
+      "root": 40,
+      "level": 106,
+      "decay": 127
     },
     {
       "slot": 5,
-      "name": "wood perc",
+      "name": "rhodes lead",
       "path": "bundled:boom/perc.wav",
-      "cutoff": 118,
-      "root": 48,
-      "level": 70,
-      "decay": 110
+      "cutoff": 120,
+      "root": 52,
+      "level": 92,
+      "decay": 127
     },
     {
       "slot": 6,
-      "name": "keys stab",
+      "name": "Em9 rhodes",
       "path": "bundled:boom/keys.wav",
-      "cutoff": 90,
+      "cutoff": 118,
       "root": 52,
-      "level": 88,
-      "decay": 110
+      "level": 100,
+      "decay": 127
     },
     {
       "slot": 7,
-      "name": "crackle",
+      "name": "soul Em pad",
       "path": "bundled:boom/crackle.wav",
-      "cutoff": 100,
-      "root": 48,
-      "level": 48,
-      "decay": 110
+      "cutoff": 112,
+      "root": 52,
+      "level": 80,
+      "decay": 127
     }
   ],
   "activePattern": 0,
   "chain": [
     0,
-    0,
     1,
     2,
-    0,
     3,
-    1
+    1,
+    2,
+    3,
+    4,
+    5,
+    2,
+    3,
+    2,
+    3,
+    0,
+    7
   ],
   "arrangements": [
     {
       "name": "Main",
       "bars": [
         0,
-        0,
         1,
         2,
-        0,
         3,
-        1
+        1,
+        2,
+        3,
+        4,
+        5,
+        2,
+        3,
+        2,
+        3,
+        0,
+        7
       ]
     }
   ],
