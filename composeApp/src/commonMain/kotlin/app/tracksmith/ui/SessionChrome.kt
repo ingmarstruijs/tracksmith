@@ -1,6 +1,7 @@
 package app.tracksmith.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -887,7 +888,7 @@ fun SongTitle(
 
 @Composable
 fun ArrangementDeck(state: WorkstationState, workstation: Workstation) {
-    val band = if (LocalFormFactor.current == FormFactor.Phone) 32.dp else 28.dp
+    val band = if (LocalFormFactor.current == FormFactor.Phone) 36.dp else 32.dp
     SongStrip(state, workstation, band, Modifier.fillMaxWidth())
 }
 
@@ -902,6 +903,8 @@ private fun SongStrip(
     val current = state.project.arrangements.getOrNull(state.project.arrangement)
     var confirmDelete by remember { mutableStateOf(false) }
     val phone = LocalFormFactor.current == FormFactor.Phone
+    val chain = state.project.chain
+    val barScroll = rememberScrollState()
     Column(modifier) {
         if (phone) {
             FlowRow(
@@ -911,7 +914,7 @@ private fun SongStrip(
             ) {
                 ArrangementControls(state, workstation, band) { confirmDelete = true }
             }
-            ArrangementBars(state, workstation, band, Modifier.fillMaxWidth().padding(top = 4.dp))
+            ArrangementBars(state, workstation, band, barScroll, Modifier.fillMaxWidth().padding(top = 4.dp))
         } else {
             Row(
                 Modifier.fillMaxWidth(),
@@ -919,8 +922,11 @@ private fun SongStrip(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 ArrangementControls(state, workstation, band) { confirmDelete = true }
-                ArrangementBars(state, workstation, band, Modifier.weight(1f))
+                ArrangementBars(state, workstation, band, barScroll, Modifier.weight(1f))
             }
+        }
+        if (chain.isNotEmpty()) {
+            ArrangementScrollbar(barScroll, Modifier.padding(top = 6.dp))
         }
         if (confirmDelete) {
             val title = current?.name ?: "this arrangement"
@@ -1055,6 +1061,7 @@ private fun ArrangementBars(
     state: WorkstationState,
     workstation: Workstation,
     band: Dp,
+    barScroll: ScrollState,
     modifier: Modifier = Modifier,
 ) {
     val chain = state.project.chain
@@ -1076,7 +1083,6 @@ private fun ArrangementBars(
             var dragging by remember { mutableStateOf<Int?>(null) }
             var hover by remember { mutableStateOf<Int?>(null) }
             var rowRect by remember { mutableStateOf<Rect?>(null) }
-            val barScroll = rememberScrollState()
             val scope = rememberCoroutineScope()
             var coast by remember { mutableStateOf<Job?>(null) }
             val edge = with(LocalDensity.current) { 56.dp.toPx() }
@@ -1127,7 +1133,6 @@ private fun ArrangementBars(
                     )
                 }
             }
-            ArrangementScrollbar(barScroll)
         }
     }
 }

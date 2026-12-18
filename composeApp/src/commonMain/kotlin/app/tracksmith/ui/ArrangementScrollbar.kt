@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -47,7 +48,7 @@ internal fun Modifier.wheelScrollHorizontally(state: ScrollState): Modifier =
     }
 
 @Composable
-internal fun ArrangementScrollbar(state: ScrollState) {
+internal fun ArrangementScrollbar(state: ScrollState, modifier: Modifier = Modifier) {
     val overflow = state.maxValue
     val viewport = state.viewportSize
     // maxValue is Int.MAX_VALUE until the scroll container has been measured.
@@ -59,14 +60,14 @@ internal fun ArrangementScrollbar(state: ScrollState) {
     val interactions = remember { MutableInteractionSource() }
     val hovered by interactions.collectIsHoveredAsState()
     val dragging by interactions.collectIsDraggedAsState()
-    val thumb = if (hovered || dragging) Chassis.amber else Chassis.muted
-    val track = Chassis.line
+    val thumb = if (hovered || dragging) ScrollThumbHot else ScrollThumb
+    val track = Chassis.void
     val dragState = rememberDraggableState { delta ->
         state.dispatchRawDelta(geometry.scrollDelta(delta))
     }
 
     Box(
-        Modifier.fillMaxWidth()
+        modifier.fillMaxWidth()
             .height(if (touch) 24.dp else 12.dp)
             .wheelScrollHorizontally(state)
             .hoverable(interactions)
@@ -101,6 +102,9 @@ internal fun ArrangementScrollbar(state: ScrollState) {
             },
     )
 }
+
+private val ScrollThumb = Color(0xFF2A2A32)
+private val ScrollThumbHot = Color(0xFF3E3E48)
 
 internal data class ScrollbarGeometry(val viewport: Float, val overflow: Int, val minimumThumb: Float) {
     val thumbWidth = (viewport * (viewport / (viewport + overflow)))

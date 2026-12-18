@@ -126,7 +126,7 @@ fun BenchFrame(
                 .clip(stage)
                 .background(Chassis.panel)
                 .border(1.dp, Chassis.line, stage)
-                .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = 6.dp),
+                .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = 10.dp),
         ) {
             ArrangementDeck(state, workstation)
         }
