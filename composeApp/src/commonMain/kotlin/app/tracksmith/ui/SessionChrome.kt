@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -1094,6 +1095,7 @@ private fun ArrangementPicker(state: WorkstationState, workstation: Workstation,
 }
 
 private val TouchBarActionSize = 48.dp
+private val ArrangementMeter = 6.dp
 
 @Composable
 private fun ArrangementBars(
@@ -1134,7 +1136,7 @@ private fun ArrangementBars(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(barHeight)
+                    .height(barHeight + ArrangementMeter)
                     .onGloballyPositioned { rowRect = it.boundsInRoot() }
                     .wheelScrollHorizontally(barScroll)
                     .horizontalScroll(barScroll),
@@ -1218,10 +1220,27 @@ private fun BarChip(
     val dropNow = rememberUpdatedState(onDrop)
     val openNow = rememberUpdatedState(onOpen)
     val filled = progress.coerceIn(0f, 1f)
-    val meter = 4.dp
+    val meter = ArrangementMeter
     Column(
         modifier
-            .height(height)
+            .height(height + meter)
+            .drawWithContent {
+                drawContent()
+                val thickness = meter.toPx()
+                val top = size.height - thickness
+                drawRect(
+                    color = color.copy(alpha = 0.55f),
+                    topLeft = Offset(0f, top),
+                    size = Size(size.width, thickness),
+                )
+                if (filled > 0f) {
+                    drawRect(
+                        color = color,
+                        topLeft = Offset(0f, top),
+                        size = Size(size.width * filled, thickness),
+                    )
+                }
+            }
             .clip(shape)
             .background(if (active || targeted || lifted) color.copy(alpha = 0.22f) else Chassis.panelRaised)
             .border(
@@ -1232,7 +1251,7 @@ private fun BarChip(
             .onGloballyPositioned { onPlace(it.boundsInRoot()) },
     ) {
         Row(
-            Modifier.fillMaxWidth().height(height - meter),
+            Modifier.fillMaxWidth().height(height),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ChassisTip("Drag this bar onto another to move it. A click shows it.") {
