@@ -209,12 +209,9 @@ class WorkstationTest {
         ws.newArrangement()
         ws.addBar(1)
         ws.requestPlay()
-        assertTrue(ws.state.value.chooseArrangement)
-        assertEquals(false, ws.state.value.playing)
-        ws.playArrangement(0)
         assertEquals(false, ws.state.value.chooseArrangement)
         assertEquals(true, ws.state.value.playing)
-        assertEquals(0, ws.state.value.project.arrangement)
+        assertEquals(2, ws.state.value.project.arrangement)
     }
 
     @Test

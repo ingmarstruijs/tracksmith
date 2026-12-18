@@ -182,26 +182,10 @@ fun TransportCluster(
         if (showPlay) {
             ChassisKey(
                 label = "PLAY",
-                active = state.playing || state.chooseArrangement,
+                active = state.playing,
                 onClick = { if (state.playing) workstation.restart() else workstation.requestPlay() },
-                hint = "Asks which arrangement to play. While running, it restarts that arrangement.",
+                hint = "Plays the arrangement that is selected. While running, it restarts that arrangement.",
             )
-            if (state.chooseArrangement) {
-                state.project.arrangements.forEachIndexed { index, item ->
-                    ChassisKey(
-                        label = item.name,
-                        active = index == state.project.arrangement,
-                        onClick = { workstation.playArrangement(index) },
-                        hint = "Plays ${item.name}.",
-                    )
-                }
-                ChassisKey(
-                    label = "CANCEL",
-                    active = false,
-                    onClick = workstation::dismissArrangementChoice,
-                    hint = "Closes the arrangement list. Nothing starts.",
-                )
-            }
             if (showStop) {
                 ChassisKey(label = "STOP", active = false, onClick = workstation::stop, hint = "Stops the clock.")
             } else if (state.playing) {

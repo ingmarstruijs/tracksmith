@@ -167,12 +167,6 @@ class Workstation(
         val index = runBlocking {
             mutex.withLock {
                 if (playing) return@withLock -2
-                if (project.arrangements.size > 1) {
-                    chooseArrangement = true
-                    status = "Choose an arrangement."
-                    publish()
-                    return@withLock -1
-                }
                 chooseArrangement = false
                 project.arrangement
             }
