@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(tracksmith_audio)
+add_library(tracksmith_audio SHARED ../../../../composeApp/src/native/tracksmith_audio.c)
+target_include_directories(tracksmith_audio PRIVATE ../../../../composeApp/src/native)
+target_link_libraries(tracksmith_audio android log)

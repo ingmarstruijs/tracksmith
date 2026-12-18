@@ -84,7 +84,7 @@ Modern DAWs drown musicians in endless menus, subscriptions, and mouse clicks. B
 
 3. **Run on Android (Device / Tablet / Emulator):**
    ```bash
-   ./gradlew :composeApp:installDebug
+   ./gradlew :androidApp:installDebug
    ```
 
 ---

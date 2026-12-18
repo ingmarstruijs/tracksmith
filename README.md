@@ -42,13 +42,13 @@ Tests, without opening a window or an audio device:
 Android, with a device or emulator connected:
 
 ```powershell
-.\gradlew.bat :composeApp:installDebug
+.\gradlew.bat :androidApp:installDebug
 ```
 
-The Android native library builds with:
+The Android native library builds with the app:
 
 ```powershell
-.\gradlew.bat :composeApp:externalNativeBuildDebug
+.\gradlew.bat :androidApp:assembleDebug
 ```
 
 ## Using the app
