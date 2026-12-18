@@ -43,8 +43,6 @@ fun PadBank(
     state: WorkstationState,
     workstation: Workstation,
     modifier: Modifier = Modifier,
-    onCoproducer: (() -> Unit)? = null,
-    onVocal: (() -> Unit)? = null,
     showTarget: Boolean = false,
 ) {
     val deck = RoundedCornerShape(18.dp)
@@ -56,26 +54,7 @@ fun PadBank(
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        ) {
-            ChassisMark("PADS")
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (onVocal != null) {
-                    ChassisKey(
-                        label = "VOCAL",
-                        active = false,
-                        onClick = onVocal,
-                        hint = "Reads this pad and writes a melody on the next empty lane.",
-                    )
-                }
-                if (onCoproducer != null) {
-                    ChassisKey(label = "ASK", active = false, onClick = onCoproducer, hint = "Opens the command line.")
-                }
-            }
-        }
+        ChassisMark("PADS")
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             PadMode.entries.forEach { mode ->
                 ChassisKey(

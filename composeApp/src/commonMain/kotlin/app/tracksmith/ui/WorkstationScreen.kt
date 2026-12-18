@@ -247,7 +247,6 @@ fun WorkstationScreen(
                 onBench = { bench = !bench },
                 bench = bench,
                 onDismissBench = { bench = false },
-                effects = effects,
             )
         }
         AnimatedVisibility(

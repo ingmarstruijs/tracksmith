@@ -102,8 +102,6 @@ fun PhoneBench(
                 PhonePage.Pads -> PadBank(
                     state = state,
                     workstation = workstation,
-                    onCoproducer = onPalette,
-                    onVocal = { applyAccelerator("vocal", workstation, effects) },
                     modifier = Modifier.fillMaxSize(),
                 )
                 PhonePage.Grid -> Column(Modifier.fillMaxSize()) {

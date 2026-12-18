@@ -49,7 +49,6 @@ fun BenchFrame(
     onBench: () -> Unit,
     bench: Boolean,
     onDismissBench: () -> Unit,
-    effects: AcceleratorEffects,
 ) {
     val stage = RoundedCornerShape(18.dp)
     val compact = form == FormFactor.Tablet
@@ -136,8 +135,6 @@ fun BenchFrame(
             PadBank(
                 state = state,
                 workstation = workstation,
-                onCoproducer = onPalette,
-                onVocal = { applyAccelerator("vocal", workstation, effects) },
                 showTarget = bench,
                 modifier = Modifier
                     .weight(1f)
