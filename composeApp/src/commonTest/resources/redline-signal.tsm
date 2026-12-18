@@ -1,0 +1,1179 @@
+{
+  "name": "Redline Signal",
+  "bpm": 228,
+  "patternLength": 16,
+  "patterns": [
+    {
+      "name": "SIGNAL",
+      "channels": [
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 7,
+              "volume": 115,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "BUILD",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 80,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 80,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 89,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 89,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 5,
+              "volume": 85,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 51,
+              "instrument": 5,
+              "volume": 80,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "REDLINE",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 127,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 122,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 46,
+              "instrument": 1,
+              "volume": 124,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 43,
+              "instrument": 1,
+              "volume": 124,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 89,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 89,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 5,
+              "volume": 100,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 51,
+              "instrument": 5,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 46,
+              "instrument": 5,
+              "volume": 90,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 43,
+              "instrument": 5,
+              "volume": 82,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 73,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 73,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "PIEP",
+      "channels": [
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 124,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 51,
+              "instrument": 2,
+              "volume": 112,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 46,
+              "instrument": 2,
+              "volume": 121,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 43,
+              "instrument": 2,
+              "volume": 117,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 89,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 89,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 5,
+              "volume": 85,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 46,
+              "instrument": 5,
+              "volume": 80,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 69,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 69,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 69,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 69,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "FILL",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 118,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 118,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 106,
+              "effect": 0
+            },
+            {},
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 106,
+              "effect": 0
+            },
+            {},
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 106,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 106,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 106,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 106,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 78,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 78,
+              "effect": 0
+            },
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 78,
+              "effect": 0
+            },
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 78,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 5,
+              "volume": 84,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "BLACKOUT",
+      "channels": [
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 8,
+              "volume": 115,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "SWITCH",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 127,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 46,
+              "instrument": 1,
+              "volume": 124,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 120,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 43,
+              "instrument": 2,
+              "volume": 121,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 55,
+              "instrument": 2,
+              "volume": 96,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 79,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 89,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 89,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 5,
+              "volume": 100,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 51,
+              "instrument": 5,
+              "volume": 79,
+              "effect": 0
+            },
+            {},
+            {},
+            {
+              "pitch": 46,
+              "instrument": 5,
+              "volume": 90,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {
+              "pitch": 43,
+              "instrument": 5,
+              "volume": 82,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 73,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 73,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "TAIL",
+      "channels": [
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 5,
+              "volume": 71,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 5,
+              "volume": 43,
+              "effect": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "pitch": 48,
+              "instrument": 5,
+              "volume": 22,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        },
+        {
+          "cells": []
+        }
+      ]
+    }
+  ],
+  "kit": [
+    "KICK",
+    "SNARE",
+    "HAT",
+    "CLAP",
+    "TOM",
+    "RIM",
+    "COWBELL",
+    "CYMBAL"
+  ],
+  "slotSamples": [
+    {
+      "slot": 0,
+      "name": "redline punch",
+      "path": "bundled:redline/punch.wav",
+      "cutoff": 123,
+      "root": 48,
+      "level": 122,
+      "decay": 127
+    },
+    {
+      "slot": 1,
+      "name": "piep kick",
+      "path": "bundled:redline/piep.wav",
+      "cutoff": 127,
+      "root": 48,
+      "level": 104,
+      "decay": 127
+    },
+    {
+      "slot": 2,
+      "name": "dist hat",
+      "path": "bundled:hat.wav",
+      "cutoff": 124,
+      "root": 48,
+      "level": 54,
+      "decay": 35
+    },
+    {
+      "slot": 3,
+      "name": "dist clap",
+      "path": "bundled:clap.wav",
+      "cutoff": 114,
+      "root": 48,
+      "level": 76,
+      "decay": 80
+    },
+    {
+      "slot": 4,
+      "name": "minor rave stab",
+      "path": "bundled:redline/rave-stab.wav",
+      "cutoff": 111,
+      "root": 48,
+      "level": 68,
+      "decay": 127
+    },
+    {
+      "slot": 5,
+      "name": "open hat",
+      "path": "bundled:open.wav",
+      "cutoff": 116,
+      "root": 48,
+      "level": 66,
+      "decay": 75
+    },
+    {
+      "slot": 6,
+      "name": "Houston transmission",
+      "path": "bundled:redline/houston.wav",
+      "cutoff": 122,
+      "root": 48,
+      "level": 91,
+      "decay": 127
+    },
+    {
+      "slot": 7,
+      "name": "Eagle has landed",
+      "path": "bundled:redline/eagle.wav",
+      "cutoff": 122,
+      "root": 48,
+      "level": 94,
+      "decay": 127
+    }
+  ],
+  "activePattern": 0,
+  "chain": [
+    0,
+    7,
+    7,
+    1,
+    1,
+    1,
+    4,
+    7,
+    2,
+    2,
+    2,
+    6,
+    2,
+    2,
+    6,
+    4,
+    2,
+    6,
+    2,
+    6,
+    2,
+    2,
+    6,
+    4,
+    5,
+    7,
+    7,
+    7,
+    7,
+    1,
+    1,
+    4,
+    3,
+    3,
+    6,
+    3,
+    3,
+    6,
+    3,
+    4,
+    3,
+    6,
+    3,
+    3,
+    2,
+    6,
+    3,
+    4,
+    6,
+    2,
+    6,
+    2,
+    1,
+    1,
+    7,
+    7
+  ],
+  "arrangements": [
+    {
+      "name": "Main",
+      "bars": [
+        0,
+        7,
+        7,
+        1,
+        1,
+        1,
+        4,
+        7,
+        2,
+        2,
+        2,
+        6,
+        2,
+        2,
+        6,
+        4,
+        2,
+        6,
+        2,
+        6,
+        2,
+        2,
+        6,
+        4,
+        5,
+        7,
+        7,
+        7,
+        7,
+        1,
+        1,
+        4,
+        3,
+        3,
+        6,
+        3,
+        3,
+        6,
+        3,
+        4,
+        3,
+        6,
+        3,
+        3,
+        2,
+        6,
+        3,
+        4,
+        6,
+        2,
+        6,
+        2,
+        1,
+        1,
+        7,
+        7
+      ]
+    }
+  ],
+  "arrangement": 0
+}

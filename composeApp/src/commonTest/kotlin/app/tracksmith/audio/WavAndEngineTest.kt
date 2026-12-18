@@ -1,6 +1,9 @@
 package app.tracksmith.audio
 
+import app.tracksmith.domain.Project
 import app.tracksmith.persist.ProjectCodec
+import app.tracksmith.sequencer.SequencerClock
+import app.tracksmith.sequencer.Workstation
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -101,6 +104,63 @@ class WavAndEngineTest {
             }
             val kick = project.patterns[0].channels[0].cells.first { it.instrument == 1 }
             assertEquals(48, kick.pitch)
+        }
+    }
+
+    @Test
+    fun redlineSignalLoadsItsSamplesAndPlaysTheArrangement() {
+        val text = checkNotNull(
+            WavAndEngineTest::class.java.classLoader.getResourceAsStream("redline-signal.tsm"),
+        ).use { it.readBytes().decodeToString() }
+        val project = ProjectCodec.decode(text)
+        assertEquals("Redline Signal", project.name)
+        assertEquals(228, project.bpm)
+        assertEquals(56, project.chain.size)
+        assertEquals(8, project.slotSamples.size)
+
+        var tick: (() -> Unit)? = null
+        val clock = object : SequencerClock {
+            override fun start(bpm: Int, onTick: () -> Unit) {
+                assertEquals(228, bpm)
+                tick = onTick
+            }
+            override fun stop() { tick = null }
+            override fun setBpm(bpm: Int) = Unit
+        }
+        val engine = VoiceEngine()
+        val workstation = Workstation(Project(), clock, engine)
+        try {
+            workstation.replaceProject(project)
+            for (slot in project.slotSamples) {
+                val pcm = assertNotNull(engine.peek(slot.slot), slot.name)
+                assertTrue(pcm.any { abs(it) > 0.05f }, slot.name)
+            }
+            for ((slot, clip) in listOf(6 to "houston", 7 to "eagle")) {
+                assertEquals("bundled:redline/$clip.wav", project.slotSamples[slot].path)
+                assertTrue(checkNotNull(engine.peek(slot)).size > 48_000, clip)
+            }
+
+            workstation.requestPlay()
+            val onTick = assertNotNull(tick)
+            val played = mutableSetOf<Int>()
+            val pcm = FloatArray(48_000 * 60 / (project.bpm * 4))
+            for ((bar, pattern) in project.chain.withIndex()) {
+                repeat(project.patternLength) { row ->
+                    onTick()
+                    val state = workstation.state.value
+                    assertEquals(bar, state.chainStep)
+                    assertEquals(pattern, state.project.activePattern)
+                    assertEquals(row, state.playheadRow)
+                    played += state.litPads
+                    engine.render(pcm, 0, pcm.size)
+                    if (state.litPads.isNotEmpty()) assertTrue(pcm.any { abs(it) > 0.01f })
+                }
+            }
+            assertEquals((0..7).toSet(), played)
+            onTick()
+            assertEquals(0, workstation.state.value.chainStep)
+        } finally {
+            workstation.close()
         }
     }
 }
