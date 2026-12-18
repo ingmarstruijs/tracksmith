@@ -43,8 +43,12 @@ import app.tracksmith.ui.ChassisType
 import app.tracksmith.ui.TracksmithApp
 import java.awt.AWTEvent
 import java.awt.Dimension
+import java.awt.Frame
+import java.awt.Rectangle
 import java.awt.Toolkit
 import java.awt.event.MouseEvent
+import java.awt.event.WindowStateListener
+import javax.swing.JFrame
 import javax.swing.SwingUtilities
 
 private val Bar = Color(0xFF070708)
@@ -64,6 +68,32 @@ fun main() = application {
         SideEffect {
             window.minimumSize = Dimension(400, 640)
             window.background = java.awt.Color(7, 7, 8)
+            window.keepTaskbarVisible()
+        }
+        DisposableEffect(window) {
+            var rewinding = false
+            var settled = false
+            val listener = WindowStateListener { event ->
+                if (rewinding) return@WindowStateListener
+                val maximized = event.newState and Frame.MAXIMIZED_BOTH == Frame.MAXIMIZED_BOTH
+                if (!maximized) {
+                    settled = false
+                    return@WindowStateListener
+                }
+                val area = window.keepTaskbarVisible() ?: return@WindowStateListener
+                val bounds = window.bounds
+                val coversBar = bounds.x < area.x || bounds.y < area.y ||
+                    bounds.width > area.width || bounds.height > area.height
+                if (!coversBar || settled) return@WindowStateListener
+                settled = true
+                rewinding = true
+                window.extendedState = Frame.NORMAL
+                window.maximizedBounds = area
+                window.extendedState = Frame.MAXIMIZED_BOTH
+                rewinding = false
+            }
+            window.addWindowStateListener(listener)
+            onDispose { window.removeWindowStateListener(listener) }
         }
         val frame = this
         TracksmithApp(DesktopProjectStore()) {
@@ -124,7 +154,7 @@ private fun FrameWindowScope.TitleBar(onClose: () -> Unit) {
         }
         CaptionButton(
             onClick = { window.toggleZoom() },
-            hint = if (zoomed) "Restores the window." else "Fills the screen.",
+            hint = if (zoomed) "Restores the window." else "Fills the screen above the taskbar.",
         ) { hovered ->
             CaptionGlyph(hovered) { color ->
                 if (zoomed) restoreGlyph(color) else maximizeGlyph(color)
@@ -154,11 +184,28 @@ private fun FrameWindowScope.TitleBar(onClose: () -> Unit) {
 
 private fun java.awt.Window.toggleZoom() {
     val composeWindow = this as? androidx.compose.ui.awt.ComposeWindow ?: return
-    composeWindow.placement = if (composeWindow.placement == WindowPlacement.Maximized) {
-        WindowPlacement.Floating
+    if (composeWindow.placement == WindowPlacement.Maximized) {
+        composeWindow.placement = WindowPlacement.Floating
     } else {
-        WindowPlacement.Maximized
+        keepTaskbarVisible()
+        composeWindow.placement = WindowPlacement.Maximized
     }
+}
+
+/** An undecorated window otherwise maximizes across the taskbar. */
+private fun java.awt.Window.keepTaskbarVisible(): Rectangle? {
+    val frame = this as? JFrame ?: return null
+    val config = frame.graphicsConfiguration ?: return null
+    val screen = config.bounds
+    val insets = Toolkit.getDefaultToolkit().getScreenInsets(config)
+    val area = Rectangle(
+        screen.x + insets.left,
+        screen.y + insets.top,
+        (screen.width - insets.left - insets.right).coerceAtLeast(1),
+        (screen.height - insets.top - insets.bottom).coerceAtLeast(1),
+    )
+    frame.maximizedBounds = area
+    return area
 }
 
 @Composable
