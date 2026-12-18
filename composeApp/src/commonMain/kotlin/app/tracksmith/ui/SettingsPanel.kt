@@ -29,7 +29,6 @@ fun SettingsPanel(
     touch: Boolean,
     onLook: (ChassisLook) -> Unit,
     onTouch: (Boolean) -> Unit,
-    onNewSong: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     Box(
@@ -59,7 +58,7 @@ fun SettingsPanel(
                 fontSize = 22.sp,
             )
             Text(
-                "Look, key size, and a blank song. Escape closes this.",
+                "Look and key size. Escape closes this.",
                 color = Chassis.muted,
                 fontFamily = ChassisType.ui,
                 fontSize = 14.sp,
@@ -83,19 +82,6 @@ fun SettingsPanel(
             )
             Text(
                 "TOUCH opens the on-screen keyboard. POINTER uses the machine keyboard.",
-                color = Chassis.muted,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
-            )
-            Text("SONG", color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-            ChassisKey(
-                label = "NEW SONG",
-                active = false,
-                onClick = onNewSong,
-                hint = "Press twice. The second press replaces this song with an empty one at 128 BPM.",
-            )
-            Text(
-                "NEW SONG twice replaces the loaded song with an empty one at 128. SLOT is a pattern. SONG is the order of those slots, one bar each.",
                 color = Chassis.muted,
                 fontFamily = FontFamily.Monospace,
                 fontSize = 12.sp,

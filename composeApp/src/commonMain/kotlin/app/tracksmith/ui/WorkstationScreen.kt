@@ -252,7 +252,6 @@ fun WorkstationScreen(
                 touch = touch,
                 onLook = onLook,
                 onTouch = onTouch,
-                onNewSong = { workstation.newSong() },
                 onDismiss = { settings = false },
             )
         }

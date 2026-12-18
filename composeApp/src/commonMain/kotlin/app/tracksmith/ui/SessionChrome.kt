@@ -598,6 +598,12 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
             ChassisKey(label = "ADD", active = false, onClick = workstation::addBar, hint = "Appends the pattern on screen as one bar.")
             ChassisKey(label = "DROP", active = false, onClick = workstation::removeBar, hint = "Removes the last bar.")
             ChassisKey(label = "SAVE", active = false, onClick = onSave, hint = "Writes the song file on this machine.")
+            ChassisKey(
+                label = "NEW SONG",
+                active = false,
+                onClick = workstation::newSong,
+                hint = "Press twice. The second press replaces this song with an empty one at 128 BPM.",
+            )
         }
         Text(
             "Each bar shows its slot. Drag the row sideways to scroll. Hold a bar, then drag, to move it. + copies it. × removes it.",

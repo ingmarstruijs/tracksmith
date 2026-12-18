@@ -638,7 +638,7 @@ class Workstation(
         update {
             if (!confirmNew) {
                 confirmNew = true
-                status = "NEW again starts an empty song. Hard Peak stays until then."
+                status = "NEW SONG again replaces this song with an empty one at 128."
                 return@update
             }
             confirmNew = false

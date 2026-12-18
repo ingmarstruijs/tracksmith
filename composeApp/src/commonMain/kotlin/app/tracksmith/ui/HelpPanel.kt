@@ -28,7 +28,7 @@ private data class HelpTopic(val title: String, val body: String)
 private val topics = listOf(
     HelpTopic(
         "Play",
-        "PLAY asks which arrangement to hear when there is more than one, then starts at its first bar. PLAY again jumps back to bar 1 of the one that is playing. STOP halts. REC writes pad hits into the grid. It does not open the microphone. SLOT follows the MPK Mini: top row 05–08, bottom row 01–04, and those keys share the width of the panel. Each bar shows its slot, such as 01 GROOVE. Drag that row sideways to scroll. Hold a bar, then drag, to move it. + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. DELETE removes the one on screen, and the song keeps the last one. SAVE writes them into the song file.",
+        "PLAY asks which arrangement to hear when there is more than one, then starts at its first bar. PLAY again jumps back to bar 1 of the one that is playing. STOP halts. REC writes pad hits into the grid. It does not open the microphone. SLOT follows the MPK Mini: top row 05–08, bottom row 01–04, and those keys share the width of the panel. Each bar shows its slot, such as 01 GROOVE. Drag that row sideways to scroll. Hold a bar, then drag, to move it. + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. DELETE removes the one on screen, and the song keeps the last one. NEW SONG sits with those keys. Press it twice to replace the loaded song with an empty one at 128. SAVE writes the song file.",
     ),
     HelpTopic(
         "Grid",

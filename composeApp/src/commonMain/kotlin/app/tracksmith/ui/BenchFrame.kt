@@ -186,7 +186,7 @@ private fun HeaderKeys(
         label = "SETTINGS",
         active = false,
         onClick = onSettings,
-        hint = "Theme, key size, and a blank song.",
+        hint = "Theme and key size.",
     )
     ChassisKey(label = "GO", active = false, onClick = onPalette, hint = "Opens the command line.")
 }

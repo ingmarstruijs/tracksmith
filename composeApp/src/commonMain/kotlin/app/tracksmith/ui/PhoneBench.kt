@@ -73,7 +73,7 @@ fun PhoneBench(
                 active = false,
                 onClick = onSettings,
                 modifier = Modifier.weight(1f),
-                hint = "Theme, key size, and a blank song.",
+                hint = "Theme and key size.",
             )
             ChassisKey(
                 label = "HELP",
