@@ -49,6 +49,7 @@ data class WorkstationState(
     val selecting: Boolean,
     val anchorChannel: Int,
     val anchorRow: Int,
+    val chooseArrangement: Boolean,
     val status: String,
 ) {
     fun covers(channel: Int, row: Int): Boolean {
@@ -93,6 +94,7 @@ class Workstation(
     private var anchorChannel: Int = 0
     private var anchorRow: Int = 0
     private var confirmNew: Boolean = false
+    private var chooseArrangement: Boolean = false
     private var clip: Clip? = null
     private var status: String = "Ready"
     private val flashToken = IntArray(Track.PADS)
@@ -119,6 +121,50 @@ class Workstation(
             }
         }
         play()
+    }
+
+    fun requestPlay() {
+        val index = runBlocking {
+            mutex.withLock {
+                if (playing) return@withLock -2
+                if (project.arrangements.size > 1) {
+                    chooseArrangement = true
+                    status = "Choose an arrangement."
+                    publish()
+                    return@withLock -1
+                }
+                chooseArrangement = false
+                project.arrangement
+            }
+        }
+        if (index >= 0) playArrangement(index)
+    }
+
+    fun playArrangement(index: Int) {
+        val chosen = state.value.project.arrangements.getOrNull(index) ?: return
+        if (chosen.bars.isEmpty()) {
+            selectArrangement(index)
+            update {
+                chooseArrangement = false
+                status = "${chosen.name} has no bars."
+            }
+            return
+        }
+        selectArrangement(index)
+        update {
+            chooseArrangement = false
+            cursorRow = 0
+            nextRow = 0
+            chainStep = 0
+        }
+        play()
+    }
+
+    fun dismissArrangementChoice() {
+        update {
+            chooseArrangement = false
+            status = "Play cancelled."
+        }
     }
 
     fun play() {
@@ -153,13 +199,14 @@ class Workstation(
             pendingPattern = null
             chainJump = false
             litPads = emptySet()
+            chooseArrangement = false
             status = "Stopped"
         }
     }
 
     fun togglePlay() {
         val start = runBlocking { mutex.withLock { !playing } }
-        if (start) play() else stop()
+        if (start) requestPlay() else stop()
     }
 
     fun toggleRecord() {
@@ -937,6 +984,7 @@ class Workstation(
         selecting = selecting,
         anchorChannel = anchorChannel,
         anchorRow = anchorRow,
+        chooseArrangement = chooseArrangement,
         status = status,
     )
 

@@ -195,6 +195,15 @@ class WorkstationTest {
         val size = ws.state.value.project.chain.size
         ws.removeBar(3)
         assertEquals(size - 1, ws.state.value.project.chain.size)
+        ws.newArrangement()
+        ws.addBar(1)
+        ws.requestPlay()
+        assertTrue(ws.state.value.chooseArrangement)
+        assertEquals(false, ws.state.value.playing)
+        ws.playArrangement(0)
+        assertEquals(false, ws.state.value.chooseArrangement)
+        assertEquals(true, ws.state.value.playing)
+        assertEquals(0, ws.state.value.project.arrangement)
     }
 
     @Test

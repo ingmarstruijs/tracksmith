@@ -28,7 +28,7 @@ private data class HelpTopic(val title: String, val body: String)
 private val topics = listOf(
     HelpTopic(
         "Play",
-        "PLAY starts from the slot on screen. Press PLAY again to jump back to bar 1. STOP halts. REC arms the grid. SLOT 01–08 are the patterns. An arrangement is a list of those slots. Drag a bar to move it, + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. SAVE writes them into the song file.",
+        "PLAY asks which arrangement to hear when there is more than one, then starts at its first bar. PLAY again jumps back to bar 1 of the one that is playing. STOP halts. REC arms the grid. SLOT 01–08 are the patterns. Drag a bar to move it, + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. SAVE writes them into the song file.",
     ),
     HelpTopic(
         "Grid",

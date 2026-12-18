@@ -159,9 +159,19 @@ fun TransportCluster(
         if (showPlay) {
             ChassisKey(
                 label = "PLAY",
-                active = state.playing,
-                onClick = { if (state.playing) workstation.restart() else workstation.play() },
+                active = state.playing || state.chooseArrangement,
+                onClick = { if (state.playing) workstation.restart() else workstation.requestPlay() },
             )
+            if (state.chooseArrangement) {
+                state.project.arrangements.forEachIndexed { index, item ->
+                    ChassisKey(
+                        label = item.name,
+                        active = index == state.project.arrangement,
+                        onClick = { workstation.playArrangement(index) },
+                    )
+                }
+                ChassisKey(label = "CANCEL", active = false, onClick = workstation::dismissArrangementChoice)
+            }
             if (showStop) {
                 ChassisKey(label = "STOP", active = false, onClick = workstation::stop)
             } else if (state.playing) {
