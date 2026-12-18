@@ -254,6 +254,7 @@ fun ChassisKey(
     modifier: Modifier = Modifier,
     activeColor: Color? = null,
     hint: String = "",
+    height: Dp? = null,
 ) {
     ChassisTip(hint, modifier) {
         BoxWithConstraints {
@@ -267,6 +268,7 @@ fun ChassisKey(
                 modifier = if (tight) Modifier.fillMaxWidth() else Modifier,
                 activeColor = activeColor,
                 tight = tight,
+                height = height,
             )
         }
     }
@@ -280,15 +282,17 @@ private fun KeyFace(
     modifier: Modifier = Modifier,
     activeColor: Color? = null,
     tight: Boolean = false,
+    height: Dp? = null,
 ) {
     val metrics = LocalChassisMetrics.current
     val compact = LocalFormFactor.current != FormFactor.Desktop
+    val keyHeight = height ?: metrics.keyHeight
     val color = activeColor ?: Chassis.amber
     val shape = RoundedCornerShape(10.dp)
     Box(
         modifier
-            .height(metrics.keyHeight)
-            .then(if (tight) Modifier else Modifier.widthIn(min = metrics.keyHeight))
+            .height(keyHeight)
+            .then(if (tight) Modifier else Modifier.widthIn(min = keyHeight))
             .clip(shape)
             .background(if (active) color.copy(alpha = 0.22f) else Chassis.panelRaised)
             .border(1.dp, if (active) color else Chassis.line, shape)
@@ -299,7 +303,7 @@ private fun KeyFace(
         Text(
             text = label,
             color = if (active) color else Chassis.text,
-            fontSize = if (metrics.keyHeight >= 48.dp) 13.sp else 12.sp,
+            fontSize = if (keyHeight >= 48.dp) 13.sp else 12.sp,
             fontFamily = ChassisType.ui,
             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,

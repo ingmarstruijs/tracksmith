@@ -248,10 +248,11 @@ private fun SlotGrid(
     state: WorkstationState,
     workstation: Workstation,
     gap: androidx.compose.ui.unit.Dp,
+    band: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
-        Text("SLOT", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+        ChassisMark("SLOT")
         listOf(4 until 8, 0 until 4).forEach { range ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                 range.forEach { index ->
@@ -264,6 +265,7 @@ private fun SlotGrid(
                         onClick = { workstation.requestPattern(index) },
                         modifier = Modifier.weight(1f),
                         hint = "Loads pattern ${index + 1}. While playing, it waits for the next bar.",
+                        height = band,
                     )
                 }
             }
@@ -808,17 +810,19 @@ fun SongTitle(
 @Composable
 fun ArrangementDeck(state: WorkstationState, workstation: Workstation) {
     val form = LocalFormFactor.current
-    val gap = if (form == FormFactor.Phone) 6.dp else 8.dp
+    val gap = if (form == FormFactor.Phone) 4.dp else 6.dp
+    val band = if (form == FormFactor.Phone) 32.dp else 28.dp
     val slotWidth = when (form) {
         FormFactor.Phone -> 156.dp
         FormFactor.Tablet -> 220.dp
         FormFactor.Desktop -> 248.dp
     }
     val line = Chassis.line
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         SongStrip(
             state,
             workstation,
+            band,
             Modifier
                 .weight(1f)
                 .drawBehind {
@@ -830,7 +834,8 @@ fun ArrangementDeck(state: WorkstationState, workstation: Workstation) {
         SlotGrid(
             state,
             workstation,
-            gap = if (form == FormFactor.Phone) 4.dp else 8.dp,
+            gap = gap,
+            band = band,
             modifier = Modifier.width(slotWidth).padding(start = gap),
         )
     }
@@ -838,114 +843,37 @@ fun ArrangementDeck(state: WorkstationState, workstation: Workstation) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modifier = Modifier) {
+fun SongStrip(
+    state: WorkstationState,
+    workstation: Workstation,
+    band: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
+) {
     val chain = state.project.chain
     val current = state.project.arrangements.getOrNull(state.project.arrangement)
     var name by remember(current?.name, state.project.arrangement) { mutableStateOf(current?.name ?: "Main") }
-    val metrics = LocalChassisMetrics.current
     var confirm by remember { mutableStateOf<String?>(null) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val compact = LocalFormFactor.current != FormFactor.Desktop
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            ChassisMark("ARRANGEMENT")
-            TouchField(
-                value = name,
-                onValueChange = { name = it },
-                title = "NAME",
-                modifier = Modifier.width(if (compact) 96.dp else 120.dp),
-                doneLabel = "RENAME",
-                textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 14.sp),
-                onDone = { workstation.renameArrangement(it) },
-                onCancel = { name = current?.name ?: "Main" },
-            )
-            ChassisKey(label = "NEW", active = false, onClick = workstation::newArrangement, hint = "Starts another arrangement.")
-            ChassisKey(
-                label = "DELETE",
-                active = false,
-                onClick = {
-                    if (state.project.arrangements.size <= 1) workstation.deleteArrangement()
-                    else confirm = "delete"
-                },
-                hint = "Asks, then removes this arrangement. The song keeps the last one.",
-            )
-            ChassisKey(label = "ADD", active = false, onClick = workstation::addBar, hint = "Appends the pattern on screen as one bar.")
-            state.project.arrangements.forEachIndexed { index, item ->
-                ChassisKey(
-                    label = item.name,
-                    active = index == state.project.arrangement,
-                    onClick = { workstation.selectArrangement(index) },
-                    hint = "Shows ${item.name}. Play starts from the arrangement you pick.",
-                )
+    val phone = LocalFormFactor.current == FormFactor.Phone
+    Column(modifier) {
+        if (phone) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                ArrangementControls(state, workstation, name, { name = it }, band) { confirm = "delete" }
+                ArrangementNames(state, workstation, band)
             }
-        }
-        Box(Modifier.fillMaxWidth().height(metrics.keyHeight), contentAlignment = Alignment.CenterStart) {
-            if (chain.isEmpty()) {
-                Text(
-                    "No bars yet, so the slot on screen loops.",
-                    color = Chassis.muted,
-                    fontFamily = ChassisType.ui,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else {
-                val bounds = remember { mutableStateMapOf<Int, Rect>() }
-                var dragging by remember { mutableStateOf<Int?>(null) }
-                var hover by remember { mutableStateOf<Int?>(null) }
-                var rowRect by remember { mutableStateOf<Rect?>(null) }
-                val barScroll = rememberScrollState()
-                val scope = rememberCoroutineScope()
-                var coast by remember { mutableStateOf<Job?>(null) }
-                val edge = with(LocalDensity.current) { 56.dp.toPx() }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(metrics.keyHeight)
-                        .onGloballyPositioned { rowRect = it.boundsInRoot() }
-                        .horizontalScroll(barScroll),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    chain.forEachIndexed { step, pattern ->
-                        val here = state.chainStep == step && state.project.activePattern == pattern
-                        val slot = "%02d".format(pattern + 1)
-                        val patternName = state.project.patterns[pattern].name
-                        BarChip(
-                            label = if (patternName == slot) slot else "$slot $patternName",
-                            active = here,
-                            targeted = hover == step && dragging != null && dragging != step,
-                            lifted = dragging == step,
-                            onOpen = { workstation.requestChainStep(step) },
-                            onCopy = { workstation.duplicateBar(step) },
-                            onRemove = { workstation.removeBar(step) },
-                            onPlace = { bounds[step] = it },
-                            onDrag = { point ->
-                                dragging = step
-                                hover = bounds.entries.firstOrNull { (_, rect) -> rect.contains(point) }?.key
-                                val row = rowRect ?: return@BarChip
-                                val delta = when {
-                                    point.x < row.left + edge -> -28f
-                                    point.x > row.right - edge -> 28f
-                                    else -> 0f
-                                }
-                                if (delta != 0f && coast?.isActive != true) {
-                                    coast = scope.launch { barScroll.scroll { scrollBy(delta) } }
-                                }
-                            },
-                            onDrop = {
-                                coast?.cancel()
-                                val target = hover
-                                if (target != null && target != step) workstation.moveBar(step, target)
-                                dragging = null
-                                hover = null
-                            },
-                        )
-                    }
-                }
+            ArrangementBars(state, workstation, chain, band, Modifier.fillMaxWidth().padding(top = 4.dp))
+        } else {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ArrangementControls(state, workstation, name, { name = it }, band) { confirm = "delete" }
+                ArrangementNames(state, workstation, band)
+                ArrangementBars(state, workstation, chain, band, Modifier.weight(1f))
             }
         }
         if (confirm == "delete") {
@@ -965,11 +893,150 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
 }
 
 @Composable
+private fun ArrangementControls(
+    state: WorkstationState,
+    workstation: Workstation,
+    name: String,
+    onName: (String) -> Unit,
+    band: androidx.compose.ui.unit.Dp,
+    onDelete: () -> Unit,
+) {
+    val current = state.project.arrangements.getOrNull(state.project.arrangement)
+    ChassisMark("ARRANGEMENT")
+    TouchField(
+        value = name,
+        onValueChange = onName,
+        title = "NAME",
+        modifier = Modifier.width(if (LocalFormFactor.current == FormFactor.Phone) 88.dp else 108.dp),
+        doneLabel = "RENAME",
+        textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 12.sp),
+        fieldHeight = band,
+        onDone = { workstation.renameArrangement(it) },
+        onCancel = { onName(current?.name ?: "Main") },
+    )
+    ChassisKey(
+        label = "NEW",
+        active = false,
+        onClick = workstation::newArrangement,
+        hint = "Starts another arrangement.",
+        height = band,
+    )
+    ChassisKey(
+        label = "DELETE",
+        active = false,
+        onClick = {
+            if (state.project.arrangements.size <= 1) workstation.deleteArrangement()
+            else onDelete()
+        },
+        hint = "Asks, then removes this arrangement. The song keeps the last one.",
+        height = band,
+    )
+    ChassisKey(
+        label = "ADD",
+        active = false,
+        onClick = workstation::addBar,
+        hint = "Appends the pattern on screen as one bar.",
+        height = band,
+    )
+}
+
+@Composable
+private fun ArrangementNames(state: WorkstationState, workstation: Workstation, band: androidx.compose.ui.unit.Dp) {
+    state.project.arrangements.forEachIndexed { index, item ->
+        ChassisKey(
+            label = item.name,
+            active = index == state.project.arrangement,
+            onClick = { workstation.selectArrangement(index) },
+            hint = "Shows ${item.name}. Play starts from the arrangement you pick.",
+            height = band,
+        )
+    }
+}
+
+@Composable
+private fun ArrangementBars(
+    state: WorkstationState,
+    workstation: Workstation,
+    chain: List<Int>,
+    band: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier.height(band), contentAlignment = Alignment.CenterStart) {
+        if (chain.isEmpty()) {
+            Text(
+                "No bars yet, so the slot on screen loops.",
+                color = Chassis.muted,
+                fontFamily = ChassisType.ui,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            val bounds = remember { mutableStateMapOf<Int, Rect>() }
+            var dragging by remember { mutableStateOf<Int?>(null) }
+            var hover by remember { mutableStateOf<Int?>(null) }
+            var rowRect by remember { mutableStateOf<Rect?>(null) }
+            val barScroll = rememberScrollState()
+            val scope = rememberCoroutineScope()
+            var coast by remember { mutableStateOf<Job?>(null) }
+            val edge = with(LocalDensity.current) { 56.dp.toPx() }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(band)
+                    .onGloballyPositioned { rowRect = it.boundsInRoot() }
+                    .horizontalScroll(barScroll),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                chain.forEachIndexed { step, pattern ->
+                    val here = state.chainStep == step && state.project.activePattern == pattern
+                    val slot = "%02d".format(pattern + 1)
+                    val patternName = state.project.patterns[pattern].name
+                    BarChip(
+                        label = if (patternName == slot) slot else "$slot $patternName",
+                        active = here,
+                        targeted = hover == step && dragging != null && dragging != step,
+                        lifted = dragging == step,
+                        height = band,
+                        onOpen = { workstation.requestChainStep(step) },
+                        onCopy = { workstation.duplicateBar(step) },
+                        onRemove = { workstation.removeBar(step) },
+                        onPlace = { bounds[step] = it },
+                        onDrag = { point ->
+                            dragging = step
+                            hover = bounds.entries.firstOrNull { (_, rect) -> rect.contains(point) }?.key
+                            val row = rowRect ?: return@BarChip
+                            val delta = when {
+                                point.x < row.left + edge -> -28f
+                                point.x > row.right - edge -> 28f
+                                else -> 0f
+                            }
+                            if (delta != 0f && coast?.isActive != true) {
+                                coast = scope.launch { barScroll.scroll { scrollBy(delta) } }
+                            }
+                        },
+                        onDrop = {
+                            coast?.cancel()
+                            val target = hover
+                            if (target != null && target != step) workstation.moveBar(step, target)
+                            dragging = null
+                            hover = null
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun BarChip(
     label: String,
     active: Boolean,
     targeted: Boolean,
     lifted: Boolean,
+    height: androidx.compose.ui.unit.Dp,
     onOpen: () -> Unit,
     onCopy: () -> Unit,
     onRemove: () -> Unit,
@@ -977,8 +1044,7 @@ private fun BarChip(
     onDrag: (Offset) -> Unit,
     onDrop: () -> Unit,
 ) {
-    val metrics = LocalChassisMetrics.current
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(8.dp)
     val color = if (targeted) Chassis.local else Chassis.amber
     var origin by remember { mutableStateOf(Offset.Zero) }
     val originNow = rememberUpdatedState(origin)
@@ -987,7 +1053,7 @@ private fun BarChip(
     val openNow = rememberUpdatedState(onOpen)
     Row(
         Modifier
-            .height(metrics.keyHeight)
+            .height(height)
             .clip(shape)
             .background(if (active || targeted || lifted) color.copy(alpha = 0.22f) else Chassis.panelRaised)
             .border(if (lifted || targeted) 2.dp else 1.dp, if (active || targeted || lifted) color else Chassis.line, shape)
