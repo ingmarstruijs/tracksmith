@@ -102,16 +102,18 @@ fun CommandPalette(
                 colors = fieldColors(),
             )
             hints.forEach { hint ->
-                Text(
-                    hint,
-                    color = Chassis.text,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 14.sp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onRun(hint) }
-                        .padding(vertical = 10.dp),
-                )
+                ChassisTip("Runs $hint.") {
+                    Text(
+                        hint,
+                        color = Chassis.text,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 14.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onRun(hint) }
+                            .padding(vertical = 10.dp),
+                    )
+                }
             }
         }
     }

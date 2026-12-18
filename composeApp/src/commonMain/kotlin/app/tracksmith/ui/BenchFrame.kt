@@ -1,5 +1,11 @@
 package app.tracksmith.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +44,8 @@ fun BenchFrame(
     onHelp: () -> Unit,
     onSettings: () -> Unit,
     onBench: () -> Unit,
+    bench: Boolean,
+    onDismissBench: () -> Unit,
     effects: AcceleratorEffects,
 ) {
     val stage = RoundedCornerShape(18.dp)
@@ -56,9 +64,19 @@ fun BenchFrame(
             Spacer(Modifier.weight(1f))
             StatusPill("LOCAL", Chassis.local)
             StatusPill(state.midiDevice, Chassis.local)
-            ChassisKey(label = "BENCH", active = false, onClick = onBench)
-            ChassisKey(label = "SETTINGS", active = false, onClick = onSettings)
-            ChassisKey(label = "GO", active = false, onClick = onPalette)
+            ChassisKey(
+                label = "BENCH",
+                active = bench,
+                onClick = onBench,
+                hint = "Slides the bench in beside the pads, on the pad under the cursor.",
+            )
+            ChassisKey(
+                label = "SETTINGS",
+                active = false,
+                onClick = onSettings,
+                hint = "Theme, key size, and a blank song.",
+            )
+            ChassisKey(label = "GO", active = false, onClick = onPalette, hint = "Opens the command line.")
         }
         Column(
             Modifier
@@ -78,14 +96,31 @@ fun BenchFrame(
                 workstation = workstation,
                 modifier = Modifier.weight(1.6f).fillMaxHeight(),
             )
+            AnimatedVisibility(
+                visible = bench,
+                enter = expandHorizontally(tween(220), expandFrom = Alignment.End) + fadeIn(tween(180)),
+                exit = shrinkHorizontally(tween(180), shrinkTowards = Alignment.End) + fadeOut(tween(120)),
+            ) {
+                BenchPanel(
+                    state = state,
+                    workstation = workstation,
+                    doors = doors,
+                    onPalette = onPalette,
+                    onHelp = onHelp,
+                    onDismiss = onDismissBench,
+                    docked = true,
+                    modifier = Modifier.width(400.dp).fillMaxHeight(),
+                )
+            }
             PadBank(
                 state = state,
                 workstation = workstation,
                 onCoproducer = onPalette,
                 onVocal = { applyAccelerator("vocal", workstation, effects) },
+                showTarget = bench,
                 modifier = Modifier
                     .weight(1f)
-                    .widthIn(min = 320.dp, max = 540.dp)
+                    .widthIn(min = 280.dp, max = 540.dp)
                     .fillMaxHeight(),
             )
         }
@@ -111,7 +146,7 @@ fun BenchFrame(
                     fontSize = 12.sp,
                 )
             }
-            ChassisKey(label = "HELP", active = false, onClick = onHelp)
+            ChassisKey(label = "HELP", active = false, onClick = onHelp, hint = "Opens the manual.")
         }
     }
 }

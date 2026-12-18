@@ -44,7 +44,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Vocal",
-        "The Bench names the pad that FORGE, WAV and RHYTHM write to. It is the column under the cursor, or the LEVELS pad. Put a wav on a pad with WAV, a drop, or MIC. Stop. VOCAL reads the pitch and writes a melody on the first empty channel. Empty pads get a tone, a kick, a hat, and a chop of the take. RHYTHM then repeats the current pad on the downbeats and offbeats. ASK opens groove, extend, and lyric. Those are drafts: the local model is not loaded.",
+        "BENCH slides in between the grid and the pads and outlines the pad it writes to. That pad is the column under the cursor, or the LEVELS pad. FORGE renders a take you can hear, retune, brighten, or replace before KEEP. Put a wav on a pad with WAV, a drop, or MIC. Stop. VOCAL reads the pitch and writes a melody on the first empty channel. Empty pads get a tone, a kick, a hat, and a chop of the take. RHYTHM then repeats the current pad on the downbeats and offbeats. ASK opens groove, extend, and lyric. Those are drafts: the local model is not loaded.",
     ),
     HelpTopic(
         "Files",
@@ -56,7 +56,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Look",
-        "Amber and Signal share every control. Touch enlarges keys on a desktop and opens the on-screen keyboard for BPM, names, FORGE, lyrics and GO. A phone or tablet always uses that keyboard. A window narrower than 720 stays on one page: Pads, Grid, or Song. F1 opens this manual. Escape closes it.",
+        "Amber and Signal share every control. Hover a key, or hold it on a touchscreen, to read what it does. Touch enlarges keys on a desktop and opens the on-screen keyboard for BPM, names, FORGE, lyrics and GO. A phone or tablet always uses that keyboard. A window narrower than 720 stays on one page: Pads, Grid, or Song. F1 opens this manual. Escape closes it.",
     ),
 )
 

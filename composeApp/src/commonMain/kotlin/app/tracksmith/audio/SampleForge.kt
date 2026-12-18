@@ -21,15 +21,25 @@ object SampleForge {
         else -> "cymbal"
     }
 
-    fun render(prompt: String, take: Int = 0): ForgedSample {
+    fun render(
+        prompt: String,
+        take: Int = 0,
+        tune: Int = 0,
+        decayBias: Int = 0,
+        cutoffBias: Float = 0f,
+    ): ForgedSample {
         val spec = spec(prompt, take)
+        val decay = (spec.decay + decayBias).coerceIn(1, 127)
+        val root = (spec.root + tune).coerceIn(0, Track.MAX_PITCH)
+        val cutoff = (spec.cutoff + cutoffBias).coerceIn(0.05f, 1f)
         val synth = DrumSynth()
-        synth.setDecay(spec.voice, spec.decay)
-        synth.setRoot(spec.voice, spec.root)
-        synth.noteOn(spec.voice, spec.velocity, spec.pitch, spec.cutoff)
-        val raw = FloatArray(spec.frames)
+        synth.setDecay(spec.voice, decay)
+        synth.setRoot(spec.voice, root)
+        synth.noteOn(spec.voice, spec.velocity, root, cutoff)
+        val frames = (48_000 * (0.12f + decay / 127f * 0.7f)).toInt()
+        val raw = FloatArray(frames)
         synth.render(raw, 0, raw.size)
-        return ForgedSample(spec.name, trim(raw), spec.root)
+        return ForgedSample(spec.name, trim(raw), root)
     }
 
     internal fun spec(prompt: String, take: Int = 0): Spec {

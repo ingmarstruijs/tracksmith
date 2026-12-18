@@ -1,5 +1,11 @@
 package app.tracksmith.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -172,6 +178,10 @@ fun WorkstationScreen(
                         session = null
                         true
                     }
+                    event.key == Key.Escape && bench -> {
+                        bench = false
+                        true
+                    }
                     event.key == Key.Escape && help -> {
                         help = false
                         true
@@ -200,7 +210,8 @@ fun WorkstationScreen(
                 onPalette = openGo,
                 onHelp = { help = true },
                 onSettings = { settings = true },
-                onBench = { bench = true },
+                onBench = { bench = !bench },
+                bench = bench,
                 effects = effects,
             )
             FormFactor.Tablet, FormFactor.Desktop -> BenchFrame(
@@ -215,11 +226,17 @@ fun WorkstationScreen(
                 onPalette = openGo,
                 onHelp = { help = true },
                 onSettings = { settings = true },
-                onBench = { bench = true },
+                onBench = { bench = !bench },
+                bench = bench,
+                onDismissBench = { bench = false },
                 effects = effects,
             )
         }
-        if (bench) {
+        AnimatedVisibility(
+            visible = bench && form == FormFactor.Phone,
+            enter = slideInHorizontally(tween(220)) { it } + fadeIn(tween(180)),
+            exit = slideOutHorizontally(tween(180)) { it } + fadeOut(tween(120)),
+        ) {
             BenchPanel(
                 state = state,
                 workstation = workstation,

@@ -17,6 +17,8 @@ class VoiceEngine(
     private val gains = FloatArray(Track.PADS) { 1f }
     private val decays = IntArray(Track.PADS) { 127 }
     private val voices = Array(Track.PADS) { SampleVoice() }
+    private val preview = SampleVoice()
+    private var previewCutoff: Float = 1f
     private val delay = SlapDelay()
     private var delayMix: Float = 0f
     private var drive: Float = 0f
@@ -93,6 +95,21 @@ class VoiceEngine(
         drive = amount.coerceIn(0, 127) / 127f
     }
 
+    fun preview(pcm: FloatArray, root: Int, pitch: Int) {
+        runBlocking {
+            mutex.withLock {
+                preview.pcm = pcm.copyOf()
+                preview.position = 0.0
+                preview.ratio = 2.0.pow((pitch - root) / 12.0)
+                preview.level = 0.9f
+                preview.low = 0f
+                preview.env = 1f
+                preview.alive = true
+                previewCutoff = 1f
+            }
+        }
+    }
+
     fun noteOn(slot: Int, velocity: Int, pitch: Int) {
         if (slot !in frames.indices || velocity <= 0) return
         var cutoff = 1f
@@ -123,6 +140,7 @@ class VoiceEngine(
                     for (slot in voices.indices) {
                         extra += voices[slot].next(cutoffs[slot] / 127f, gains[slot], decays[slot])
                     }
+                    extra += preview.next(previewCutoff, 1f, 127)
                     var mixed = destination[offset + index] + extra
                     if (delayMix > 0f) mixed = delay.process(mixed, delayMix)
                     val driven = mixed * (1f + drive * 6f)

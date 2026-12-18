@@ -38,6 +38,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import app.tracksmith.ui.ChassisTip
 import app.tracksmith.ui.ChassisType
 import app.tracksmith.ui.TracksmithApp
 import java.awt.AWTEvent
@@ -110,7 +111,7 @@ private fun FrameWindowScope.TitleBar(onClose: () -> Unit) {
             }
         }
         val zoomed = window.placement == WindowPlacement.Maximized
-        CaptionButton(onClick = { window.isMinimized = true }) { hovered ->
+        CaptionButton(onClick = { window.isMinimized = true }, hint = "Minimizes the window.") { hovered ->
             CaptionGlyph(hovered) { color ->
                 drawLine(
                     color,
@@ -121,12 +122,15 @@ private fun FrameWindowScope.TitleBar(onClose: () -> Unit) {
                 )
             }
         }
-        CaptionButton(onClick = { window.toggleZoom() }) { hovered ->
+        CaptionButton(
+            onClick = { window.toggleZoom() },
+            hint = if (zoomed) "Restores the window." else "Fills the screen.",
+        ) { hovered ->
             CaptionGlyph(hovered) { color ->
                 if (zoomed) restoreGlyph(color) else maximizeGlyph(color)
             }
         }
-        CaptionButton(onClick = onClose, danger = true) { hovered ->
+        CaptionButton(onClick = onClose, danger = true, hint = "Closes TRACKSMITH.") { hovered ->
             CaptionGlyph(hovered, danger = true) { color ->
                 val inset = 2.4.dp.toPx()
                 drawLine(
@@ -161,6 +165,7 @@ private fun java.awt.Window.toggleZoom() {
 private fun CaptionButton(
     onClick: () -> Unit,
     danger: Boolean = false,
+    hint: String = "",
     icon: @Composable (hovered: Boolean) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -170,15 +175,16 @@ private fun CaptionButton(
         hovered -> Color.White.copy(alpha = 0.08f)
         else -> Color.Transparent
     }
-    Box(
-        Modifier
-            .width(CaptionWidth)
-            .fillMaxHeight()
-            .background(fill)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        icon(hovered)
+    ChassisTip(hint, Modifier.width(CaptionWidth).fillMaxHeight()) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(fill)
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            icon(hovered)
+        }
     }
 }
 

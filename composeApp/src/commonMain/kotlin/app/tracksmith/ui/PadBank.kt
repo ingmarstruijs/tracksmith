@@ -45,6 +45,7 @@ fun PadBank(
     modifier: Modifier = Modifier,
     onCoproducer: (() -> Unit)? = null,
     onVocal: (() -> Unit)? = null,
+    showTarget: Boolean = false,
 ) {
     val deck = RoundedCornerShape(18.dp)
     Column(
@@ -63,10 +64,15 @@ fun PadBank(
             ChassisMark("PADS")
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (onVocal != null) {
-                    ChassisKey(label = "VOCAL", active = false, onClick = onVocal)
+                    ChassisKey(
+                        label = "VOCAL",
+                        active = false,
+                        onClick = onVocal,
+                        hint = "Reads this pad and writes a melody on the next empty lane.",
+                    )
                 }
                 if (onCoproducer != null) {
-                    ChassisKey(label = "ASK", active = false, onClick = onCoproducer)
+                    ChassisKey(label = "ASK", active = false, onClick = onCoproducer, hint = "Opens the command line.")
                 }
             }
         }
@@ -77,6 +83,7 @@ fun PadBank(
                     active = state.padMode == mode,
                     onClick = { workstation.setPadMode(mode) },
                     modifier = Modifier.weight(1f),
+                    hint = padModeHelp(mode),
                 )
             }
         }
@@ -103,6 +110,7 @@ fun PadBank(
                                 active = state.levelSlot == index,
                                 onClick = { workstation.setLevelSlot(index) },
                                 modifier = Modifier.weight(1f),
+                                hint = "Sixteen levels of ${state.project.kit[index].short}.",
                             )
                         }
                     }
@@ -118,7 +126,8 @@ fun PadBank(
             Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf(4 to 8, 0 to 4).forEach { (start, end) ->
+            val landing = if (state.padMode == PadMode.SIXTEEN_LEVELS) state.levelSlot else state.cursorChannel
+        listOf(4 to 8, 0 to 4).forEach { (start, end) ->
                 Row(
                     Modifier.weight(1f).fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -128,6 +137,7 @@ fun PadBank(
                             workstation = workstation,
                             state = state,
                             index = index,
+                            targeted = showTarget && index == landing,
                             onHit = { velocity -> workstation.hitPad(index, velocity) },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
@@ -143,6 +153,7 @@ private fun Pad(
     workstation: Workstation,
     state: WorkstationState,
     index: Int,
+    targeted: Boolean,
     onHit: (Int) -> Unit,
     modifier: Modifier,
 ) {
@@ -151,6 +162,7 @@ private fun Pad(
     val shape = RoundedCornerShape(16.dp)
     val border = when {
         lit -> accent
+        targeted -> Chassis.amber
         state.learning == "pad:$index" -> Chassis.amber
         state.capturing && state.armedMicSlot == index -> Chassis.rec
         state.padMode == PadMode.MIC_SAMPLE && state.armedMicSlot == index -> Chassis.rec
@@ -158,11 +170,13 @@ private fun Pad(
         state.padMode == PadMode.PATTERN_TRIG && state.pendingPattern == index -> Chassis.amberDim
         else -> accent.copy(alpha = 0.7f)
     }
+    ChassisTip(padHint(state, index), modifier) {
     Column(
-        modifier
+        Modifier
+            .fillMaxSize()
             .clip(shape)
             .background(if (lit) accent else Chassis.panelRaised)
-            .border(1.dp, border, shape)
+            .border(if (targeted && !lit) 2.dp else 1.dp, border, shape)
             .semantics { contentDescription = "Pad ${index + 1}" }
             .wavDrop { name, bytes ->
                 workstation.setCursor(index, state.cursorRow)
@@ -229,6 +243,14 @@ private fun Pad(
             )
         }
     }
+    }
+}
+
+private fun padHint(state: WorkstationState, index: Int): String = when (state.padMode) {
+    PadMode.MIC_SAMPLE -> "Pad ${index + 1}. Tap to record. Tap again to keep the take."
+    PadMode.PATTERN_TRIG -> "Pad ${index + 1} loads pattern ${index + 1}."
+    PadMode.SIXTEEN_LEVELS -> "Pad ${index + 1} plays ${state.project.kit[state.levelSlot].short} at one level."
+    PadMode.DRUM_KIT -> "Pad ${index + 1}, ${state.project.kit[index].short}. A tap plays it. Hold reads the sample."
 }
 
 @Composable

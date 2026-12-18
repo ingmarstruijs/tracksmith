@@ -1,5 +1,6 @@
 package app.tracksmith.sequencer
 
+import app.tracksmith.audio.ForgedSample
 import app.tracksmith.audio.SampleForge
 import app.tracksmith.audio.VoiceEngine
 import app.tracksmith.audio.WavPcm
@@ -56,6 +57,7 @@ data class WorkstationState(
     val micOpen: Boolean,
     val micName: String,
     val micLevel: Float,
+    val forgeOffer: ForgeOffer?,
     val status: String,
 ) {
     fun selectionOffer(): SelectionOffer? {
@@ -122,6 +124,13 @@ class Workstation(
     private var micName: String = "No microphone"
     private var micLevel: Float = 0f
     private var micJob: Job? = null
+    private var forgeDraft: ForgedSample? = null
+    private var forgeSlot: Int = 0
+    private var forgeTake: Int = 0
+    private var forgeTune: Int = 0
+    private var forgeDecay: Int = 0
+    private var forgeTone: Int = 0
+    private var forgePrompt: String = ""
     private var clip: Clip? = null
     private var status: String = "Ready"
     private val flashToken = IntArray(Track.PADS)
@@ -503,16 +512,66 @@ class Workstation(
 
     fun forge(prompt: String) {
         val slot = runBlocking { mutex.withLock { sampleSlot() } }
-        val forged = SampleForge.render(prompt.ifBlank { SampleForge.voiceName(slot) })
-        val path = persistSample(slot, WavPcm.encode(forged.pcm))
-        engine.load(slot, forged.pcm, forged.root, 127)
+        forgeSlot = slot
+        forgePrompt = prompt.ifBlank { SampleForge.voiceName(slot) }
+        forgeTake = 0
+        forgeTune = 0
+        forgeDecay = 0
+        forgeTone = 0
+        publishForge("Preview. HEAR it, try ANOTHER, or KEEP it on pad ${slot + 1}.")
+    }
+
+    fun hearForge() {
+        val draft = forgeDraft ?: return
+        engine.preview(draft.pcm, draft.root, draft.root)
+        setStatus("Playing ${draft.name}. KEEP puts it on pad ${forgeSlot + 1}.")
+    }
+
+    fun anotherForge() {
+        if (forgeDraft == null) return
+        forgeTake = (forgeTake + 1) % 5
+        publishForge("Another take of ${forgePrompt}.")
+    }
+
+    fun nudgeForge(tune: Int = 0, decay: Int = 0, tone: Int = 0) {
+        if (forgeDraft == null) return
+        forgeTune = (forgeTune + tune).coerceIn(-12, 12)
+        forgeDecay = (forgeDecay + decay).coerceIn(-48, 48)
+        forgeTone = (forgeTone + tone).coerceIn(-4, 4)
+        publishForge("Preview tuned ${signed(forgeTune)} st.")
+    }
+
+    fun keepForge() {
+        val draft = forgeDraft ?: return
+        val slot = forgeSlot
+        val path = persistSample(slot, WavPcm.encode(draft.pcm))
+        engine.load(slot, draft.pcm, draft.root, 127)
+        forgeDraft = null
         update {
-            project = project.withSlotSample(
-                SlotSample(slot, forged.name, path, root = forged.root),
-            )
-            status = "Forged ${forged.name} on pad ${slot + 1}. It plays from this machine."
+            project = project.withSlotSample(SlotSample(slot, draft.name, path, root = draft.root))
+            status = "Kept ${draft.name} on pad ${slot + 1}."
         }
     }
+
+    fun discardForge() {
+        if (forgeDraft == null) return
+        forgeDraft = null
+        update { status = "Preview discarded." }
+    }
+
+    private fun publishForge(message: String) {
+        val forged = SampleForge.render(
+            forgePrompt,
+            take = forgeTake,
+            tune = forgeTune,
+            decayBias = forgeDecay,
+            cutoffBias = forgeTone * 0.12f,
+        )
+        forgeDraft = forged
+        update { status = message }
+    }
+
+    private fun signed(value: Int): String = if (value > 0) "+$value" else value.toString()
 
     fun moveCursor(channels: Int, rows: Int, extend: Boolean = false) {
         update {
@@ -1126,6 +1185,16 @@ class Workstation(
         micOpen = micOpen,
         micName = micName,
         micLevel = micLevel,
+        forgeOffer = forgeDraft?.let {
+            ForgeOffer(
+                slot = forgeSlot,
+                name = it.name,
+                take = forgeTake,
+                tune = forgeTune,
+                decay = forgeDecay,
+                tone = forgeTone,
+            )
+        },
         status = status,
     )
 
@@ -1200,6 +1269,15 @@ class Workstation(
         status = project.patterns[index].name
     }
 }
+
+data class ForgeOffer(
+    val slot: Int,
+    val name: String,
+    val take: Int,
+    val tune: Int,
+    val decay: Int,
+    val tone: Int,
+)
 
 data class SelectionOffer(
     val rowStart: Int,

@@ -79,6 +79,7 @@ fun SettingsPanel(
                 label = if (touch) "TOUCH" else "POINTER",
                 active = touch,
                 onClick = { onTouch(!touch) },
+                hint = "Touch enlarges the keys and opens the on-screen keyboard.",
             )
             Text(
                 "Touch enlarges the keys on a desktop.",
@@ -87,7 +88,12 @@ fun SettingsPanel(
                 fontSize = 12.sp,
             )
             Text("SONG", color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-            ChassisKey(label = "NEW SONG", active = false, onClick = onNewSong)
+            ChassisKey(
+                label = "NEW SONG",
+                active = false,
+                onClick = onNewSong,
+                hint = "Press twice. The second press replaces this song with an empty one at 128 BPM.",
+            )
             Text(
                 "NEW SONG twice replaces the loaded song with an empty one at 128. SLOT is a pattern. SONG is the order of those slots, one bar each.",
                 color = Chassis.muted,

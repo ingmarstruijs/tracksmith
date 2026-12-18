@@ -283,6 +283,31 @@ class WorkstationTest {
     }
 
     @Test
+    fun forgeStaysOffThePadUntilKept() = runWs { ws ->
+        val before = ws.state.value.project.slotSamples
+        ws.forge("tight kick")
+        val preview = ws.state.value.forgeOffer ?: error("forge made no preview")
+        assertEquals(0, preview.slot)
+        assertEquals(0, preview.take)
+        assertEquals(before, ws.state.value.project.slotSamples)
+        ws.hearForge()
+        ws.anotherForge()
+        assertEquals(1, ws.state.value.forgeOffer?.take)
+        ws.nudgeForge(tune = 2, decay = 12, tone = 1)
+        val tuned = ws.state.value.forgeOffer
+        assertEquals(2, tuned?.tune)
+        assertEquals(12, tuned?.decay)
+        assertEquals(1, tuned?.tone)
+        assertEquals(before, ws.state.value.project.slotSamples)
+        ws.discardForge()
+        assertNull(ws.state.value.forgeOffer)
+        ws.forge("open hat")
+        ws.keepForge()
+        assertNull(ws.state.value.forgeOffer)
+        assertTrue(ws.state.value.project.slotSamples.any { it.slot == 0 })
+    }
+
+    @Test
     fun keyboardWritesTheCursorCell() = runWs { ws ->
         ws.enterPitch(49)
         assertEquals(49, cell(ws, 0, 0).pitch)

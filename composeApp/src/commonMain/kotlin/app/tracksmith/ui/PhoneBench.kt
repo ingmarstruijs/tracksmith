@@ -34,6 +34,7 @@ fun PhoneBench(
     onHelp: () -> Unit,
     onSettings: () -> Unit,
     onBench: () -> Unit,
+    bench: Boolean,
     effects: AcceleratorEffects,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -51,10 +52,15 @@ fun PhoneBench(
             Spacer(Modifier.padding(4.dp))
             Text(state.midiDevice, color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
             Spacer(Modifier.padding(4.dp))
-            ChassisKey(label = "BENCH", active = false, onClick = onBench)
-            ChassisKey(label = "SET", active = false, onClick = onSettings)
-            ChassisKey(label = "HELP", active = false, onClick = onHelp)
-            ChassisKey(label = "GO", active = false, onClick = onPalette)
+            ChassisKey(
+                label = "BENCH",
+                active = bench,
+                onClick = onBench,
+                hint = "Slides the bench over the page, on the pad under the cursor.",
+            )
+            ChassisKey(label = "SET", active = false, onClick = onSettings, hint = "Theme, key size, and a blank song.")
+            ChassisKey(label = "HELP", active = false, onClick = onHelp, hint = "Opens the manual.")
+            ChassisKey(label = "GO", active = false, onClick = onPalette, hint = "Opens the command line.")
         }
         TransportCluster(state, workstation, showPlay = true, showPatterns = false, showStop = false)
         Column(Modifier.weight(1f).padding(top = 8.dp).fillMaxWidth()) {
@@ -67,9 +73,12 @@ fun PhoneBench(
                     modifier = Modifier.fillMaxSize(),
                 )
                 PhonePage.Grid -> Column(Modifier.fillMaxSize()) {
-                    ChassisKey(label = "GROOVE", active = false, onClick = {
-                        applyAccelerator("humanize", workstation, effects)
-                    })
+                    ChassisKey(
+                        label = "GROOVE",
+                        active = false,
+                        onClick = { applyAccelerator("humanize", workstation, effects) },
+                        hint = "Pushes and pulls the velocities of this pattern.",
+                    )
                     Box(Modifier.weight(1f).padding(top = 8.dp).fillMaxWidth()) {
                         TrackerGrid(state, workstation, Modifier.fillMaxSize())
                         SelectionProposal(
@@ -91,7 +100,12 @@ fun PhoneBench(
                     )
                     SongStrip(state, workstation, onSave = doors.save)
                     TransportCluster(state, workstation, showPlay = false, showPatterns = true)
-                    ChassisKey(label = "BENCH", active = false, onClick = onBench)
+                    ChassisKey(
+                        label = "BENCH",
+                        active = bench,
+                        onClick = onBench,
+                        hint = "Slides the bench over the page, on the pad under the cursor.",
+                    )
                 }
             }
         }
@@ -105,6 +119,11 @@ fun PhoneBench(
                     active = page == item,
                     onClick = { onPage(item) },
                     modifier = Modifier.weight(1f),
+                    hint = when (item) {
+                        PhonePage.Pads -> "The eight pads and the microphone."
+                        PhonePage.Grid -> "The pattern grid."
+                        PhonePage.Song -> "The arrangement and the pattern slots."
+                    },
                 )
             }
         }

@@ -273,7 +273,7 @@ fun TextDashboard(
                     KeyRow("qwertyuiop", shift, onKey = ::push)
                     KeyRow("asdfghjkl", shift, onKey = ::push)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        DashKey("SHIFT", Modifier.weight(1.5f), active = shift) { push("SHIFT") }
+                        DashKey("SHIFT", Modifier.weight(1.5f), active = shift, hint = "The next letter is uppercase.") { push("SHIFT") }
                         "zxcvbnm".forEach { ch ->
                             DashKey(
                                 if (shift) ch.uppercaseChar().toString() else ch.toString(),
@@ -284,11 +284,20 @@ fun TextDashboard(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (!session.digits) {
-                        DashKey(if (symbols) "ABC" else "SYM", Modifier.weight(1.2f)) { symbols = !symbols }
-                        DashKey("SPACE", Modifier.weight(3f)) { push("SPACE") }
-                        DashKey("DEL", Modifier.weight(1.2f)) { push("DEL") }
+                        DashKey(
+                            if (symbols) "ABC" else "SYM",
+                            Modifier.weight(1.2f),
+                            hint = if (symbols) "Back to letters." else "Numbers and punctuation.",
+                        ) { symbols = !symbols }
+                        DashKey("SPACE", Modifier.weight(3f), hint = "Inserts a space.") { push("SPACE") }
+                        DashKey("DEL", Modifier.weight(1.2f), hint = "Deletes the last character.") { push("DEL") }
                     }
-                    DashKey(session.doneLabel, Modifier.weight(1.4f), active = true) { onDone(draft) }
+                    DashKey(
+                        session.doneLabel,
+                        Modifier.weight(1.4f),
+                        active = true,
+                        hint = "Keeps this text.",
+                    ) { onDone(draft) }
                 }
             }
     }
@@ -300,7 +309,7 @@ private fun DigitPad(onKey: (String) -> Unit) {
         KeyRow(row, shift = false, onKey = onKey)
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        DashKey("DEL", Modifier.weight(1f)) { onKey("DEL") }
+        DashKey("DEL", Modifier.weight(1f), hint = "Deletes the last character.") { onKey("DEL") }
         DashKey("0", Modifier.weight(1f)) { onKey("0") }
     }
 }
@@ -322,12 +331,14 @@ private fun DashKey(
     label: String,
     modifier: Modifier = Modifier,
     active: Boolean = false,
+    hint: String = "",
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(8.dp)
+    ChassisTip(hint.ifBlank { "Types $label." }, modifier.height(46.dp)) {
     Box(
-        modifier
-            .height(46.dp)
+        Modifier
+            .fillMaxSize()
             .clip(shape)
             .background(if (active) Chassis.amber.copy(alpha = 0.22f) else Chassis.panelRaised)
             .border(1.dp, if (active) Chassis.amber else Chassis.line, shape)
@@ -344,5 +355,6 @@ private fun DashKey(
             textAlign = TextAlign.Center,
             maxLines = 1,
         )
+    }
     }
 }

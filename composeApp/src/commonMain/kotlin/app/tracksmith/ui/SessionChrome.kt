@@ -54,6 +54,7 @@ import app.tracksmith.handoff.ProjectHandoff
 import app.tracksmith.persist.BenchCode
 import app.tracksmith.persist.ProjectCodec
 import app.tracksmith.persist.ProjectStore
+import app.tracksmith.sequencer.ForgeOffer
 import app.tracksmith.sequencer.Workstation
 import app.tracksmith.sequencer.WorkstationState
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -161,6 +162,7 @@ fun TransportCluster(
                 label = "PLAY",
                 active = state.playing || state.chooseArrangement,
                 onClick = { if (state.playing) workstation.restart() else workstation.requestPlay() },
+                hint = "Asks which arrangement to play. While running, it restarts that arrangement.",
             )
             if (state.chooseArrangement) {
                 state.project.arrangements.forEachIndexed { index, item ->
@@ -168,25 +170,42 @@ fun TransportCluster(
                         label = item.name,
                         active = index == state.project.arrangement,
                         onClick = { workstation.playArrangement(index) },
+                        hint = "Plays ${item.name}.",
                     )
                 }
-                ChassisKey(label = "CANCEL", active = false, onClick = workstation::dismissArrangementChoice)
+                ChassisKey(
+                    label = "CANCEL",
+                    active = false,
+                    onClick = workstation::dismissArrangementChoice,
+                    hint = "Closes the arrangement list. Nothing starts.",
+                )
             }
             if (showStop) {
-                ChassisKey(label = "STOP", active = false, onClick = workstation::stop)
+                ChassisKey(label = "STOP", active = false, onClick = workstation::stop, hint = "Stops the clock.")
             } else if (state.playing) {
-                ChassisKey(label = "STOP", active = false, onClick = workstation::stop)
+                ChassisKey(label = "STOP", active = false, onClick = workstation::stop, hint = "Stops the clock.")
             }
             ChassisKey(
                 label = "REC",
                 active = state.recording,
                 onClick = workstation::toggleRecord,
                 activeColor = Chassis.rec,
+                hint = "Pad hits write into the grid. The microphone stays closed.",
             )
             Text("BPM", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
             BpmField(bpm = state.project.bpm, onCommit = workstation::setBpm)
-            ChassisKey(label = "-", active = false, onClick = { workstation.setBpm(state.project.bpm - 1) })
-            ChassisKey(label = "+", active = false, onClick = { workstation.setBpm(state.project.bpm + 1) })
+            ChassisKey(
+                label = "-",
+                active = false,
+                onClick = { workstation.setBpm(state.project.bpm - 1) },
+                hint = "Tempo down one BPM.",
+            )
+            ChassisKey(
+                label = "+",
+                active = false,
+                onClick = { workstation.setBpm(state.project.bpm + 1) },
+                hint = "Tempo up one BPM.",
+            )
         }
         if (showPatterns) {
             Text("LEN", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
@@ -195,6 +214,7 @@ fun TransportCluster(
                     label = rows.toString(),
                     active = state.project.patternLength == rows,
                     onClick = { workstation.setPatternLength(rows) },
+                    hint = "This pattern is $rows rows long.",
                 )
             }
             MpkSlots(state, workstation)
@@ -216,6 +236,7 @@ private fun MpkSlots(state: WorkstationState, workstation: Workstation) {
                         active = active || pending,
                         activeColor = if (pending && !active) Chassis.amberDim else Chassis.amber,
                         onClick = { workstation.requestPattern(index) },
+                        hint = "Loads pattern ${index + 1}. While playing, it waits for the next bar.",
                     )
                 }
             }
@@ -274,7 +295,7 @@ fun ToolDock(
         SelectionProposal(state, workstation, Modifier.fillMaxWidth())
         DockBand(
             title = "MAKE",
-            hint = "Each key uses the pad named above.",
+            hint = "FORGE stays a preview until KEEP. The outlined pad is where it lands.",
         ) {
             var prompt by remember { mutableStateOf("tight kick") }
             Column(Modifier.width(180.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -297,7 +318,8 @@ fun ToolDock(
                     lineHeight = 13.sp,
                 )
             }
-            JobKey("FORGE", "Builds that sound on this pad") { workstation.forge(prompt) }
+            JobKey("FORGE", "Renders a take you can hear before keeping it") { workstation.forge(prompt) }
+            state.forgeOffer?.let { ForgeDraft(it, workstation) }
             JobKey("VOCAL", "Reads this pad and writes a melody") {
                 applyAccelerator("vocal", workstation, doors.asEffects())
             }
@@ -374,9 +396,19 @@ fun ToolDock(
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ChassisKey(label = "CUT-", active = false, onClick = { workstation.setCutoff(cutoff - 8) })
+                        ChassisKey(
+                            label = "CUT-",
+                            active = false,
+                            onClick = { workstation.setCutoff(cutoff - 8) },
+                            hint = "Filter down on this pad.",
+                        )
                         Text(cutoff.toString(), color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
-                        ChassisKey(label = "CUT+", active = false, onClick = { workstation.setCutoff(cutoff + 8) })
+                        ChassisKey(
+                            label = "CUT+",
+                            active = false,
+                            onClick = { workstation.setCutoff(cutoff + 8) },
+                            hint = "Filter up on this pad.",
+                        )
                     }
                     Text(
                         "Filter on this pad",
@@ -389,8 +421,18 @@ fun ToolDock(
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("OCT ${state.octave}", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-                        ChassisKey(label = "OCT-", active = false, onClick = { workstation.nudgeOctave(-1) })
-                        ChassisKey(label = "OCT+", active = false, onClick = { workstation.nudgeOctave(1) })
+                        ChassisKey(
+                            label = "OCT-",
+                            active = false,
+                            onClick = { workstation.nudgeOctave(-1) },
+                            hint = "Keybed down one octave.",
+                        )
+                        ChassisKey(
+                            label = "OCT+",
+                            active = false,
+                            onClick = { workstation.nudgeOctave(1) },
+                            hint = "Keybed up one octave.",
+                        )
                     }
                     Text(
                         "Keybed octave, also on the Mini",
@@ -418,7 +460,7 @@ private fun JobKey(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ChassisKey(label = label, active = active, onClick = onClick, modifier = Modifier.fillMaxWidth())
+        ChassisKey(label = label, active = active, onClick = onClick, modifier = Modifier.fillMaxWidth(), hint = job)
         Text(
             job,
             color = Chassis.muted,
@@ -466,11 +508,13 @@ fun ThemeKeys(look: ChassisLook, onLook: (ChassisLook) -> Unit) {
         label = "AMBER",
         active = look == ChassisLook.Amber,
         onClick = { onLook(ChassisLook.Amber) },
+        hint = "Warm amber on black. The controls stay the same.",
     )
     ChassisKey(
         label = "SIGNAL",
         active = look == ChassisLook.Signal,
         onClick = { onLook(ChassisLook.Signal) },
+        hint = "Cooler signal colors. The controls stay the same.",
     )
 }
 
@@ -496,10 +540,10 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
                 onDone = { workstation.renameArrangement(it) },
                 onCancel = { name = current?.name ?: "Main" },
             )
-            ChassisKey(label = "NEW", active = false, onClick = workstation::newArrangement)
-            ChassisKey(label = "ADD", active = false, onClick = workstation::addBar)
-            ChassisKey(label = "DROP", active = false, onClick = workstation::removeBar)
-            ChassisKey(label = "SAVE", active = false, onClick = onSave)
+            ChassisKey(label = "NEW", active = false, onClick = workstation::newArrangement, hint = "Starts another arrangement.")
+            ChassisKey(label = "ADD", active = false, onClick = workstation::addBar, hint = "Appends the pattern on screen as one bar.")
+            ChassisKey(label = "DROP", active = false, onClick = workstation::removeBar, hint = "Removes the last bar.")
+            ChassisKey(label = "SAVE", active = false, onClick = onSave, hint = "Writes the song file on this machine.")
         }
         Text(
             "Drag a bar to move it. + copies that bar. × removes it. ADD appends the slot on screen.",
@@ -522,6 +566,7 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
                     label = item.name,
                     active = index == state.project.arrangement,
                     onClick = { workstation.selectArrangement(index) },
+                    hint = "Shows ${item.name}. Play starts from the arrangement you pick.",
                 )
             }
         }
@@ -605,40 +650,46 @@ private fun BarChip(
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            label,
-            color = if (active || targeted) color else Chassis.text,
-            fontFamily = ChassisType.ui,
-            fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            maxLines = 1,
-            modifier = Modifier
-                .clickable(onClick = onOpen)
-                .pointerInput(label) {
-                    detectDragGestures(
-                        onDrag = { change, _ -> dragNow.value(originNow.value + change.position) },
-                        onDragEnd = { dropNow.value() },
-                        onDragCancel = { dropNow.value() },
-                    )
-                }
-                .padding(horizontal = 10.dp),
-        )
-        Text(
-            "+",
-            color = Chassis.muted,
-            fontFamily = ChassisType.ui,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            modifier = Modifier.clickable(onClick = onCopy).padding(horizontal = 6.dp),
-        )
-        Text(
-            "×",
-            color = Chassis.muted,
-            fontFamily = ChassisType.ui,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            modifier = Modifier.clickable(onClick = onRemove).padding(end = 8.dp),
-        )
+        ChassisTip("Opens this bar. Drag it to another place in the arrangement.") {
+            Text(
+                label,
+                color = if (active || targeted) color else Chassis.text,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp,
+                maxLines = 1,
+                modifier = Modifier
+                    .clickable(onClick = onOpen)
+                    .pointerInput(label) {
+                        detectDragGestures(
+                            onDrag = { change, _ -> dragNow.value(originNow.value + change.position) },
+                            onDragEnd = { dropNow.value() },
+                            onDragCancel = { dropNow.value() },
+                        )
+                    }
+                    .padding(horizontal = 10.dp),
+            )
+        }
+        ChassisTip("Copies this bar and puts the copy beside it.") {
+            Text(
+                "+",
+                color = Chassis.muted,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                modifier = Modifier.clickable(onClick = onCopy).padding(horizontal = 6.dp),
+            )
+        }
+        ChassisTip("Removes this bar.") {
+            Text(
+                "×",
+                color = Chassis.muted,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                modifier = Modifier.clickable(onClick = onRemove).padding(end = 8.dp),
+            )
+        }
     }
 }
 
@@ -728,28 +779,42 @@ fun SelectionProposal(
         )
         if (!compact) Spacer(Modifier.weight(1f))
         if (compact) {
-            Text(
-                "CONTINUE",
-                color = Chassis.amber,
-                fontFamily = ChassisType.ui,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp,
-                modifier = Modifier.clickable(onClick = workstation::continueSelection),
-            )
-            if (onto != null) {
+            ChassisTip("Repeats the selected block down the same lanes.") {
                 Text(
-                    "MELODY $onto",
+                    "CONTINUE",
                     color = Chassis.amber,
                     fontFamily = ChassisType.ui,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 12.sp,
-                    modifier = Modifier.clickable(onClick = workstation::melodyBeside),
+                    modifier = Modifier.clickable(onClick = workstation::continueSelection),
                 )
             }
-        } else {
-            ChassisKey(label = "CONTINUE", active = false, onClick = workstation::continueSelection)
             if (onto != null) {
-                ChassisKey(label = "MELODY $onto", active = false, onClick = workstation::melodyBeside)
+                ChassisTip("Writes a melody on $onto, on the same rows.") {
+                    Text(
+                        "MELODY $onto",
+                        color = Chassis.amber,
+                        fontFamily = ChassisType.ui,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 12.sp,
+                        modifier = Modifier.clickable(onClick = workstation::melodyBeside),
+                    )
+                }
+            }
+        } else {
+            ChassisKey(
+                label = "CONTINUE",
+                active = false,
+                onClick = workstation::continueSelection,
+                hint = "Repeats the selected block down the same lanes.",
+            )
+            if (onto != null) {
+                ChassisKey(
+                    label = "MELODY $onto",
+                    active = false,
+                    onClick = workstation::melodyBeside,
+                    hint = "Writes a melody on $onto, on the same rows.",
+                )
             }
         }
     }
@@ -763,8 +828,25 @@ fun BenchPanel(
     onPalette: () -> Unit,
     onHelp: () -> Unit,
     onDismiss: () -> Unit,
+    docked: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(if (docked) 18.dp else 20.dp)
+    if (docked) {
+        Column(
+            modifier
+                .clip(shape)
+                .background(Chassis.panel)
+                .border(1.dp, Chassis.amber.copy(alpha = 0.75f), shape)
+                .verticalScroll(rememberScrollState())
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            BenchHead(onDismiss)
+            ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette, onHelp = onHelp)
+        }
+        return
+    }
     Box(
         Modifier
             .fillMaxSize()
@@ -785,21 +867,65 @@ fun BenchPanel(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            androidx.compose.foundation.layout.Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "Bench",
-                    color = Chassis.text,
-                    fontFamily = ChassisType.ui,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 22.sp,
-                    modifier = Modifier.weight(1f),
-                )
-                ChassisKey(label = "CLOSE", active = false, onClick = onDismiss)
-            }
+            BenchHead(onDismiss)
             ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette, onHelp = onHelp)
         }
     }
 }
+
+@Composable
+private fun BenchHead(onDismiss: () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "Bench",
+            color = Chassis.text,
+            fontFamily = ChassisType.ui,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 22.sp,
+            modifier = Modifier.weight(1f),
+        )
+        ChassisKey(
+            label = "CLOSE",
+            active = false,
+            onClick = onDismiss,
+            hint = "Slides the bench away. A preview stays until you keep or drop it.",
+        )
+    }
+}
+
+@Composable
+private fun ForgeDraft(offer: ForgeOffer, workstation: Workstation) {
+    Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            "${offer.name} · pad ${offer.slot + 1} · take ${offer.take + 1}",
+            color = Chassis.amber,
+            fontFamily = ChassisType.ui,
+            fontSize = 12.sp,
+        )
+        Text(
+            "Tune ${signed(offer.tune)}   decay ${signed(offer.decay)}   tone ${signed(offer.tone)}",
+            color = Chassis.muted,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ChassisKey(label = "HEAR", active = false, onClick = workstation::hearForge, hint = "Plays this take. The pad keeps its current sample.")
+            ChassisKey(label = "ANOTHER", active = false, onClick = workstation::anotherForge, hint = "Renders a different take of the same words.")
+            ChassisKey(label = "KEEP", active = false, onClick = workstation::keepForge, hint = "Puts this take on the pad.")
+            ChassisKey(label = "DROP", active = false, onClick = workstation::discardForge, hint = "Throws the preview away.")
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ChassisKey(label = "TUNE-", active = false, onClick = { workstation.nudgeForge(tune = -1) }, hint = "Pitch down one semitone.")
+            ChassisKey(label = "TUNE+", active = false, onClick = { workstation.nudgeForge(tune = 1) }, hint = "Pitch up one semitone.")
+            ChassisKey(label = "SHORT", active = false, onClick = { workstation.nudgeForge(decay = -12) }, hint = "Shorter decay.")
+            ChassisKey(label = "LONG", active = false, onClick = { workstation.nudgeForge(decay = 12) }, hint = "Longer decay.")
+            ChassisKey(label = "DARK", active = false, onClick = { workstation.nudgeForge(tone = -1) }, hint = "Darker, less highs.")
+            ChassisKey(label = "BRIGHT", active = false, onClick = { workstation.nudgeForge(tone = 1) }, hint = "Brighter, more highs.")
+        }
+    }
+}
+
+private fun signed(value: Int): String = if (value > 0) "+$value" else value.toString()
