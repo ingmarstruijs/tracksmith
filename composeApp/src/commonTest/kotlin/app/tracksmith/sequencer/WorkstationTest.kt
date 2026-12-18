@@ -178,6 +178,7 @@ class WorkstationTest {
 
     @Test
     fun clearRowAndDuplicate() = runWs { ws ->
+        ws.toggleRecord()
         ws.enterPitch(60)
         ws.setCursor(0, 0)
         ws.duplicateSelection()
@@ -331,6 +332,10 @@ class WorkstationTest {
 
     @Test
     fun keyboardWritesTheCursorCell() = runWs { ws ->
+        ws.enterPitch(49)
+        assertNull(cell(ws, 0, 0).pitch)
+        assertEquals(0, ws.state.value.cursorRow)
+        ws.toggleRecord()
         ws.enterPitch(49)
         assertEquals(49, cell(ws, 0, 0).pitch)
         assertEquals(1, cell(ws, 0, 0).instrument)

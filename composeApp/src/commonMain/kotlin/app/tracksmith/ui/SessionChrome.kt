@@ -196,7 +196,7 @@ fun TransportCluster(
                 active = state.recording,
                 onClick = workstation::toggleRecord,
                 activeColor = Chassis.rec,
-                hint = "Pad hits write into the grid. The microphone stays closed.",
+                hint = "Pad hits and keyboard notes write into the grid. The microphone stays closed.",
             )
             Text("BPM", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
             BpmField(bpm = state.project.bpm, onCommit = workstation::setBpm)

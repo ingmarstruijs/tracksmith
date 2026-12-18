@@ -28,11 +28,11 @@ private data class HelpTopic(val title: String, val body: String)
 private val topics = listOf(
     HelpTopic(
         "Play",
-        "PLAY starts the arrangement that is selected, at its first bar. PLAY again jumps back to bar 1 of the one that is playing. STOP halts. REC writes pad hits into the grid. It does not open the microphone. SLOT follows the MPK Mini: top row 05–08, bottom row 01–04, and those keys share the width of the panel. Each bar shows its slot, such as 01 GROOVE. Drag that row sideways to scroll. Hold a bar, then drag, to move it. + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. DELETE removes the one on screen, and the song keeps the last one. FILE holds New, Open, Save and Save As. New asks once, then replaces the song with an empty one at 128. Save writes the current file. Save As picks a new file.",
+        "PLAY starts the arrangement that is selected, at its first bar. PLAY again jumps back to bar 1 of the one that is playing. STOP halts. REC writes pad hits and keyboard notes into the grid. Without REC those keys only play. REC does not open the microphone. SLOT follows the MPK Mini: top row 05–08, bottom row 01–04, and those keys share the width of the panel. Each bar shows its slot, such as 01 GROOVE. Drag that row sideways to scroll. Hold a bar, then drag, to move it. + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. DELETE removes the one on screen, and the song keeps the last one. FILE holds New, Open, Save and Save As. New asks once, then replaces the song with an empty one at 128. Save writes the current file. Save As picks a new file.",
     ),
     HelpTopic(
         "Grid",
-        "Click a cell. Drag across cells, down a row number, or along a column name to select. A selection offers CONTINUE, which repeats that block down the same lanes, and MELODY, which writes a fitting line on the next free lane. Shift+arrows also selects. Ctrl+C copies, Ctrl+V pastes, Ctrl+D duplicates the block below. Ctrl+Backspace clears the row. Ctrl+Shift+Backspace clears the column. Delete clears the cell or the selection. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. [ and ] change octave.",
+        "Click a cell. Drag across cells, down a row number, or along a column name to select. A selection offers CONTINUE, which repeats that block down the same lanes, and MELODY, which writes a fitting line on the next free lane. Shift+arrows also selects. Ctrl+C copies, Ctrl+V pastes, Ctrl+D duplicates the block below. Ctrl+Backspace clears the row. Ctrl+Shift+Backspace clears the column. Delete clears the cell or the selection. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. They write into the grid only while REC is on. [ and ] change octave.",
     ),
     HelpTopic(
         "Pads",
@@ -52,7 +52,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "MPK Mini",
-        "The header names the MIDI input. BANK A plays the eight pads. BANK B jumps to slots 01–08. The keys write notes. The eight knobs are cutoff, level, tune and decay for the selected pad, then tempo, swing, delay and drive. BPM and OCT still move the Mini 3, from 60 to 240 and octave 0 to 7. MIDI cycles the input. SYNC writes the pad notes and the knob names.",
+        "The header names the MIDI input. BANK A plays the eight pads. BANK B jumps to slots 01–08. The keys play notes, and write them while REC is on. The eight knobs are cutoff, level, tune and decay for the selected pad, then tempo, swing, delay and drive. BPM and OCT still move the Mini 3, from 60 to 240 and octave 0 to 7. MIDI cycles the input. SYNC writes the pad notes and the knob names.",
     ),
     HelpTopic(
         "Look",

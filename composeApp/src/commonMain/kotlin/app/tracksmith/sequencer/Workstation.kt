@@ -247,9 +247,9 @@ class Workstation(
         update {
             recording = !recording
             status = if (recording) {
-                "REC on. Pad hits go into the grid."
+                "REC on. Pad hits and keys go into the grid."
             } else {
-                "REC off. Pads play, the grid stays."
+                "REC off. Pads and keys play, the grid stays."
             }
         }
     }
@@ -839,11 +839,12 @@ class Workstation(
     fun enterPitch(pitch: Int, velocity: Int = Track.DEFAULT_VOLUME) {
         update {
             val instrument = (if (padMode == PadMode.SIXTEEN_LEVELS) levelSlot else cursorChannel) + 1
-            val row = cursorRow
             val level = velocity.coerceIn(1, 127)
-            write(cursorChannel, row, pitch, instrument, level)
             engine.noteOn(instrument - 1, level, pitch)
-            cursorRow = (row + 1) % project.patternLength
+            if (!recording) return@update
+            val row = if (playing) playheadRow ?: cursorRow else cursorRow
+            write(cursorChannel, row, pitch, instrument, level)
+            if (!playing) cursorRow = (row + 1) % project.patternLength
         }
     }
 
