@@ -173,59 +173,66 @@ fun TransportCluster(
 ) {
     val compact = LocalFormFactor.current != FormFactor.Desktop
     val gap = if (compact) 4.dp else 8.dp
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(gap),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showPlay) {
-            ChassisKey(
-                label = "PLAY",
-                active = state.playing,
-                onClick = { if (state.playing) workstation.restart() else workstation.requestPlay() },
-                hint = "Plays the arrangement that is selected. While running, it restarts that arrangement.",
-            )
-            if (showStop) {
-                ChassisKey(label = "STOP", active = false, onClick = workstation::stop, hint = "Stops the clock.")
-            } else if (state.playing) {
-                ChassisKey(label = "STOP", active = false, onClick = workstation::stop, hint = "Stops the clock.")
-            }
-            ChassisKey(
-                label = "REC",
-                active = state.recording,
-                onClick = workstation::toggleRecord,
-                activeColor = Chassis.rec,
-                hint = "Pad hits and keyboard notes write into the grid. The microphone stays closed.",
-            )
-            Text("BPM", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-            BpmField(bpm = state.project.bpm, onCommit = workstation::setBpm)
-            ChassisKey(
-                label = "-",
-                active = false,
-                onClick = { workstation.setBpm(state.project.bpm - 1) },
-                hint = "Tempo down one BPM.",
-            )
-            ChassisKey(
-                label = "+",
-                active = false,
-                onClick = { workstation.setBpm(state.project.bpm + 1) },
-                hint = "Tempo up one BPM.",
-            )
-        }
-        if (showPatterns) {
-            Text("LEN", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-            Track.LENGTHS.sorted().forEach { rows ->
-                ChassisKey(
-                    label = rows.toString(),
-                    active = state.project.patternLength == rows,
-                    onClick = { workstation.setPatternLength(rows) },
-                    hint = "This pattern is $rows rows long.",
-                )
-            }
-        }
+        TransportKeys(state, workstation, showPlay, showPatterns, showStop)
     }
+}
+
+@Composable
+fun TransportKeys(
+    state: WorkstationState,
+    workstation: Workstation,
+    showPlay: Boolean,
+    showPatterns: Boolean,
+    showStop: Boolean = true,
+) {
+    if (showPlay) {
+        ChassisKey(
+            label = "PLAY",
+            active = state.playing,
+            onClick = { if (state.playing) workstation.restart() else workstation.requestPlay() },
+            hint = "Plays the arrangement that is selected. While running, it restarts that arrangement.",
+        )
+        if (showStop || state.playing) {
+            ChassisKey(label = "STOP", active = false, onClick = workstation::stop, hint = "Stops the clock.")
+        }
+        ChassisKey(
+            label = "REC",
+            active = state.recording,
+            onClick = workstation::toggleRecord,
+            activeColor = Chassis.rec,
+            hint = "Pad hits and keyboard notes write into the grid. The microphone stays closed.",
+        )
+        Text("BPM", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+        BpmField(bpm = state.project.bpm, onCommit = workstation::setBpm)
+        ChassisKey(
+            label = "-",
+            active = false,
+            onClick = { workstation.setBpm(state.project.bpm - 1) },
+            hint = "Tempo down one BPM.",
+        )
+        ChassisKey(
+            label = "+",
+            active = false,
+            onClick = { workstation.setBpm(state.project.bpm + 1) },
+            hint = "Tempo up one BPM.",
+        )
+    }
+    if (showPatterns) {
+        Text("LEN", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+        Track.LENGTHS.sorted().forEach { rows ->
+            ChassisKey(
+                label = rows.toString(),
+                active = state.project.patternLength == rows,
+                onClick = { workstation.setPatternLength(rows) },
+                hint = "This pattern is $rows rows long.",
+            )
+        }
     }
 }
 

@@ -62,12 +62,20 @@ fun BenchFrame(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FileMenu(doors)
                     SongTitle(
-                    name = state.project.name,
-                    onRename = workstation::renameSong,
-                    fontSize = 20.sp,
-                    fieldHeight = 36.dp,
-                    modifier = Modifier.weight(1f),
-                )
+                        name = state.project.name,
+                        onRename = workstation::renameSong,
+                        fontSize = 20.sp,
+                        fieldHeight = 36.dp,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TransportKeys(state, workstation, showPlay = true, showPatterns = true)
                 }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -80,18 +88,36 @@ fun BenchFrame(
                 }
             }
         } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FileMenu(doors)
-                SongTitle(
-                    name = state.project.name,
-                    onRename = workstation::renameSong,
-                    fontSize = 26.sp,
-                    fieldHeight = 44.dp,
-                    modifier = Modifier.weight(1f),
-                )
-                StatusPill("LOCAL", Chassis.local)
-                StatusPill(state.midiDevice, Chassis.local)
-                HeaderKeys(bench, onBench, onSettings, onPalette)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    FileMenu(doors)
+                    SongTitle(
+                        name = state.project.name,
+                        onRename = workstation::renameSong,
+                        fontSize = 26.sp,
+                        fieldHeight = 44.dp,
+                        modifier = Modifier.widthIn(max = 280.dp),
+                    )
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TransportKeys(state, workstation, showPlay = true, showPatterns = true)
+                }
+                Row(
+                    Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+                ) {
+                    StatusPill("LOCAL", Chassis.local)
+                    StatusPill(state.midiDevice, Chassis.local)
+                    HeaderKeys(bench, onBench, onSettings, onPalette)
+                }
             }
         }
         Column(
@@ -103,7 +129,6 @@ fun BenchFrame(
                 .padding(if (compact) 10.dp else 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            TransportCluster(state, workstation, showPlay = true, showPatterns = true)
             ArrangementDeck(state, workstation)
             KnobStrip(state)
         }
