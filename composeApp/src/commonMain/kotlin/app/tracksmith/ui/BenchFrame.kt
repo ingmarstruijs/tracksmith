@@ -126,12 +126,11 @@ fun BenchFrame(
                 .clip(stage)
                 .background(Chassis.panel)
                 .border(1.dp, Chassis.line, stage)
-                .padding(if (compact) 10.dp else 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(if (compact) 8.dp else 10.dp),
         ) {
             ArrangementDeck(state, workstation)
-            KnobStrip(state)
         }
+        KnobStrip(state)
         Row(
             Modifier.weight(1f).fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp),

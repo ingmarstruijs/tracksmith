@@ -311,15 +311,30 @@ fun KnobStrip(state: WorkstationState, modifier: Modifier = Modifier) {
         KnobRead("K7", "DELAY", state.delay.toString(), state.delay / 127f, if (state.delay == 0) "Off" else "Echo", "K7. Slap echo on the whole mix. 0 is dry."),
         KnobRead("K8", "DRIVE", state.drive.toString(), state.drive / 127f, if (state.drive == 0) "Clean" else "Soft clip", "K8. Soft clipping on the whole mix. 0 is clean."),
     )
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            "K1–K4 follow pad $pad $sound. K5–K8 follow the song.",
-            color = Chassis.muted,
-            fontFamily = ChassisType.ui,
-            fontSize = 11.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Chassis.panel)
+            .border(1.dp, Chassis.line, shape)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ChassisMark("KNOBS")
+            Text(
+                "K1–K4 follow pad $pad $sound. K5–K8 follow the song.",
+                color = Chassis.muted,
+                fontFamily = ChassisType.ui,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -726,7 +741,7 @@ fun SongTitle(
 @Composable
 fun ArrangementDeck(state: WorkstationState, workstation: Workstation) {
     val form = LocalFormFactor.current
-    val gap = if (form == FormFactor.Phone) 8.dp else 14.dp
+    val gap = if (form == FormFactor.Phone) 6.dp else 8.dp
     val slotWidth = when (form) {
         FormFactor.Phone -> 156.dp
         FormFactor.Tablet -> 220.dp
@@ -762,12 +777,11 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
     var name by remember(current?.name, state.project.arrangement) { mutableStateOf(current?.name ?: "Main") }
     val metrics = LocalChassisMetrics.current
     var confirm by remember { mutableStateOf<String?>(null) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val compact = LocalFormFactor.current != FormFactor.Desktop
-        val gap = if (compact) 4.dp else 8.dp
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(gap),
-            verticalArrangement = Arrangement.spacedBy(gap),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             ChassisMark("ARRANGEMENT")
@@ -775,7 +789,7 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
                 value = name,
                 onValueChange = { name = it },
                 title = "NAME",
-                modifier = Modifier.width(if (compact) 112.dp else 160.dp),
+                modifier = Modifier.width(if (compact) 96.dp else 120.dp),
                 doneLabel = "RENAME",
                 textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 14.sp),
                 onDone = { workstation.renameArrangement(it) },
@@ -792,23 +806,6 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
                 hint = "Asks, then removes this arrangement. The song keeps the last one.",
             )
             ChassisKey(label = "ADD", active = false, onClick = workstation::addBar, hint = "Appends the pattern on screen as one bar.")
-        }
-        Text(
-            "Each bar shows its slot. Drag a bar onto another to move it. The row scrolls when you reach either end. + copies it. × removes it.",
-            color = Chassis.muted,
-            fontFamily = ChassisType.ui,
-            fontSize = 13.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .height(metrics.keyHeight)
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
             state.project.arrangements.forEachIndexed { index, item ->
                 ChassisKey(
                     label = item.name,
@@ -843,7 +840,7 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
                         .height(metrics.keyHeight)
                         .onGloballyPositioned { rowRect = it.boundsInRoot() }
                         .horizontalScroll(barScroll),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     chain.forEachIndexed { step, pattern ->
