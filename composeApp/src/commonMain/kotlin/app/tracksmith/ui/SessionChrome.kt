@@ -788,15 +788,6 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
                 hint = "Asks, then removes this arrangement. The song keeps the last one.",
             )
             ChassisKey(label = "ADD", active = false, onClick = workstation::addBar, hint = "Appends the pattern on screen as one bar.")
-            ChassisKey(
-                label = "DROP",
-                active = false,
-                onClick = {
-                    if (chain.isEmpty()) workstation.removeBar()
-                    else confirm = "drop"
-                },
-                hint = "Asks, then removes the bar on screen.",
-            )
         }
         Text(
             "Each bar shows its slot. Drag the row sideways to scroll. Hold a bar, then drag, to move it. + copies it. × removes it.",
@@ -881,22 +872,6 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
                 onConfirm = {
                     confirm = null
                     workstation.deleteArrangement()
-                },
-                onDismiss = { confirm = null },
-            )
-        } else if (confirm == "drop" && chain.isNotEmpty()) {
-            val index = state.chainStep.coerceIn(0, chain.lastIndex)
-            val pattern = chain[index]
-            val slot = "%02d".format(pattern + 1)
-            val patternName = state.project.patterns[pattern].name
-            val label = if (patternName == slot) slot else "$slot $patternName"
-            ConfirmAction(
-                title = "Drop bar ${index + 1}?",
-                body = "This removes $label. The other bars stay.",
-                confirm = "DROP",
-                onConfirm = {
-                    confirm = null
-                    workstation.removeBar()
                 },
                 onDismiss = { confirm = null },
             )
