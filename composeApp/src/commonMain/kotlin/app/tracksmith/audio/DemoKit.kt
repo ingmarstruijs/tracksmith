@@ -9,6 +9,7 @@ import kotlin.io.encoding.Base64
  * Open hat, sub rumble, tom stab and ride: Octal house-core, CC0.
  * https://github.com/octalmusic/octal-samples
  * soundz/ is an original kit written for the Soundz Floor project. It is not taken from a record.
+ * house/, boom/, razor/ and dub/ are original kits for the example songs. They are not taken from a record.
  */
 internal object DemoKit {
     fun wav(name: String): ByteArray? {

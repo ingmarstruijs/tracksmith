@@ -77,4 +77,30 @@ class WavAndEngineTest {
         assertEquals(48, project.patterns[0].channels[0].cells[0].pitch)
         assertEquals(1, project.patterns[0].channels[0].cells[0].instrument)
     }
+
+    @Test
+    fun genreSongsOpenWithTheirKits() {
+        listOf(
+            "night-floor.tsm" to "Night Floor",
+            "block-step.tsm" to "Block Step",
+            "razor-break.tsm" to "Razor Break",
+            "one-drop.tsm" to "One Drop",
+        ).forEach { (file, name) ->
+            val text = checkNotNull(
+                WavAndEngineTest::class.java.classLoader.getResourceAsStream(file),
+            ).use { it.readBytes().decodeToString() }
+            val project = ProjectCodec.decode(text)
+            assertEquals(name, project.name)
+            assertEquals(8, project.slotSamples.size)
+            assertEquals(8, project.patterns.size)
+            assertTrue(project.arrangements[0].bars.size >= 6)
+            project.slotSamples.forEach { slot ->
+                val pcm = WavPcm.decode(checkNotNull(DemoKit.wav(slot.path!!.removePrefix("bundled:"))))
+                assertNotNull(pcm)
+                assertTrue(pcm.size > 100)
+            }
+            val kick = project.patterns[0].channels[0].cells.first { it.instrument == 1 }
+            assertEquals(48, kick.pitch)
+        }
+    }
 }
