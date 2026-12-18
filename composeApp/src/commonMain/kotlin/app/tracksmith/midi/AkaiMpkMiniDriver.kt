@@ -8,6 +8,16 @@ object AkaiMpkMiniDriver {
         return name.contains("mpk") && name.contains("mini")
     }
 
+    fun isMk3(deviceName: String): Boolean {
+        val name = deviceName.lowercase()
+        return name.contains("mini 3") || name.contains("mini3") || name.contains("mk3") || name.contains("mk 3")
+    }
+
+    fun padFor(channel: Int, note: Int): Int? {
+        if (channel != 9 || note !in 36..99) return null
+        return (note - 36) % 8
+    }
+
     fun factoryProfile(device: String): HardwareProfile = HardwareProfile(
         name = "Akai MPK Mini",
         device = device,

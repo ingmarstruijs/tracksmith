@@ -49,6 +49,7 @@ fun BenchFrame(
                 letterSpacing = 2.sp,
             )
             Text("LOCAL", color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+            Text(state.midiDevice, color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
             Text(
                 state.project.benchLabel(),
                 color = Chassis.text,

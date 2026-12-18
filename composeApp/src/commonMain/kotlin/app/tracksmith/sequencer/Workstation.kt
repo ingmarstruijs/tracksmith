@@ -41,6 +41,7 @@ data class WorkstationState(
     val pendingPattern: Int?,
     val octave: Int,
     val chainStep: Int,
+    val midiDevice: String,
     val status: String,
 )
 
@@ -70,6 +71,7 @@ class Workstation(
     private var followChain: Boolean = true
     private var chainJump: Boolean = false
     private var octave: Int = 4
+    private var midiDevice: String = "No MIDI"
     private var status: String = "Ready"
     private val flashToken = IntArray(Track.PADS)
     private var undoProject: Project? = null
@@ -455,6 +457,10 @@ class Workstation(
         update { status = text }
     }
 
+    fun setMidiDevice(name: String) {
+        update { midiDevice = name.ifBlank { "No MIDI" } }
+    }
+
     fun close() {
         midi?.close()
         clock.close()
@@ -543,6 +549,7 @@ class Workstation(
         pendingPattern = pendingPattern,
         octave = octave,
         chainStep = chainStep,
+        midiDevice = midiDevice,
         status = status,
     )
 

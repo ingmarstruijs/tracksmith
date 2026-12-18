@@ -53,6 +53,7 @@ fun TracksmithApp(store: ProjectStore) {
             onCutoff = { value -> station.setCutoff(value) },
             onStatus = { text -> station.setStatus(text) },
             onLearned = { target -> station.learned(target) },
+            onDevice = { name -> station.setMidiDevice(name) },
         )
         station = Workstation(Project.demo(), clock, engine, midi)
         midi.start()

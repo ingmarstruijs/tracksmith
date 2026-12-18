@@ -46,6 +46,8 @@ fun PhoneBench(
             Spacer(Modifier.weight(1f))
             Text("LOCAL", color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
             Spacer(Modifier.padding(4.dp))
+            Text(state.midiDevice, color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+            Spacer(Modifier.padding(4.dp))
             ChassisKey(label = "HELP", active = false, onClick = onHelp)
             ChassisKey(label = "GO", active = false, onClick = onPalette)
         }

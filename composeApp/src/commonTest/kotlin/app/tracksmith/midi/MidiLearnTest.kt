@@ -59,18 +59,78 @@ class MidiLearnTest {
         assertEquals(74, written[93].toInt() and 0xFF)
         assertEquals(9, AkaiMpkMiniDriver.queryRam().size)
     }
+
+    @Test
+    fun padBanksOnChannelTenPlayPadsAndKeysStayNotes() {
+        val port = FakeMidiPort()
+        val pads = mutableListOf<Int>()
+        val notes = mutableListOf<Int>()
+        val manager = UniversalMidiManager(
+            port = port,
+            store = MemoryProfileStore(),
+            onPad = { pad, _ -> pads += pad },
+            onNote = { pitch, _ -> notes += pitch },
+            onTransport = {},
+            onCutoff = {},
+            onStatus = {},
+            onLearned = {},
+        )
+        manager.start()
+        port.emit(MidiMessage(MidiKind.NOTE_ON, channel = 9, data1 = 44, data2 = 90))
+        port.emit(MidiMessage(MidiKind.NOTE_ON, channel = 0, data1 = 44, data2 = 90))
+        assertEquals(listOf(0), pads)
+        assertEquals(listOf(44), notes)
+    }
+
+    @Test
+    fun mk2DoesNotReceiveTheMk3Query() {
+        val port = FakeMidiPort("MPKmini2")
+        val manager = UniversalMidiManager(
+            port = port,
+            store = MemoryProfileStore(),
+            onPad = { _, _ -> },
+            onNote = { _, _ -> },
+            onTransport = {},
+            onCutoff = {},
+            onStatus = {},
+            onLearned = {},
+        )
+        manager.start()
+        assertEquals(0, port.sent.size)
+    }
+
+    @Test
+    fun mpkWinsOverASavedMapperAndThePrimaryPortWinsOverTheSecond() {
+        assertEquals(1, preferredInput(listOf("Microsoft MIDI Mapper", "MPK mini 3"), "Microsoft MIDI Mapper"))
+        assertEquals(
+            1,
+            preferredInput(listOf("MIDIIN2 (MPK mini 3)", "MPK mini 3"), ""),
+        )
+        val choice = chooseMidi(
+            listOf(
+                MidiEndpoint("MPK mini 3", transmits = true, receives = false, id = 0),
+                MidiEndpoint("MPK mini 3", transmits = false, receives = true, id = 1),
+            ),
+            "MPK mini 3",
+            "MPK mini 3",
+        )
+        assertEquals(0, choice.input?.id)
+        assertEquals(1, choice.output?.id)
+    }
 }
 
-private class FakeMidiPort : MidiPort {
+private class FakeMidiPort(private val device: String = "MPK mini 3") : MidiPort {
     val sent = mutableListOf<MidiMessage>()
     private var listener: ((MidiMessage) -> Unit)? = null
 
-    override fun inputs(): List<String> = listOf("MPK mini 3")
-    override fun outputs(): List<String> = listOf("MPK mini 3")
+    override fun inputs(): List<String> = listOf(device)
+    override fun outputs(): List<String> = listOf(device)
     override fun open(input: String?, output: String?) = Unit
     override fun send(message: MidiMessage) { sent += message }
     override fun setListener(listener: (MidiMessage) -> Unit) { this.listener = listener }
     override fun close() = Unit
+    override fun isOpen(): Boolean = true
+    override fun connectionLabel(): String = device
 
     fun emit(message: MidiMessage) { listener?.invoke(message) }
 }

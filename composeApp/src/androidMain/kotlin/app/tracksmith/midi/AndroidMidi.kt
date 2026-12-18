@@ -25,6 +25,9 @@ private class AndroidMidiPort : MidiPort {
     private var sender: android.media.midi.MidiInputPort? = null
     private var listener: ((MidiMessage) -> Unit)? = null
     private val pending = ArrayList<Byte>()
+    private var queued: MidiMessage? = null
+    private var label: String = "No MIDI input"
+    private var opened: Boolean = false
 
     override fun inputs(): List<String> = infos().filter { it.outputPortCount > 0 }.map { it.properties.getString(MidiDeviceInfo.PROPERTY_NAME) ?: "MIDI" }
 
@@ -32,22 +35,27 @@ private class AndroidMidiPort : MidiPort {
 
     override fun open(input: String?, output: String?) {
         close()
+        label = input ?: "No MIDI input"
         val info = infos()
         val inputInfo = info.firstOrNull { nameOf(it) == input && it.outputPortCount > 0 }
         val outputInfo = info.firstOrNull { nameOf(it) == output && it.inputPortCount > 0 }
+        opened = inputInfo != null
         val midi = manager ?: return
         if (inputInfo != null && inputInfo.id == outputInfo?.id) {
             midi.openDevice(inputInfo, { device ->
                 inputDevice = device
                 outputDevice = device
                 sender = device.openInputPort(0)
+                opened = true
                 connectInput(device)
+                flush()
             }, handler)
             return
         }
         if (inputInfo != null) {
             midi.openDevice(inputInfo, { device ->
                 inputDevice = device
+                opened = true
                 connectInput(device)
             }, handler)
         }
@@ -55,12 +63,33 @@ private class AndroidMidiPort : MidiPort {
             midi.openDevice(outputInfo, { device ->
                 outputDevice = device
                 sender = device.openInputPort(0)
+                opened = true
+                flush()
             }, handler)
         }
     }
 
     override fun send(message: MidiMessage) {
+        val port = sender
+        if (port == null) {
+            queued = message
+            return
+        }
+        write(port, message)
+    }
+
+    override fun isOpen(): Boolean = opened
+
+    override fun connectionLabel(): String = label
+
+    private fun flush() {
+        val message = queued ?: return
         val port = sender ?: return
+        queued = null
+        write(port, message)
+    }
+
+    private fun write(port: android.media.midi.MidiInputPort, message: MidiMessage) {
         val bytes = when (message.kind) {
             MidiKind.SYSEX -> message.sysex ?: return
             MidiKind.NOTE_ON -> byteArrayOf((0x90 or (message.channel and 0x0F)).toByte(), message.data1.toByte(), message.data2.toByte())
@@ -78,6 +107,8 @@ private class AndroidMidiPort : MidiPort {
     }
 
     override fun close() {
+        queued = null
+        opened = false
         sender?.close()
         sender = null
         inputDevice?.close()

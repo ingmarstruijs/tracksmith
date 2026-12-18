@@ -53,6 +53,8 @@ interface MidiPort {
     fun send(message: MidiMessage)
     fun setListener(listener: (MidiMessage) -> Unit)
     fun close()
+    fun isOpen(): Boolean
+    fun connectionLabel(): String
 }
 
 interface ProfileStore {

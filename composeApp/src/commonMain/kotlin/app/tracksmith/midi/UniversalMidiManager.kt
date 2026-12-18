@@ -9,6 +9,7 @@ class UniversalMidiManager(
     private val onCutoff: (Int) -> Unit,
     private val onStatus: (String) -> Unit,
     private val onLearned: (String) -> Unit,
+    private val onDevice: (String) -> Unit = {},
 ) {
     var profile: HardwareProfile = store.load() ?: HardwareProfile()
         private set
@@ -23,19 +24,16 @@ class UniversalMidiManager(
         port.setListener(::handle)
         val inputs = port.inputs()
         if (inputs.isEmpty()) {
-            onStatus("No MIDI input")
+            report("No MIDI input")
             return
         }
-        val preferred = inputs.indexOfFirst { it == profile.device }.takeIf { it >= 0 }
-            ?: inputs.indexOfFirst { AkaiMpkMiniDriver.matches(it) }.takeIf { it >= 0 }
-            ?: 0
-        openIndex(preferred)
+        openIndex(preferredInput(inputs, profile.device))
     }
 
     fun cycleInput() {
         val inputs = port.inputs()
         if (inputs.isEmpty()) {
-            onStatus("No MIDI input")
+            report("No MIDI input")
             return
         }
         openIndex((inputIndex + 1) % inputs.size)
@@ -71,17 +69,24 @@ class UniversalMidiManager(
         val name = inputs[index]
         val output = port.outputs().firstOrNull { it == name } ?: port.outputs().firstOrNull()
         port.open(name, output)
-        if (profile.bindings.isEmpty() && AkaiMpkMiniDriver.matches(name)) {
+        val mpk = AkaiMpkMiniDriver.matches(name)
+        if (mpk && (profile.bindings.isEmpty() || !AkaiMpkMiniDriver.matches(profile.device))) {
             profile = AkaiMpkMiniDriver.factoryProfile(name)
             store.save(profile)
         } else if (profile.device != name) {
             profile = profile.copy(device = name)
+            store.save(profile)
         }
-        if (AkaiMpkMiniDriver.matches(name)) {
+        if (mpk && AkaiMpkMiniDriver.isMk3(name) && port.isOpen()) {
             ramProgram = null
             port.send(sysex(AkaiMpkMiniDriver.queryRam()))
         }
-        onStatus(name)
+        report(port.connectionLabel())
+    }
+
+    private fun report(label: String) {
+        onDevice(label)
+        onStatus(label)
     }
 
     private fun handle(message: MidiMessage) {
@@ -107,7 +112,10 @@ class UniversalMidiManager(
         }
         val binding = profile.bindings.find { it.matches(message) }
         if (binding == null) {
-            if (message.kind == MidiKind.NOTE_ON && message.data2 > 0) onNote(message.data1, message.data2)
+            if (message.kind == MidiKind.NOTE_ON && message.data2 > 0) {
+                val pad = AkaiMpkMiniDriver.padFor(message.channel, message.data1)
+                if (pad != null) onPad(pad, message.data2) else onNote(message.data1, message.data2)
+            }
             return
         }
         when {

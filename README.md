@@ -59,6 +59,6 @@ WAV loads a file into the channel under the cursor. In 16 LEVELS it loads the se
 
 MIC SAMPLE records into a pad: tap once to start, tap the same pad again to keep it. Android asks for microphone permission.
 
-A connected MPK Mini uses notes 36–43 on channel 10 for the pads, and CC 70 for the filter. Other keys write into the grid. Long-press or right-click a pad, or press LEARN, then touch a control to bind it. The profile is saved as `Tracksmith/midi-profile.json`. SYNC writes the learned pad notes back to an MPK Mini MK3 RAM program, and only after the device has sent its current program.
+A connected MPK Mini is preferred over any other MIDI input. On Windows the input and the output are separate ports that share a name; both are opened. Pads on channel 10 play the eight pads, on every pad bank. The keys write into the grid. Knob K1 is CC 70, the filter. Long-press or right-click a pad, or press LEARN, then touch a control to bind it. The profile is saved as `Tracksmith/midi-profile.json`. SYNC writes the learned pad notes back to an MPK Mini 3 RAM program, and only after that model has sent its current program. An MPK Mini 2 is not sent that query.
 
 Keyboard editing on desktop: `ZSXDCVGBHNJM` and `Q2W3ER5T6Y7U` enter notes, Space toggles PLAY, and `[` `]` change octave.

@@ -51,6 +51,10 @@ private val topics = listOf(
         "SAVE and OPEN keep the .tsm on this machine. CARRY hands that file to the system so you can move it to a tablet or phone. CATCH opens a .tsm that arrived. Both sides show the same bench code. TRACKSMITH does not upload the project.",
     ),
     HelpTopic(
+        "MPK Mini",
+        "The header names the MIDI input. Pads on channel 10 play the eight pads, including the other pad banks. The keys write notes. K1 is the filter. MIDI cycles the input when the wrong port is open. SYNC speaks to an MPK Mini 3.",
+    ),
+    HelpTopic(
         "Look",
         "Amber and Signal share every control. Touch enlarges keys on a desktop. A window narrower than 720 stays on one page: Pads, Grid, or Song. F1 opens this manual. Escape closes it.",
     ),
