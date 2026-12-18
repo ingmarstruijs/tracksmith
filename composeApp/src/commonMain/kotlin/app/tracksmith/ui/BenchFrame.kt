@@ -101,12 +101,16 @@ fun BenchFrame(
                 fontSize = 13.sp,
                 modifier = Modifier.weight(1f),
             )
-            Text(
-                "F1 manual   Ctrl+K   Shift+arrows   Ctrl+C V D",
-                color = Chassis.muted,
-                fontFamily = ChassisType.ui,
-                fontSize = 12.sp,
-            )
+            if (state.selectionOffer() != null) {
+                SelectionProposal(state, workstation, compact = true)
+            } else {
+                Text(
+                    "F1 manual   Ctrl+K   Shift+arrows   Ctrl+C V D",
+                    color = Chassis.muted,
+                    fontFamily = ChassisType.ui,
+                    fontSize = 12.sp,
+                )
+            }
             ChassisKey(label = "HELP", active = false, onClick = onHelp)
         }
     }

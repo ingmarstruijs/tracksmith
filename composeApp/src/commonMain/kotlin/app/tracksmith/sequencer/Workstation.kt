@@ -53,6 +53,23 @@ data class WorkstationState(
     val chooseArrangement: Boolean,
     val status: String,
 ) {
+    fun selectionOffer(): SelectionOffer? {
+        if (!selecting) return null
+        val rowStart = minOf(anchorRow, cursorRow)
+        val rowEnd = maxOf(anchorRow, cursorRow)
+        val channelStart = minOf(anchorChannel, cursorChannel)
+        val channelEnd = maxOf(anchorChannel, cursorChannel)
+        if (rowStart == rowEnd && channelStart == channelEnd) return null
+        var melody = (channelEnd + 1) % Track.CHANNELS
+        var guard = 0
+        while (melody in channelStart..channelEnd && guard < Track.CHANNELS) {
+            melody = (melody + 1) % Track.CHANNELS
+            guard += 1
+        }
+        val melodyChannel = if (melody in channelStart..channelEnd) -1 else melody
+        return SelectionOffer(rowStart, rowEnd, channelStart, channelEnd, melodyChannel)
+    }
+
     fun covers(channel: Int, row: Int): Boolean {
         if (!selecting) return channel == cursorChannel && row == cursorRow
         val channelStart = minOf(anchorChannel, cursorChannel)
@@ -523,6 +540,81 @@ class Workstation(
             status = "Empty song. SLOT is one pattern. SONG is the bar order, still empty, so SLOT 01 loops."
         }
         pushHardware()
+    }
+
+    fun continueSelection() {
+        update {
+            val offer = snapshot().selectionOffer()
+            if (offer == null) {
+                status = "Select a block first."
+                return@update
+            }
+            if (offer.rowEnd >= project.patternLength - 1) {
+                status = "That block already reaches the end of the pattern."
+                return@update
+            }
+            undoProject = project
+            undoSlots = emptyList()
+            undoVocalSlot = null
+            val pattern = project.patterns[project.activePattern]
+            val span = offer.rowEnd - offer.rowStart + 1
+            for (row in (offer.rowEnd + 1) until project.patternLength) {
+                val source = offer.rowStart + (row - offer.rowStart) % span
+                for (channel in offer.channelStart..offer.channelEnd) {
+                    val cell = pattern.channels[channel].cells[source]
+                    project = project.withCell(project.activePattern, channel, row, cell)
+                }
+            }
+            val lane = project.kit[offer.channelStart].short
+            status = "Continued $lane from row ${offer.rowStart.toString(16).uppercase()}."
+        }
+    }
+
+    fun melodyBeside() {
+        update {
+            val offer = snapshot().selectionOffer()
+            if (offer == null) {
+                status = "Select a block first."
+                return@update
+            }
+            if (offer.melodyChannel !in 0 until Track.CHANNELS) {
+                status = "Every lane is in the selection."
+                return@update
+            }
+            val pattern = project.patterns[project.activePattern]
+            val span = offer.rowEnd - offer.rowStart + 1
+            val hits = BooleanArray(span) { offset ->
+                val row = offer.rowStart + offset
+                (offer.channelStart..offer.channelEnd).any { channel ->
+                    pattern.channels[channel].cells[row].pitch != null
+                }
+            }
+            if (hits.none { it }) {
+                status = "That block has no notes to follow."
+                return@update
+            }
+            undoProject = project
+            undoSlots = emptyList()
+            undoVocalSlot = null
+            val degrees = intArrayOf(0, 3, 7, 10, 12)
+            var step = 0
+            var notes = 0
+            for (row in offer.rowStart until project.patternLength) {
+                if (!hits[(row - offer.rowStart) % span]) continue
+                val pitch = (Track.DRUM_PITCH + 12 + degrees[step % degrees.size]).coerceIn(0, Track.MAX_PITCH)
+                project = project.withCell(
+                    project.activePattern,
+                    offer.melodyChannel,
+                    row,
+                    Cell(pitch, offer.melodyChannel + 1, 0x58, 0),
+                )
+                step += 1
+                notes += 1
+            }
+            val from = project.kit[offer.channelStart].short
+            val onto = project.kit[offer.melodyChannel].short
+            status = "Melody on $onto follows $from. $notes notes."
+        }
     }
 
     fun pullRhythm() {
@@ -1058,6 +1150,14 @@ class Workstation(
         status = project.patterns[index].name
     }
 }
+
+data class SelectionOffer(
+    val rowStart: Int,
+    val rowEnd: Int,
+    val channelStart: Int,
+    val channelEnd: Int,
+    val melodyChannel: Int,
+)
 
 private data class Selection(
     val channelStart: Int,

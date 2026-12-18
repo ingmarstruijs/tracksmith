@@ -218,6 +218,42 @@ class WorkstationTest {
     }
 
     @Test
+    fun selectionContinuesThePhraseAndWritesAMelody() = runWs { ws ->
+        ws.toggleRecord()
+        ws.hitPad(0, 0x64)
+        ws.setCursor(0, 0)
+        ws.selectBlock(0, 0, 0, 3)
+        val offer = ws.state.value.selectionOffer()
+        assertEquals(0, offer?.rowStart)
+        assertEquals(3, offer?.rowEnd)
+        assertEquals(1, offer?.melodyChannel)
+        ws.continueSelection()
+        assertEquals("C-4 01 64 000", CellFormat.format(cell(ws, 0, 4)))
+        assertEquals("C-4 01 64 000", CellFormat.format(cell(ws, 0, 8)))
+        assertEquals("C-4 01 64 000", CellFormat.format(cell(ws, 0, 12)))
+        assertEquals(Cell(), cell(ws, 0, 5))
+        ws.melodyBeside()
+        assertEquals(Track.DRUM_PITCH + 12, cell(ws, 1, 0).pitch)
+        assertEquals(2, cell(ws, 1, 0).instrument)
+        assertEquals(0x58, cell(ws, 1, 0).volume)
+        assertEquals(Cell(), cell(ws, 1, 1))
+        assertEquals(Track.DRUM_PITCH + 15, cell(ws, 1, 4).pitch)
+        ws.undo()
+        assertEquals(Cell(), cell(ws, 1, 0))
+        assertEquals("C-4 01 64 000", CellFormat.format(cell(ws, 0, 4)))
+    }
+
+    @Test
+    fun melodySkipsTheSelectedLanes() = runWs { ws ->
+        ws.selectBlock(0, 0, 1, 3)
+        assertEquals(2, ws.state.value.selectionOffer()?.melodyChannel)
+        ws.selectBlock(0, 0, 7, 2)
+        assertEquals(-1, ws.state.value.selectionOffer()?.melodyChannel)
+        ws.melodyBeside()
+        assertEquals("Every lane is in the selection.", ws.state.value.status)
+    }
+
+    @Test
     fun keyboardWritesTheCursorCell() = runWs { ws ->
         ws.enterPitch(49)
         assertEquals(49, cell(ws, 0, 0).pitch)

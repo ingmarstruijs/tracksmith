@@ -32,7 +32,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Grid",
-        "Click a cell. Drag across cells, down a row number, or along a column name to select. Shift+arrows also selects. Ctrl+C copies, Ctrl+V pastes, Ctrl+D duplicates the block below. Ctrl+Backspace clears the row. Ctrl+Shift+Backspace clears the column. Delete clears the cell or the selection. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. [ and ] change octave.",
+        "Click a cell. Drag across cells, down a row number, or along a column name to select. A selection offers CONTINUE, which repeats that block down the same lanes, and MELODY, which writes a fitting line on the next free lane. Shift+arrows also selects. Ctrl+C copies, Ctrl+V pastes, Ctrl+D duplicates the block below. Ctrl+Backspace clears the row. Ctrl+Shift+Backspace clears the column. Delete clears the cell or the selection. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. [ and ] change octave.",
     ),
     HelpTopic(
         "Pads",
@@ -44,7 +44,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Vocal",
-        "Put a wav on a pad with WAV, a drop, or MIC. Stop. VOCAL reads the pitch and writes a melody on the first empty channel. Empty pads get a tone, a kick, a hat, and a chop of the take. RHYTHM then repeats the current pad on the downbeats and offbeats. ASK opens groove, extend, and lyric. Those are drafts: the local model is not loaded.",
+        "The Bench names the pad that FORGE, WAV and RHYTHM write to. It is the column under the cursor, or the LEVELS pad. Put a wav on a pad with WAV, a drop, or MIC. Stop. VOCAL reads the pitch and writes a melody on the first empty channel. Empty pads get a tone, a kick, a hat, and a chop of the take. RHYTHM then repeats the current pad on the downbeats and offbeats. ASK opens groove, extend, and lyric. Those are drafts: the local model is not loaded.",
     ),
     HelpTopic(
         "Files",

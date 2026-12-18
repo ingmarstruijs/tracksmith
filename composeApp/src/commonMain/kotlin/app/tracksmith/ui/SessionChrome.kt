@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.tracksmith.domain.PadMode
 import app.tracksmith.domain.Project
 import app.tracksmith.domain.Track
 import app.tracksmith.handoff.ProjectHandoff
@@ -281,11 +283,13 @@ fun ToolDock(
             .background(Chassis.panel)
             .border(1.dp, Chassis.line, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
             .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        SampleLanding(state)
+        SelectionProposal(state, workstation, Modifier.fillMaxWidth())
         DockBand(
             title = "MAKE",
-            hint = "The pad is the column under the cursor. Each key says what it changes.",
+            hint = "Each key uses the pad named above.",
         ) {
             var prompt by remember { mutableStateOf("tight kick") }
             Column(Modifier.width(180.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -651,6 +655,119 @@ private fun BarChip(
             fontSize = 14.sp,
             modifier = Modifier.clickable(onClick = onRemove).padding(end = 8.dp),
         )
+    }
+}
+
+@Composable
+fun SampleLanding(state: WorkstationState) {
+    val slot = if (state.padMode == PadMode.SIXTEEN_LEVELS) state.levelSlot else state.cursorChannel
+    val voice = state.project.kit.getOrElse(slot) { state.project.kit.first() }
+    val sample = state.project.slotSamples.find { it.slot == slot }?.name
+    val pattern = state.project.patterns[state.project.activePattern].name
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Chassis.amber.copy(alpha = 0.14f))
+            .border(1.dp, Chassis.amber, shape)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(
+            (slot + 1).toString().padStart(2, '0'),
+            color = Chassis.amber,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            fontSize = 32.sp,
+        )
+        Text(
+            voice.short,
+            color = Chassis.amber,
+            fontFamily = ChassisType.ui,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 22.sp,
+        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                "FORGE, WAV and RHYTHM land on this pad",
+                color = Chassis.text,
+                fontFamily = ChassisType.ui,
+                fontSize = 13.sp,
+            )
+            Text(
+                listOfNotNull(sample, "pattern $pattern").joinToString(" · "),
+                color = Chassis.muted,
+                fontFamily = ChassisType.ui,
+                fontSize = 12.sp,
+            )
+        }
+    }
+}
+
+@Composable
+fun SelectionProposal(
+    state: WorkstationState,
+    workstation: Workstation,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
+    val offer = state.selectionOffer() ?: return
+    val from = state.project.kit.getOrElse(offer.channelStart) { state.project.kit.first() }.short
+    val onto = state.project.kit.getOrNull(offer.melodyChannel)?.short
+    val start = offer.rowStart.toString(16).uppercase().padStart(2, '0')
+    val end = offer.rowEnd.toString(16).uppercase().padStart(2, '0')
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        modifier.then(
+            if (compact) {
+                Modifier
+            } else {
+                Modifier
+                    .clip(shape)
+                    .background(Chassis.panelRaised)
+                    .border(1.dp, Chassis.line, shape)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            },
+        ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            "Rows $start–$end on $from",
+            color = Chassis.text,
+            fontFamily = ChassisType.ui,
+            fontSize = if (compact) 12.sp else 13.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (!compact) Spacer(Modifier.weight(1f))
+        if (compact) {
+            Text(
+                "CONTINUE",
+                color = Chassis.amber,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                modifier = Modifier.clickable(onClick = workstation::continueSelection),
+            )
+            if (onto != null) {
+                Text(
+                    "MELODY $onto",
+                    color = Chassis.amber,
+                    fontFamily = ChassisType.ui,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.sp,
+                    modifier = Modifier.clickable(onClick = workstation::melodyBeside),
+                )
+            }
+        } else {
+            ChassisKey(label = "CONTINUE", active = false, onClick = workstation::continueSelection)
+            if (onto != null) {
+                ChassisKey(label = "MELODY $onto", active = false, onClick = workstation::melodyBeside)
+            }
+        }
     }
 }
 

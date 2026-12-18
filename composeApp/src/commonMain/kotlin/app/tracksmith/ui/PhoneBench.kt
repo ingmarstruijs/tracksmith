@@ -1,6 +1,7 @@
 package app.tracksmith.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -69,7 +70,14 @@ fun PhoneBench(
                     ChassisKey(label = "GROOVE", active = false, onClick = {
                         applyAccelerator("humanize", workstation, effects)
                     })
-                    TrackerGrid(state, workstation, Modifier.weight(1f).padding(top = 8.dp))
+                    Box(Modifier.weight(1f).padding(top = 8.dp).fillMaxWidth()) {
+                        TrackerGrid(state, workstation, Modifier.fillMaxSize())
+                        SelectionProposal(
+                            state,
+                            workstation,
+                            Modifier.align(Alignment.BottomCenter).padding(8.dp),
+                        )
+                    }
                 }
                 PhonePage.Song -> Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
