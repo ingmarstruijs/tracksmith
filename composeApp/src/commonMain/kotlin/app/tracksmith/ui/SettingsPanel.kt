@@ -82,7 +82,7 @@ fun SettingsPanel(
                 hint = "Touch enlarges the keys and opens the on-screen keyboard.",
             )
             Text(
-                "Touch enlarges the keys on a desktop.",
+                "TOUCH opens the on-screen keyboard. POINTER uses the machine keyboard.",
                 color = Chassis.muted,
                 fontFamily = FontFamily.Monospace,
                 fontSize = 12.sp,

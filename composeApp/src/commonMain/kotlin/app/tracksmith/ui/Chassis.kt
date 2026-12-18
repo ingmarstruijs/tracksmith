@@ -151,7 +151,7 @@ fun ChassisTheme(
             maxWidth < 1100.dp -> FormFactor.Tablet
             else -> FormFactor.Desktop
         }
-        val touch = touchForced || form != FormFactor.Desktop
+        val touch = touchForced
         CompositionLocalProvider(
             LocalChassisColors provides colors,
             LocalFormFactor provides form,
