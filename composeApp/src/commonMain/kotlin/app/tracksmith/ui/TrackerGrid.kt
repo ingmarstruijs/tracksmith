@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -82,12 +83,16 @@ fun TrackerGrid(
     modifier: Modifier = Modifier,
 ) {
     val vertical = rememberScrollState()
-    val horizontal = rememberScrollState()
+    val headerScroll = rememberScrollState()
+    val bodyScroll = rememberScrollState()
+    AlignScroll(headerScroll, bodyScroll)
     val focusRequester = remember { FocusRequester() }
     val bring = remember { BringIntoViewRequester() }
     var takeInitialFocus by remember { mutableStateOf(true) }
     val pattern = state.project.patterns[state.project.activePattern]
-    val headerHeight = if (LocalTouch.current) 96.dp else 76.dp
+    val touch = LocalTouch.current
+    val stepHeight = if (touch) 40.dp else 32.dp
+    val headerHeight = stepHeight * 4 + if (touch) 64.dp else 52.dp
     val minRow = LocalChassisMetrics.current.rowHeight
     val rows = pattern.channels.first().cells.size.coerceAtLeast(1)
     LaunchedEffect(state.playheadRow, state.playing) {
@@ -101,10 +106,10 @@ fun TrackerGrid(
             .background(Chassis.panel)
             .border(1.dp, Chassis.line, stage),
     ) {
-        val stretchedRow = (maxHeight - headerHeight - 16.dp) / rows
+        val stretchedRow = (maxHeight - headerHeight - 36.dp) / rows
         val rowHeight = if (stretchedRow > minRow) stretchedRow else minRow
         val stretchedCell = (maxWidth - RowLabel - 16.dp) / Track.CHANNELS
-        val cellWidth = maxOf(stretchedCell, if (LocalTouch.current) 120.dp else 96.dp)
+        val cellWidth = maxOf(stretchedCell, if (touch) 168.dp else 136.dp)
         val cellFont = if (rowHeight > 32.dp) 13.sp else 12.sp
         Column(
             Modifier
@@ -118,31 +123,15 @@ fun TrackerGrid(
                         focusRequester.requestFocus()
                     }
                 }
-                .onKeyEvent { event -> handleKey(event, state, workstation) }
-                .pointerInput(cellWidth, rowHeight, rows) {
-                    val header = headerHeight.toPx()
-                    val label = RowLabel.toPx()
-                    val cell = cellWidth.toPx()
-                    val rowPx = rowHeight.toPx()
-                    val slop = 4.dp.toPx()
-                    awaitEachGesture {
-                        val down = awaitFirstDown()
-                        focusRequester.requestFocus()
-                        val start = gridHit(down.position, header, label, cell, rowPx, rows) ?: return@awaitEachGesture
-                        applyGridHit(workstation, start, rows, extend = false)
-                        drag(down.id) { change ->
-                            val delta = change.position - down.position
-                            if (abs(delta.x) + abs(delta.y) < slop) return@drag
-                            val hit = gridHit(change.position, header, label, cell, rowPx, rows) ?: return@drag
-                            applyGridDrag(workstation, start, hit, rows)
-                            change.consume()
-                        }
-                    }
-                }
-                .horizontalScroll(horizontal)
-                .verticalScroll(vertical),
+                .onKeyEvent { event -> handleKey(event, state, workstation) },
         ) {
-            Row(Modifier.height(headerHeight), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .height(headerHeight)
+                    .wheelScrollHorizontally(headerScroll)
+                    .horizontalScroll(headerScroll),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     "RW",
                     Modifier.width(RowLabel),
@@ -151,9 +140,42 @@ fun TrackerGrid(
                     fontSize = 11.sp,
                 )
                 state.project.kit.forEachIndexed { index, voice ->
-                    TrackHead(state, workstation, index, voice.short, Modifier.width(cellWidth))
+                    TrackHead(
+                        state,
+                        workstation,
+                        index,
+                        voice.short,
+                        rows,
+                        Modifier.width(cellWidth).fillMaxHeight(),
+                    )
                 }
             }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .wheelScrollHorizontally(bodyScroll, fromVerticalWheel = false)
+                    .horizontalScroll(bodyScroll)
+                    .verticalScroll(vertical)
+                    .pointerInput(cellWidth, rowHeight, rows) {
+                        val label = RowLabel.toPx()
+                        val cell = cellWidth.toPx()
+                        val rowPx = rowHeight.toPx()
+                        val slop = 4.dp.toPx()
+                        awaitEachGesture {
+                            val down = awaitFirstDown()
+                            focusRequester.requestFocus()
+                            val start = gridHit(down.position, 0f, label, cell, rowPx, rows) ?: return@awaitEachGesture
+                            applyGridHit(workstation, start, rows, extend = false)
+                            drag(down.id) { change ->
+                                val delta = change.position - down.position
+                                if (abs(delta.x) + abs(delta.y) < slop) return@drag
+                                val hit = gridHit(change.position, 0f, label, cell, rowPx, rows) ?: return@drag
+                                applyGridDrag(workstation, start, hit, rows)
+                                change.consume()
+                            }
+                        }
+                    },
+            ) {
             pattern.channels.first().cells.indices.forEach { row ->
                 val playhead = state.playheadRow == row
                 Row(
@@ -212,6 +234,26 @@ fun TrackerGrid(
                     }
                 }
             }
+            }
+            ArrangementScrollbar(
+                bodyScroll,
+                Modifier.padding(top = 6.dp),
+                description = "Track scrollbar",
+            )
+        }
+    }
+}
+
+@Composable
+private fun AlignScroll(first: androidx.compose.foundation.ScrollState, second: androidx.compose.foundation.ScrollState) {
+    LaunchedEffect(first, second) {
+        snapshotFlow { first.value }.collect { value ->
+            if (second.value != value) second.scrollTo(value)
+        }
+    }
+    LaunchedEffect(first, second) {
+        snapshotFlow { second.value }.collect { value ->
+            if (first.value != value) first.scrollTo(value)
         }
     }
 }
@@ -222,12 +264,14 @@ private fun TrackHead(
     workstation: Workstation,
     index: Int,
     short: String,
+    rows: Int,
     modifier: Modifier,
 ) {
     val sample = state.project.slotSamples.find { it.slot == index }
     val sampleName = sample?.name ?: "808"
     val tune = (sample?.root ?: Track.DRUM_PITCH) - Track.DRUM_PITCH
     val tuneLabel = if (tune > 0) "+$tune" else tune.toString()
+    val cutoff = sample?.cutoff ?: 127
     val level = sample?.level ?: 127
     val decay = sample?.decay ?: 127
     val accent = padAccent(index)
@@ -235,6 +279,9 @@ private fun TrackHead(
     val muted = index in state.mutedColumns
     val shape = RoundedCornerShape(6.dp)
     val number = "%02d".format(index + 1)
+    val touch = LocalTouch.current
+    val muteSize = if (touch) 44.dp else 36.dp
+    val pick = { workstation.setCursor(index, state.cursorRow) }
     Column(
         modifier
             .padding(end = 4.dp)
@@ -244,65 +291,47 @@ private fun TrackHead(
     ) {
         Box(Modifier.fillMaxWidth().height(3.dp).background(accent.copy(alpha = if (muted) 0.4f else 1f)))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).alpha(if (muted) 0.65f else 1f)) {
-                ChassisTip(
-                    "Pad $number, $sampleName. Decay $decay. The knobs follow this pad while the cursor is in this column.",
+            ChassisTip(
+                "Pad $number, $sampleName. Cutoff, level, tune and decay edit this column. K1–K4 on an MPK Mini follow the cursor.",
+                Modifier.weight(1f).alpha(if (muted) 0.65f else 1f),
+            ) {
+                Column(
+                    Modifier.clickable {
+                        workstation.selectBlock(index, 0, index, rows - 1)
+                    },
                 ) {
-                    Column {
-                        Text(
-                            "$number $short",
-                            color = if (here) Chassis.text else accent,
-                            fontFamily = ChassisType.ui,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            sampleName,
-                            color = Chassis.text,
-                            fontFamily = ChassisType.ui,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    Text(
+                        "$number $short",
+                        color = if (here) Chassis.text else accent,
+                        fontFamily = ChassisType.ui,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        sampleName,
+                        color = Chassis.text,
+                        fontFamily = ChassisType.ui,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                val pick = { workstation.setCursor(index, state.cursorRow) }
-                HeaderStepper(
-                    name = "Level",
-                    value = level.toString(),
-                    hint = "Level of pad $number, from 0 to 127. − and + move by 4. Drag the number for one step.",
-                    onChange = { delta ->
-                        pick()
-                        workstation.nudgePadLevel(index, delta)
-                    },
-                    buttonStep = 4,
-                )
-                HeaderStepper(
-                    name = "Tune",
-                    value = "${tuneLabel}st",
-                    hint = "Tune of pad $number, in semitones. −24 is lowest, +24 is highest.",
-                    onChange = { delta ->
-                        pick()
-                        workstation.nudgePadTune(index, delta)
-                    },
-                    buttonStep = 1,
-                )
             }
             ChassisTip(
                 if (muted) "Unmute column $number ($short)." else "Mute column $number ($short).",
             ) {
                 Box(
                     Modifier
-                        .size(if (LocalTouch.current) 48.dp else 26.dp, 48.dp)
+                        .size(muteSize)
                         .toggleable(value = muted, role = Role.Switch, onValueChange = { workstation.toggleColumnMute(index) })
                         .semantics { contentDescription = "Mute column $number ($short)" },
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(
                         Modifier
-                            .size(24.dp)
+                            .size(if (touch) 32.dp else 28.dp)
                             .clip(shape)
                             .background(if (muted) Chassis.amber.copy(alpha = 0.22f) else Chassis.panelRaised)
                             .border(1.dp, if (muted) Chassis.amber else Chassis.line, shape),
@@ -313,11 +342,57 @@ private fun TrackHead(
                             color = if (muted) Chassis.amber else Chassis.muted,
                             fontFamily = ChassisType.ui,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
+                            fontSize = 13.sp,
                         )
                     }
                 }
             }
+        }
+        Column(Modifier.alpha(if (muted) 0.65f else 1f)) {
+            HeaderStepper(
+                mark = "CUT",
+                name = "Cutoff",
+                value = cutoff.toString(),
+                hint = "Cutoff of pad $number. 1 is dark, 127 is open. − and + move by 4. Drag the number for one step.",
+                onChange = { delta ->
+                    pick()
+                    workstation.nudgePadCutoff(index, delta)
+                },
+                buttonStep = 4,
+            )
+            HeaderStepper(
+                mark = "LVL",
+                name = "Level",
+                value = level.toString(),
+                hint = "Level of pad $number, from 0 to 127. − and + move by 4. Drag the number for one step.",
+                onChange = { delta ->
+                    pick()
+                    workstation.nudgePadLevel(index, delta)
+                },
+                buttonStep = 4,
+            )
+            HeaderStepper(
+                mark = "TUN",
+                name = "Tune",
+                value = tuneLabel,
+                hint = "Tune of pad $number, in semitones. −24 is lowest, +24 is highest.",
+                onChange = { delta ->
+                    pick()
+                    workstation.nudgePadTune(index, delta)
+                },
+                buttonStep = 1,
+            )
+            HeaderStepper(
+                mark = "DEC",
+                name = "Decay",
+                value = decay.toString(),
+                hint = "Decay of pad $number. 1 is a click, 127 rings out. − and + move by 4.",
+                onChange = { delta ->
+                    pick()
+                    workstation.nudgePadDecay(index, delta)
+                },
+                buttonStep = 4,
+            )
         }
     }
 }
@@ -325,6 +400,7 @@ private fun TrackHead(
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun HeaderStepper(
+    mark: String,
     name: String,
     value: String,
     hint: String,
@@ -337,7 +413,7 @@ private fun HeaderStepper(
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(if (touch) 28.dp else 18.dp)
+                .height(if (touch) 40.dp else 32.dp)
                 .onPointerEvent(PointerEventType.Scroll) { event ->
                     val delta = event.changes.firstOrNull()?.scrollDelta ?: return@onPointerEvent
                     if (delta.y == 0f) return@onPointerEvent
@@ -346,6 +422,15 @@ private fun HeaderStepper(
                 },
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Text(
+                mark,
+                color = Chassis.muted,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.Bold,
+                fontSize = 9.sp,
+                maxLines = 1,
+                modifier = Modifier.width(26.dp),
+            )
             HeaderNudge("−", "$name down") { change.value(-buttonStep) }
             Text(
                 value,
@@ -387,7 +472,7 @@ private fun HeaderStepper(
 private fun HeaderNudge(symbol: String, description: String, onClick: () -> Unit) {
     Box(
         Modifier
-            .width(if (LocalTouch.current) 22.dp else 14.dp)
+            .width(if (LocalTouch.current) 36.dp else 28.dp)
             .fillMaxHeight()
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },

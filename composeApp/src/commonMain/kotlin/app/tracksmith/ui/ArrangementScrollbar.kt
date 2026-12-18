@@ -36,19 +36,26 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalComposeUiApi::class)
-internal fun Modifier.wheelScrollHorizontally(state: ScrollState): Modifier =
+internal fun Modifier.wheelScrollHorizontally(state: ScrollState, fromVerticalWheel: Boolean = true): Modifier =
     onPointerEvent(PointerEventType.Scroll) { event ->
         for (change in event.changes) {
             val delta = change.scrollDelta
-            // Leave native horizontal gestures alone; translate only vertical mouse wheel events.
-            if (!change.isConsumed && delta.x == 0f && delta.y != 0f) {
-                if (state.dispatchRawDelta(delta.y * 40.dp.toPx()) != 0f) change.consume()
+            if (change.isConsumed) continue
+            val horizontal = when {
+                delta.x != 0f -> delta.x
+                fromVerticalWheel && delta.y != 0f -> delta.y
+                else -> 0f
             }
+            if (horizontal != 0f && state.dispatchRawDelta(horizontal * 40.dp.toPx()) != 0f) change.consume()
         }
     }
 
 @Composable
-internal fun ArrangementScrollbar(state: ScrollState, modifier: Modifier = Modifier) {
+internal fun ArrangementScrollbar(
+    state: ScrollState,
+    modifier: Modifier = Modifier,
+    description: String = "Arrangement scrollbar",
+) {
     val overflow = state.maxValue
     val viewport = state.viewportSize
     // maxValue is Int.MAX_VALUE until the scroll container has been measured.
@@ -82,7 +89,7 @@ internal fun ArrangementScrollbar(state: ScrollState, modifier: Modifier = Modif
                 }
             }
             .semantics {
-                contentDescription = "Arrangement scrollbar"
+                contentDescription = description
                 progressBarRangeInfo = ProgressBarRangeInfo(state.value.toFloat() / overflow, 0f..1f)
                 setProgress { progress ->
                     state.dispatchRawDelta(progress.coerceIn(0f, 1f) * overflow - state.value) != 0f

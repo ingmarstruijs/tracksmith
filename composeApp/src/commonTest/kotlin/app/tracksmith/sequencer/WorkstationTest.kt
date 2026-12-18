@@ -82,6 +82,28 @@ class WorkstationTest {
     }
 
     @Test
+    fun oneArrangementBarCanLoop() = runWs(Project.demo()) { ws ->
+        ws.loopBar(1)
+        assertEquals(1, ws.state.value.loopStep)
+        assertEquals(1, ws.state.value.chainStep)
+        ws.play()
+        repeat(33) { ws.onClockTick() }
+        assertEquals(1, ws.state.value.chainStep)
+        assertEquals(0, ws.state.value.project.activePattern)
+        ws.loopBar(1)
+        assertEquals(-1, ws.state.value.loopStep)
+        repeat(16) { ws.onClockTick() }
+        assertEquals(2, ws.state.value.chainStep)
+        assertEquals(1, ws.state.value.project.activePattern)
+
+        ws.loopBar(3)
+        ws.moveBar(3, 5)
+        assertEquals(5, ws.state.value.loopStep)
+        ws.removeBar(5)
+        assertEquals(-1, ws.state.value.loopStep)
+    }
+
+    @Test
     fun patternTrigLeavesTheSongChain() = runWs(Project.demo()) { ws ->
         ws.play()
         ws.onClockTick()

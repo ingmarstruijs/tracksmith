@@ -8,7 +8,7 @@ Native offline tracker for desktop and Android. Eight velocity pads, a FastTrack
 
 The workstation, the song file, samples, and hardware mapping are in the app. The co-producer writes cells, and it does that without a loaded model.
 
-- **Workstation.** Transport, an 8-channel tracker (`NOTE | INST | VOL | FX`), lengths 16/32/64, and an arrangement of pattern bars. Pads are `DRUM`, `16 LEVELS`, `PATTERN TRIG`, and `MIC`. Each column has level, tune, and mute. K1–K4 follow the pad under the cursor (cutoff, level, tune, decay). K5–K8 follow the song (tempo, swing, delay, drive). Master and a 16-band spectrum sit beside them.
+- **Workstation.** Transport, an 8-channel tracker (`NOTE | INST | VOL | FX`), lengths 16/32/64, and an arrangement of pattern bars on their own row. Each bar shows playback progress and can loop on its own. The row keeps the playing bar in view. Pads are `DRUM`, `16 LEVELS`, `PATTERN TRIG`, and `MIC`. Column headers stay put while the grid scrolls and hold that pad's cutoff, level, tune, decay, and mute. Tempo, swing, delay, and drive stay on the song strip. Master and a 16-band spectrum sit beside them. On an MPK Mini, K1–K4 still follow the column under the cursor.
 - **Sound.** A built-in 808 plays when a pad has no wav. `.wav` files load onto a pad. The microphone records a take onto a pad. Cutoff is a lowpass on that pad. Songs save as `.tsm` on this machine.
 - **Hardware.** MIDI learn binds pads and knobs. An Akai MPK Mini is preferred. On a Mini 3, SYNC writes pad notes, tempo, octave, and knob names into the RAM program.
 - **Co-producer, drafts only.** `humanize`, `extend`, and `lyric` edit the grid. `vocal` reads a wav on a pad and writes a melody plus kit tones. The status line says the local model is not loaded. These drafts are not Gemma or Qwen yet.
@@ -66,7 +66,7 @@ Android, with a device or emulator connected:
 
 ## Using the app
 
-PLAY starts the arrangement at bar 1. Pads sound even when REC is off. REC writes pad hits and keyboard notes into the grid. It does not open the microphone.
+PLAY starts the arrangement at bar 1. Pads sound even when REC is off. REC writes pad hits and keyboard notes into the grid. It does not open the microphone. ↻ on an arrangement bar repeats that bar. The line under each bar fills while it plays.
 
 WAV loads a file into the pad under the cursor. In 16 LEVELS the pads retune that sample from C-4. Drop a wav onto a pad. MIC names the input and shows its level. Tap a pad to record, tap it again to keep the take.
 

@@ -49,6 +49,7 @@ data class WorkstationState(
     val pendingPattern: Int?,
     val octave: Int,
     val chainStep: Int,
+    val loopStep: Int,
     val midiDevice: String,
     val suggestRhythm: Boolean,
     val selecting: Boolean,
@@ -116,6 +117,7 @@ class Workstation(
     private var litPads: Set<Int> = emptySet()
     private var pendingPattern: Int? = null
     private var chainStep: Int = 0
+    private var loopStep: Int = -1
     private var followChain: Boolean = true
     private var chainJump: Boolean = false
     private var octave: Int = 4
@@ -338,14 +340,24 @@ class Workstation(
         engine.setRoot(slot, root)
     }
 
-    fun setDecay(value: Int) {
+    fun setDecay(value: Int) = setPadDecay(sampleSlot(), value)
+
+    fun nudgePadDecay(slot: Int, delta: Int) {
+        if (delta == 0) return
+        val current = runBlocking {
+            mutex.withLock { project.slotSamples.find { it.slot == slot }?.decay ?: 127 }
+        }
+        setPadDecay(slot, current + delta)
+    }
+
+    fun setPadDecay(slot: Int, value: Int) {
+        if (slot !in 0 until Track.PADS) return
         val decay = value.coerceIn(1, 127)
-        val slot = sampleSlot()
         update {
             val existing = project.slotSamples.find { it.slot == slot }
             val sample = (existing ?: SlotSample(slot, project.kit[slot].label)).copy(decay = decay)
             project = project.withSlotSample(sample)
-            status = "Decay $decay"
+            status = "Pad ${slot + 1} decay $decay"
         }
         engine.setDecay(slot, decay)
     }
@@ -402,6 +414,24 @@ class Workstation(
             followChain = true
             chainJump = true
             applyPatternRequest(chain[step])
+        }
+    }
+
+    fun loopBar(step: Int) {
+        update {
+            if (step !in project.chain.indices) return@update
+            if (loopStep == step) {
+                loopStep = -1
+                status = "Loop off."
+                return@update
+            }
+            loopStep = step
+            chainStep = step
+            followChain = true
+            chainJump = true
+            val pattern = project.chain[step]
+            applyPatternRequest(pattern)
+            status = "Looping ${project.patterns[pattern].name}."
         }
     }
 
@@ -490,6 +520,11 @@ class Workstation(
             val bars = project.chain.filterIndexed { at, _ -> at != index }
             project = project.withActiveArrangement(bars)
             chainStep = index.coerceAtMost(bars.lastIndex.coerceAtLeast(0))
+            loopStep = when {
+                loopStep == index -> -1
+                loopStep > index -> loopStep - 1
+                else -> loopStep
+            }
             status = "Removed bar ${index + 1}."
         }
     }
@@ -502,6 +537,13 @@ class Workstation(
             bars.add(to, bar)
             project = project.withActiveArrangement(bars)
             chainStep = to
+            loopStep = when {
+                loopStep < 0 -> loopStep
+                loopStep == from -> to
+                from < to && loopStep in (from + 1)..to -> loopStep - 1
+                to < from && loopStep in to until from -> loopStep + 1
+                else -> loopStep
+            }
             val name = project.patterns[bar].name
             status = "Moved $name to bar ${to + 1}."
         }
@@ -514,6 +556,7 @@ class Workstation(
             bars.add(step + 1, bars[step])
             project = project.withActiveArrangement(bars)
             chainStep = step + 1
+            if (loopStep > step) loopStep += 1
             val name = project.patterns[bars[step]].name
             status = "Copied $name after bar ${step + 1}."
         }
@@ -530,6 +573,7 @@ class Workstation(
                 chain = emptyList(),
             ).normalized()
             chainStep = 0
+            loopStep = -1
             followChain = false
             status = "$name is empty. ADD puts the slot on screen at the end. The previous arrangement stays in the song."
         }
@@ -541,6 +585,7 @@ class Workstation(
             val chosen = project.arrangements[index]
             project = project.copy(arrangement = index, chain = chosen.bars).normalized()
             chainStep = 0
+            loopStep = -1
             followChain = chosen.bars.isNotEmpty()
             if (chosen.bars.isNotEmpty()) {
                 project = project.copy(activePattern = chosen.bars.first())
@@ -566,6 +611,7 @@ class Workstation(
                 chain = chosen.bars,
             ).normalized()
             chainStep = 0
+            loopStep = -1
             followChain = chosen.bars.isNotEmpty()
             if (chosen.bars.isNotEmpty()) {
                 project = project.copy(activePattern = chosen.bars.first())
@@ -695,6 +741,7 @@ class Workstation(
             project = Project(name = "Untitled", bpm = 128).normalized()
             mutedColumns = emptySet()
             chainStep = 0
+            loopStep = -1
             followChain = false
             cursorChannel = 0
             cursorRow = 0
@@ -1096,15 +1143,25 @@ class Workstation(
         midi?.syncHardware() ?: setStatus("No MIDI")
     }
 
-    fun setCutoff(value: Int) {
+    fun setCutoff(value: Int) = setPadCutoff(sampleSlot(), value)
+
+    fun nudgePadCutoff(slot: Int, delta: Int) {
+        if (delta == 0) return
+        val current = runBlocking {
+            mutex.withLock { project.slotSamples.find { it.slot == slot }?.cutoff ?: 127 }
+        }
+        setPadCutoff(slot, current + delta)
+    }
+
+    fun setPadCutoff(slot: Int, value: Int) {
+        if (slot !in 0 until Track.PADS) return
         val cutoff = value.coerceIn(1, 127)
         update {
-            val slot = sampleSlot()
             val existing = project.slotSamples.find { it.slot == slot }
             val sample = (existing ?: SlotSample(slot, project.kit[slot].label)).copy(cutoff = cutoff)
             project = project.withSlotSample(sample)
             engine.setCutoff(slot, cutoff)
-            status = "Cutoff $cutoff"
+            status = "Pad ${slot + 1} cutoff $cutoff"
         }
     }
 
@@ -1133,6 +1190,7 @@ class Workstation(
             nextRow = 0
             pendingPattern = null
             chainStep = 0
+            loopStep = -1
             followChain = true
             chainJump = false
             litPads = emptySet()
@@ -1265,6 +1323,7 @@ class Workstation(
         pendingPattern = pendingPattern,
         octave = octave,
         chainStep = chainStep,
+        loopStep = loopStep,
         midiDevice = midiDevice,
         suggestRhythm = suggestRhythm,
         selecting = selecting,
@@ -1355,7 +1414,12 @@ class Workstation(
     private fun advanceChain() {
         val chain = project.chain
         if (!followChain || chain.isEmpty() || playheadRow == null || nextRow != 0) return
-        chainStep = (chainStep.coerceIn(0, chain.lastIndex) + 1) % chain.size
+        val here = chainStep.coerceIn(0, chain.lastIndex)
+        if (loopStep == here) {
+            chainStep = here
+            return
+        }
+        chainStep = (here + 1) % chain.size
         val index = chain[chainStep]
         if (index == project.activePattern) return
         project = project.copy(activePattern = index)

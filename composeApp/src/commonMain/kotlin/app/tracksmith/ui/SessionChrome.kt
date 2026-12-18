@@ -39,7 +39,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -70,7 +73,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tracksmith.domain.PadMode
 import app.tracksmith.domain.Project
-import app.tracksmith.domain.SlotSample
 import app.tracksmith.domain.Track
 import app.tracksmith.handoff.ProjectHandoff
 import app.tracksmith.persist.BenchCode
@@ -339,11 +341,6 @@ private fun BpmField(bpm: Int, onCommit: (Int) -> Unit) {
 fun ControlDeck(state: WorkstationState, workstation: Workstation, modifier: Modifier = Modifier) {
     val form = LocalFormFactor.current
     val band = if (LocalTouch.current) 32.dp else 28.dp
-    val padSlot = (if (state.padMode == PadMode.SIXTEEN_LEVELS) state.levelSlot else state.cursorChannel)
-        .coerceIn(0, Track.PADS - 1)
-    val padSample = state.project.slotSamples.find { it.slot == padSlot }
-    val pad = "%02d".format(padSlot + 1)
-    val sound = padSample?.name ?: state.project.kit.getOrNull(padSlot)?.label ?: "pad"
     val slotWidth = when (form) {
         FormFactor.Phone -> 154.dp
         FormFactor.Tablet -> 178.dp
@@ -352,7 +349,7 @@ fun ControlDeck(state: WorkstationState, workstation: Workstation, modifier: Mod
     val masterWidth = 128.dp
     val spectrumWidth = if (form == FormFactor.Phone) 108.dp else 140.dp
     val gap = if (form == FormFactor.Desktop) 8.dp else 6.dp
-    val minimumWidth = 148.dp + slotWidth + masterWidth + spectrumWidth + gap * 3
+    val minimumWidth = 360.dp + slotWidth + masterWidth + spectrumWidth + gap * 3
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val scroll = rememberScrollState()
         val rowWidth = maxOf(minimumWidth, maxWidth)
@@ -364,8 +361,8 @@ fun ControlDeck(state: WorkstationState, workstation: Workstation, modifier: Mod
                 .height(band * 2 + 34.dp),
             horizontalArrangement = Arrangement.spacedBy(gap),
         ) {
-            ControlSection("KNOBS", Modifier.weight(1f), "K1–K4 pad $pad $sound · K5–K8 song") {
-                KnobStrip(state, workstation, padSlot, pad, padSample)
+            ControlSection("SONG", Modifier.weight(1f), "Tempo, swing, delay, drive") {
+                SongKnobs(state, workstation)
             }
             ControlSection("SLOT", Modifier.width(slotWidth)) { SlotGrid(state, workstation, band) }
             ControlSection("MASTER", Modifier.width(masterWidth)) { MasterOut(state, workstation) }
@@ -414,29 +411,8 @@ private fun ControlSection(
 }
 
 @Composable
-private fun KnobStrip(state: WorkstationState, workstation: Workstation, padSlot: Int, pad: String, sample: SlotSample?) {
-    val cutoff = sample?.cutoff ?: 127
-    val level = sample?.level ?: 127
-    val tune = (sample?.root ?: Track.DRUM_PITCH) - Track.DRUM_PITCH
-    val decay = sample?.decay ?: 127
+private fun SongKnobs(state: WorkstationState, workstation: Workstation) {
     val knobs = listOf(
-        KnobRead(
-            "K1", "CUTOFF", cutoff.toString(), cutoff / 127f, "Dark to open",
-            "K1. Filter on pad $pad. Low is dark, 127 is fully open. Drag up or down to adjust.",
-        ) { delta -> workstation.setCutoff(cutoff + delta) },
-        KnobRead(
-            "K2", "LEVEL", level.toString(), level / 127f, "Quiet to loud",
-            "K2. How loud pad $pad is. 0 is silent, 127 is full. Drag up or down to adjust.",
-        ) { delta -> workstation.setLevel(level + delta) },
-        KnobRead(
-            "K3", "TUNE", signed(tune), ((tune + 24) / 48f).coerceIn(0f, 1f), "Semitones",
-            "K3. Pitch of pad $pad, in semitones from the drum note. Drag up or down to adjust.",
-            pixelsPerStep = 8f,
-        ) { delta -> workstation.nudgePadTune(padSlot, delta) },
-        KnobRead(
-            "K4", "DECAY", decay.toString(), decay / 127f, "Short to long",
-            "K4. How long pad $pad rings. Low is a click, 127 rings out. Drag up or down to adjust.",
-        ) { delta -> workstation.setDecay(decay + delta) },
         KnobRead(
             "K5", "TEMPO", state.project.bpm.toString(),
             ((state.project.bpm - Track.MIN_BPM).toFloat() / (Track.MAX_BPM - Track.MIN_BPM)).coerceIn(0f, 1f),
@@ -969,7 +945,7 @@ private fun SongStrip(
     val phone = LocalFormFactor.current == FormFactor.Phone
     val chain = state.project.chain
     val barScroll = rememberScrollState()
-    Column(modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (phone) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -978,7 +954,6 @@ private fun SongStrip(
             ) {
                 ArrangementControls(state, workstation, band) { confirmDelete = true }
             }
-            ArrangementBars(state, workstation, band, barScroll, Modifier.fillMaxWidth().padding(top = 4.dp))
         } else {
             Row(
                 Modifier.fillMaxWidth(),
@@ -986,11 +961,11 @@ private fun SongStrip(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 ArrangementControls(state, workstation, band) { confirmDelete = true }
-                ArrangementBars(state, workstation, band, barScroll, Modifier.weight(1f))
             }
         }
+        ArrangementBars(state, workstation, band, barScroll, Modifier.fillMaxWidth())
         if (chain.isNotEmpty()) {
-            ArrangementScrollbar(barScroll, Modifier.padding(top = 6.dp))
+            ArrangementScrollbar(barScroll)
         }
         if (confirmDelete) {
             val title = current?.name ?: "this arrangement"
@@ -1130,6 +1105,11 @@ private fun ArrangementBars(
 ) {
     val chain = state.project.chain
     val barHeight = if (LocalTouch.current) maxOf(band, TouchBarActionSize) else band
+    val intoView = remember(chain.size) { List(chain.size) { BringIntoViewRequester() } }
+    LaunchedEffect(state.chainStep, chain.size) {
+        val step = state.chainStep
+        if (step in intoView.indices) intoView[step].bringIntoView()
+    }
     Column(modifier) {
         if (chain.isEmpty()) {
             Box(Modifier.height(band), contentAlignment = Alignment.CenterStart) {
@@ -1150,6 +1130,7 @@ private fun ArrangementBars(
             val scope = rememberCoroutineScope()
             var coast by remember { mutableStateOf<Job?>(null) }
             val edge = with(LocalDensity.current) { 56.dp.toPx() }
+            val length = state.project.patternLength.coerceAtLeast(1)
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -1161,16 +1142,26 @@ private fun ArrangementBars(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 chain.forEachIndexed { step, pattern ->
-                    val here = state.chainStep == step && state.project.activePattern == pattern
+                    val here = state.chainStep == step
+                    val sounding = here && state.playing && state.project.activePattern == pattern
+                    val progress = if (sounding && state.playheadRow != null) {
+                        (state.playheadRow + 1f) / length
+                    } else {
+                        0f
+                    }
                     val slot = "%02d".format(pattern + 1)
                     val patternName = state.project.patterns[pattern].name
                     BarChip(
                         label = if (patternName == slot) slot else "$slot $patternName",
                         active = here,
+                        looping = state.loopStep == step,
+                        progress = progress,
                         targeted = hover == step && dragging != null && dragging != step,
                         lifted = dragging == step,
                         height = barHeight,
+                        modifier = Modifier.bringIntoViewRequester(intoView[step]),
                         onOpen = { workstation.requestChainStep(step) },
+                        onLoop = { workstation.loopBar(step) },
                         onCopy = { workstation.duplicateBar(step) },
                         onRemove = { workstation.removeBar(step) },
                         onPlace = { bounds[step] = it },
@@ -1205,10 +1196,14 @@ private fun ArrangementBars(
 private fun BarChip(
     label: String,
     active: Boolean,
+    looping: Boolean,
+    progress: Float,
     targeted: Boolean,
     lifted: Boolean,
     height: Dp,
+    modifier: Modifier = Modifier,
     onOpen: () -> Unit,
+    onLoop: () -> Unit,
     onCopy: () -> Unit,
     onRemove: () -> Unit,
     onPlace: (Rect) -> Unit,
@@ -1222,76 +1217,118 @@ private fun BarChip(
     val dragNow = rememberUpdatedState(onDrag)
     val dropNow = rememberUpdatedState(onDrop)
     val openNow = rememberUpdatedState(onOpen)
-    Row(
-        Modifier
+    val filled = progress.coerceIn(0f, 1f)
+    val meter = 4.dp
+    Column(
+        modifier
             .height(height)
             .clip(shape)
             .background(if (active || targeted || lifted) color.copy(alpha = 0.22f) else Chassis.panelRaised)
-            .border(if (lifted || targeted) 2.dp else 1.dp, if (active || targeted || lifted) color else Chassis.line, shape)
+            .border(
+                if (lifted || targeted || looping) 2.dp else 1.dp,
+                if (active || targeted || lifted || looping) color else Chassis.line,
+                shape,
+            )
             .onGloballyPositioned { onPlace(it.boundsInRoot()) },
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChassisTip("Drag this bar onto another to move it. A click shows it.") {
-            Text(
-                label,
-                color = if (active || targeted || lifted) color else Chassis.text,
-                fontFamily = ChassisType.ui,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                maxLines = 1,
-                modifier = Modifier
-                    .onGloballyPositioned { origin = it.positionInRoot() }
-                    .pointerInput(label) {
-                        val slop = viewConfiguration.touchSlop
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                            down.consume()
-                            val start = down.position
-                            var moving = false
-                            while (true) {
-                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed) {
+        Row(
+            Modifier.fillMaxWidth().height(height - meter),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ChassisTip("Drag this bar onto another to move it. A click shows it.") {
+                Text(
+                    label,
+                    color = if (active || targeted || lifted) color else Chassis.text,
+                    fontFamily = ChassisType.ui,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .onGloballyPositioned { origin = it.positionInRoot() }
+                        .pointerInput(label) {
+                            val slop = viewConfiguration.touchSlop
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                down.consume()
+                                val start = down.position
+                                var moving = false
+                                while (true) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    if (!change.pressed) {
+                                        change.consume()
+                                        if (moving) dropNow.value() else openNow.value()
+                                        break
+                                    }
                                     change.consume()
-                                    if (moving) dropNow.value() else openNow.value()
-                                    break
+                                    if (!moving && (change.position - start).getDistance() > slop) moving = true
+                                    if (moving) dragNow.value(originNow.value + change.position)
                                 }
-                                change.consume()
-                                if (!moving && (change.position - start).getDistance() > slop) moving = true
-                                if (moving) dragNow.value(originNow.value + change.position)
                             }
                         }
-                    }
-                    .padding(horizontal = 10.dp),
+                        .padding(horizontal = 10.dp),
+                )
+            }
+            BarAction(
+                "↻",
+                if (looping) "Stop looping this bar" else "Loop this bar",
+                if (looping) "This bar repeats. Press again to play the rest of the arrangement." else "Repeats this bar until you press it again.",
+                onLoop,
+                lit = looping,
+            )
+            BarAction("+", "Copy bar", "Copies this bar and puts the copy beside it.", onCopy)
+            BarAction("×", "Remove bar", "Removes this bar.", onRemove)
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(meter)
+                .background(color.copy(alpha = 0.28f))
+                .semantics { contentDescription = "Bar progress ${(filled * 100).toInt()} percent" },
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(filled)
+                    .fillMaxHeight()
+                    .background(color),
             )
         }
-        BarAction("+", "Copy bar", "Copies this bar and puts the copy beside it.", onCopy)
-        BarAction("×", "Remove bar", "Removes this bar.", onRemove)
     }
 }
 
 @Composable
-private fun BarAction(symbol: String, description: String, hint: String, onClick: () -> Unit) {
+private fun BarAction(
+    symbol: String,
+    description: String,
+    hint: String,
+    onClick: () -> Unit,
+    lit: Boolean = false,
+) {
     val touch = LocalTouch.current
     val divider = Chassis.line
+    val ink = if (lit) Chassis.amber else if (touch) Chassis.text else Chassis.muted
     ChassisTip(hint) {
         Box(
             (if (touch) {
-                Modifier.size(TouchBarActionSize).drawBehind {
+                Modifier.width(TouchBarActionSize).drawBehind {
                     val x = 0.5.dp.toPx()
                     drawLine(divider, Offset(x, 8.dp.toPx()), Offset(x, size.height - 8.dp.toPx()))
                 }
             } else {
-                Modifier
+                Modifier.widthIn(min = 28.dp)
             })
+                .fillMaxHeight()
                 .clickable(role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = description }
-                .then(if (touch) Modifier else Modifier.padding(horizontal = 6.dp)),
+                .semantics {
+                    contentDescription = description
+                    selected = lit
+                }
+                .then(if (touch) Modifier else Modifier.padding(horizontal = 4.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 symbol,
-                color = if (touch) Chassis.text else Chassis.muted,
+                color = ink,
                 fontFamily = ChassisType.ui,
                 fontWeight = FontWeight.Bold,
                 fontSize = if (touch) 22.sp else 14.sp,
