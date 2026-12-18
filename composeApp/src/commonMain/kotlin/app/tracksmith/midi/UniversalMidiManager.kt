@@ -144,6 +144,18 @@ class UniversalMidiManager(
         }
         val binding = profile.bindings.find { it.matches(message) }
         if (binding == null) {
+            if (message.kind == MidiKind.CC && AkaiMpkMiniDriver.matches(currentDevice())) {
+                val target = profile.bindings.find { it.kind == "cc" && it.number == message.data1 }?.target
+                    ?: AkaiMpkMiniDriver.KNOBS.find { it.cc == message.data1 }?.target
+                if (target == "cutoff") {
+                    onCutoff(message.data2)
+                    return
+                }
+                if (target != null) {
+                    onControl(target, message.data2)
+                    return
+                }
+            }
             if (message.kind == MidiKind.NOTE_ON && message.data2 > 0) {
                 val pad = AkaiMpkMiniDriver.padFor(message.channel, message.data1)
                 if (pad != null) onPad(pad, message.data2) else onNote(message.data1, message.data2)

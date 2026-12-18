@@ -365,7 +365,7 @@ fun ControlDeck(state: WorkstationState, workstation: Workstation, modifier: Mod
             horizontalArrangement = Arrangement.spacedBy(gap),
         ) {
             ControlSection("KNOBS", Modifier.weight(1f), "K1–K4 pad $pad $sound · K5–K8 song") {
-                KnobStrip(state, pad, padSample)
+                KnobStrip(state, workstation, padSlot, pad, padSample)
             }
             ControlSection("SLOT", Modifier.width(slotWidth)) { SlotGrid(state, workstation, band) }
             ControlSection("MASTER", Modifier.width(masterWidth)) { MasterOut(state, workstation) }
@@ -414,17 +414,50 @@ private fun ControlSection(
 }
 
 @Composable
-private fun KnobStrip(state: WorkstationState, pad: String, sample: SlotSample?) {
+private fun KnobStrip(state: WorkstationState, workstation: Workstation, padSlot: Int, pad: String, sample: SlotSample?) {
+    val cutoff = sample?.cutoff ?: 127
+    val level = sample?.level ?: 127
     val tune = (sample?.root ?: Track.DRUM_PITCH) - Track.DRUM_PITCH
+    val decay = sample?.decay ?: 127
     val knobs = listOf(
-        KnobRead("K1", "CUTOFF", (sample?.cutoff ?: 127).toString(), (sample?.cutoff ?: 127) / 127f, "Dark to open", "K1. Filter on pad $pad. Low is dark, 127 is fully open."),
-        KnobRead("K2", "LEVEL", (sample?.level ?: 127).toString(), (sample?.level ?: 127) / 127f, "Quiet to loud", "K2. How loud pad $pad is. 0 is silent, 127 is full."),
-        KnobRead("K3", "TUNE", signed(tune), ((tune + 24) / 48f).coerceIn(0f, 1f), "Semitones", "K3. Pitch of pad $pad, in semitones from the drum note. 0 is unshifted."),
-        KnobRead("K4", "DECAY", (sample?.decay ?: 127).toString(), (sample?.decay ?: 127) / 127f, "Short to long", "K4. How long pad $pad rings. Low is a click, 127 rings out."),
-        KnobRead("K5", "TEMPO", state.project.bpm.toString(), ((state.project.bpm - Track.MIN_BPM).toFloat() / (Track.MAX_BPM - Track.MIN_BPM)).coerceIn(0f, 1f), "Beats / minute", "K5. Song tempo, from ${Track.MIN_BPM} to ${Track.MAX_BPM} BPM."),
-        KnobRead("K6", "SWING", state.swing.toString(), state.swing / 127f, if (state.swing == 0) "Straight" else "Late offbeats", "K6. Pushes the offbeats later. 0 plays straight."),
-        KnobRead("K7", "DELAY", state.delay.toString(), state.delay / 127f, if (state.delay == 0) "Off" else "Echo", "K7. Slap echo on the whole mix. 0 is dry."),
-        KnobRead("K8", "DRIVE", state.drive.toString(), state.drive / 127f, if (state.drive == 0) "Clean" else "Soft clip", "K8. Soft clipping on the whole mix. 0 is clean."),
+        KnobRead(
+            "K1", "CUTOFF", cutoff.toString(), cutoff / 127f, "Dark to open",
+            "K1. Filter on pad $pad. Low is dark, 127 is fully open. Drag up or down to adjust.",
+        ) { delta -> workstation.setCutoff(cutoff + delta) },
+        KnobRead(
+            "K2", "LEVEL", level.toString(), level / 127f, "Quiet to loud",
+            "K2. How loud pad $pad is. 0 is silent, 127 is full. Drag up or down to adjust.",
+        ) { delta -> workstation.setLevel(level + delta) },
+        KnobRead(
+            "K3", "TUNE", signed(tune), ((tune + 24) / 48f).coerceIn(0f, 1f), "Semitones",
+            "K3. Pitch of pad $pad, in semitones from the drum note. Drag up or down to adjust.",
+            pixelsPerStep = 8f,
+        ) { delta -> workstation.nudgePadTune(padSlot, delta) },
+        KnobRead(
+            "K4", "DECAY", decay.toString(), decay / 127f, "Short to long",
+            "K4. How long pad $pad rings. Low is a click, 127 rings out. Drag up or down to adjust.",
+        ) { delta -> workstation.setDecay(decay + delta) },
+        KnobRead(
+            "K5", "TEMPO", state.project.bpm.toString(),
+            ((state.project.bpm - Track.MIN_BPM).toFloat() / (Track.MAX_BPM - Track.MIN_BPM)).coerceIn(0f, 1f),
+            "Beats / minute",
+            "K5. Song tempo, from ${Track.MIN_BPM} to ${Track.MAX_BPM} BPM. Drag up or down to adjust.",
+        ) { delta -> workstation.setBpm(state.project.bpm + delta) },
+        KnobRead(
+            "K6", "SWING", state.swing.toString(), state.swing / 127f,
+            if (state.swing == 0) "Straight" else "Late offbeats",
+            "K6. Pushes the offbeats later. 0 plays straight. Drag up or down to adjust.",
+        ) { delta -> workstation.setSwing(state.swing + delta) },
+        KnobRead(
+            "K7", "DELAY", state.delay.toString(), state.delay / 127f,
+            if (state.delay == 0) "Off" else "Echo",
+            "K7. Slap echo on the whole mix. 0 is dry. Drag up or down to adjust.",
+        ) { delta -> workstation.setDelay(state.delay + delta) },
+        KnobRead(
+            "K8", "DRIVE", state.drive.toString(), state.drive / 127f,
+            if (state.drive == 0) "Clean" else "Soft clip",
+            "K8. Soft clipping on the whole mix. 0 is clean. Drag up or down to adjust.",
+        ) { delta -> workstation.setDrive(state.drive + delta) },
     )
     val scroll = rememberScrollState()
     Row(
@@ -499,12 +532,43 @@ private data class KnobRead(
     val amount: Float,
     val meaning: String,
     val hint: String,
+    val pixelsPerStep: Float = 3f,
+    val onStep: (Int) -> Unit,
 )
 
 @Composable
 private fun KnobReadout(knob: KnobRead) {
+    val step = rememberUpdatedState(knob.onStep)
+    val pxPerStep = rememberUpdatedState(knob.pixelsPerStep)
     ChassisTip(knob.hint, Modifier.width(84.dp)) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = "${knob.mark} ${knob.name} ${knob.value}" }
+                .pointerInput(knob.mark) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        var moved = 0f
+                        var sent = 0
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val drag = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!drag.pressed) break
+                            val dy = drag.position.y - drag.previousPosition.y
+                            if (dy != 0f) {
+                                drag.consume()
+                                moved += dy
+                                val steps = (moved / -pxPerStep.value).toInt()
+                                if (steps != sent) {
+                                    step.value(steps - sent)
+                                    sent = steps
+                                }
+                            }
+                        }
+                    }
+                },
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(
                 "${knob.mark}  ${knob.name}",
                 color = Chassis.muted,

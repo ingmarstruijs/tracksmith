@@ -41,7 +41,7 @@ object AkaiMpkMiniDriver {
     fun withFactoryKnobs(profile: HardwareProfile): HardwareProfile {
         var next = profile
         KNOBS.forEach { knob ->
-            if (next.bindings.none { it.target == knob.target }) {
+            if (next.bindings.none { it.target == knob.target && it.kind == "cc" }) {
                 next = next.withBinding(knob.target, "cc", 0, knob.cc)
             }
         }

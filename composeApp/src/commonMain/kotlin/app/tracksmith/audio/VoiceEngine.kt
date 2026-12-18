@@ -1,8 +1,10 @@
 package app.tracksmith.audio
 
 import app.tracksmith.domain.Track
-import kotlin.math.abs
+import kotlin.math.PI
+import kotlin.math.exp
 import kotlin.math.pow
+import kotlin.math.tanh
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -58,7 +60,9 @@ class VoiceEngine(
 
     fun setCutoff(slot: Int, cutoff: Int) {
         if (slot !in cutoffs.indices) return
-        runBlocking { mutex.withLock { cutoffs[slot] = cutoff.coerceIn(1, 127) } }
+        val clamped = cutoff.coerceIn(1, 127)
+        runBlocking { mutex.withLock { cutoffs[slot] = clamped } }
+        synth.setCutoff(slot, cutoffAlpha(clamped))
     }
 
     fun setLevel(slot: Int, level: Int) {
@@ -111,6 +115,7 @@ class VoiceEngine(
                 preview.ratio = 2.0.pow((pitch - root) / 12.0)
                 preview.level = 0.9f
                 preview.low = 0f
+                preview.low2 = 0f
                 preview.env = 1f
                 preview.alive = true
                 previewCutoff = 1f
@@ -124,7 +129,7 @@ class VoiceEngine(
             mutex.withLock {
                 val sample = frames[slot]
                 if (sample == null) {
-                    synth.noteOn(slot, velocity, pitch, cutoffs[slot] / 127f, trackerChannel)
+                    synth.noteOn(slot, velocity, pitch, cutoffAlpha(cutoffs[slot]), trackerChannel)
                     return@withLock
                 }
                 val voice = voices[slot]
@@ -133,6 +138,7 @@ class VoiceEngine(
                 voice.ratio = 2.0.pow((pitch - roots[slot]) / 12.0)
                 voice.level = velocity.coerceIn(1, 127) / 127f
                 voice.low = 0f
+                voice.low2 = 0f
                 voice.env = 1f
                 voice.alive = true
                 voice.trackerChannel = trackerChannel
@@ -159,13 +165,13 @@ class VoiceEngine(
                 for (index in 0 until count) {
                     var extra = 0f
                     for (slot in voices.indices) {
-                        extra += voices[slot].next(cutoffs[slot] / 127f, gains[slot], decays[slot])
+                        extra += voices[slot].next(cutoffAlpha(cutoffs[slot]), gains[slot], decays[slot])
                     }
                     extra += preview.next(previewCutoff, 1f, 127)
-                    var mixed = destination[offset + index] + extra
+                    var mixed = destination[offset + index] + extra * MIX_HEADROOM
                     if (delayMix > 0f) mixed = delay.process(mixed, delayMix)
-                    val driven = mixed * (1f + drive * 6f)
-                    val heard = driven / (1f + abs(driven)) * master
+                    val driven = mixed * (1f + drive * 3.5f)
+                    val heard = tanh(driven.toDouble()).toFloat() * master
                     destination[offset + index] = heard
                     spectrumMeter.push(heard)
                 }
@@ -226,11 +232,12 @@ class VoiceEngine(
         var ratio: Double = 1.0
         var level: Float = 0f
         var low: Float = 0f
+        var low2: Float = 0f
         var env: Float = 1f
         var alive: Boolean = false
         var trackerChannel: Int? = null
 
-        fun next(cutoff: Float, gain: Float, decay: Int): Float {
+        fun next(alpha: Float, gain: Float, decay: Int): Float {
             val buffer = pcm
             if (!alive || buffer == null || buffer.size < 2) return 0f
             val index = position.toInt()
@@ -240,15 +247,41 @@ class VoiceEngine(
             }
             val fraction = (position - index).toFloat()
             val sample = buffer[index] * (1f - fraction) + buffer[index + 1] * fraction
-            low += (sample - low) * cutoff
+            val filtered = if (alpha >= 0.999f) {
+                low = sample
+                low2 = sample
+                sample
+            } else {
+                low += (sample - low) * alpha
+                low2 += (low - low2) * alpha
+                low2
+            }
             if (decay < 127) {
                 val tau = 0.02 + (decay / 127.0) * (buffer.size / 48_000.0).coerceAtLeast(0.05)
-                env *= kotlin.math.exp(-1.0 / (48_000.0 * tau)).toFloat()
+                env *= exp(-1.0 / (48_000.0 * tau)).toFloat()
             }
             position += ratio
             if (env < 0.001f) alive = false
-            return low * level * gain * env
+            return filtered * level * gain * env
         }
+    }
+
+    companion object {
+        private const val MIX_HEADROOM = 0.42f
+
+        // Logarithmic 70 Hz -> 16 kHz one-pole coefficient table (127 = open bypass).
+        private val CUTOFF_ALPHA = FloatArray(128) { value ->
+            when {
+                value >= 127 -> 1f
+                else -> {
+                    val norm = (value.coerceIn(1, 126) - 1) / 125.0
+                    val hz = 70.0 * (16_000.0 / 70.0).pow(norm)
+                    (1.0 - exp(-2.0 * PI * hz / 48_000.0)).toFloat().coerceIn(0.005f, 1f)
+                }
+            }
+        }
+
+        internal fun cutoffAlpha(cutoff: Int): Float = CUTOFF_ALPHA[cutoff.coerceIn(0, 127)]
     }
 }
 

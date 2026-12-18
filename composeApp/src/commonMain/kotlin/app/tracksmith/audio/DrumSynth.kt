@@ -16,10 +16,22 @@ class DrumSynth {
     private val gains = FloatArray(Track.PADS) { 1f }
     private val decays = IntArray(Track.PADS) { 127 }
     private val roots = IntArray(Track.PADS) { Track.DRUM_PITCH }
+    private val cutoffs = FloatArray(Track.PADS) { 1f }
 
     fun setGain(slot: Int, gain: Float) {
         if (slot !in gains.indices) return
         runBlocking { mutex.withLock { gains[slot] = gain.coerceIn(0f, 1f) } }
+    }
+
+    fun setCutoff(slot: Int, alpha: Float) {
+        if (slot !in cutoffs.indices) return
+        val clamped = alpha.coerceIn(0.005f, 1f)
+        runBlocking {
+            mutex.withLock {
+                cutoffs[slot] = clamped
+                voices[slot].setCutoff(clamped)
+            }
+        }
     }
 
     fun setDecay(slot: Int, decay: Int) {
@@ -56,7 +68,7 @@ class DrumSynth {
                     slot,
                     velocity.coerceIn(1, 127) / 127f,
                     ratio * 2.0.pow((Track.DRUM_PITCH - roots[slot]) / 12.0),
-                    cutoff.coerceIn(0.02f, 1f),
+                    cutoff.coerceIn(0.005f, 1f),
                     trackerChannel,
                 )
             }
@@ -93,6 +105,7 @@ private class Voice {
     private var ratio: Double = 1.0
     private var cutoff: Float = 1f
     private var low: Float = 0f
+    private var low2: Float = 0f
     private var sampleIndex: Int = 0
     private var phase: Double = 0.0
     private var highPass: Float = 0f
@@ -108,11 +121,16 @@ private class Voice {
         this.cutoff = cutoff
         this.trackerChannel = trackerChannel
         low = 0f
+        low2 = 0f
         sampleIndex = 0
         phase = 0.0
         highPass = 0f
         env = 1f
         active = true
+    }
+
+    fun setCutoff(alpha: Float) {
+        cutoff = alpha
     }
 
     fun stopFrom(channel: Int) {
@@ -137,13 +155,21 @@ private class Voice {
             6 -> cowbell(time)
             else -> cymbal(time)
         }
-        low += (raw - low) * cutoff
+        val filtered = if (cutoff >= 0.999f) {
+            low = raw
+            low2 = raw
+            raw
+        } else {
+            low += (raw - low) * cutoff
+            low2 += (low - low2) * cutoff
+            low2
+        }
         if (decay < 127) {
             val tau = 0.02 + (decay / 127.0) * 0.55
             env *= exp(-1.0 / (SAMPLE_RATE * tau)).toFloat()
         }
         if (time > 1.2 || env < 0.001f) active = false
-        return low * level * gain * env
+        return filtered * level * gain * env
     }
 
     private fun kick(time: Double): Float {

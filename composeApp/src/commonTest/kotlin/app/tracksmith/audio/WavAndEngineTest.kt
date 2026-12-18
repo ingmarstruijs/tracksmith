@@ -181,7 +181,7 @@ class WavAndEngineTest {
                     assertEquals(row, state.playheadRow)
                     played += state.litPads
                     engine.render(pcm, 0, pcm.size)
-                    if (state.litPads.isNotEmpty()) assertTrue(pcm.any { abs(it) > 0.01f })
+                    if (state.litPads.isNotEmpty()) assertTrue(pcm.any { abs(it) > 0.003f })
                 }
             }
             assertEquals((0..7).toSet(), played)
@@ -245,6 +245,44 @@ class WavAndEngineTest {
             assertEquals((0..7).toSet(), played)
             onTick()
             assertEquals(0, workstation.state.value.chainStep)
+        } finally {
+            workstation.close()
+        }
+    }
+
+    @Test
+    fun cutoffAudiblyDampensHighFrequencies() {
+        val tone = FloatArray(2_400) { i -> sin(2.0 * PI * 4_000.0 * i / 48_000.0).toFloat() * 0.8f }
+        fun energyAt(cutoff: Int): Double {
+            val engine = VoiceEngine()
+            engine.load(0, tone, 48, cutoff)
+            engine.noteOn(0, 127, 48)
+            val rendered = FloatArray(tone.size)
+            engine.render(rendered, 0, rendered.size)
+            return rendered.drop(200).sumOf { abs(it.toDouble()) }
+        }
+        val open = energyAt(127)
+        val mid = energyAt(48)
+        val dark = energyAt(16)
+        assertTrue(mid < open * 0.35, "Expected mid cutoff ($mid) to attenuate 4 kHz well below open ($open)")
+        assertTrue(dark < open * 0.08, "Expected dark cutoff ($dark) to heavily attenuate 4 kHz below open ($open)")
+    }
+
+    @Test
+    fun bundledProjectsOpenCleanWithZeroDrive() {
+        val text = checkNotNull(
+            WavAndEngineTest::class.java.classLoader.getResourceAsStream("block-step.tsm"),
+        ).use { it.readBytes().decodeToString() }
+        val project = ProjectCodec.decode(text)
+        val clock = object : SequencerClock {
+            override fun start(bpm: Int, onTick: () -> Unit) = Unit
+            override fun stop() = Unit
+            override fun setBpm(bpm: Int) = Unit
+        }
+        val workstation = Workstation(Project(), clock, VoiceEngine())
+        try {
+            workstation.replaceProject(project)
+            assertEquals(0, workstation.state.value.drive)
         } finally {
             workstation.close()
         }

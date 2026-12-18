@@ -1226,7 +1226,6 @@ class Workstation(
     }
 
     private fun mountSamples(loaded: Project) {
-        var bundled = false
         loaded.slotSamples.forEach { slot ->
             engine.setLevel(slot.slot, slot.level)
             engine.setDecay(slot.slot, slot.decay)
@@ -1234,7 +1233,6 @@ class Workstation(
             engine.setCutoff(slot.slot, slot.cutoff)
             val path = slot.path ?: return@forEach
             val bytes = if (path.startsWith("bundled:")) {
-                bundled = true
                 DemoKit.wav(path.removePrefix("bundled:"))
             } else {
                 readPersistedSample(path)
@@ -1242,10 +1240,8 @@ class Workstation(
             val pcm = WavPcm.decode(bytes) ?: return@forEach
             engine.load(slot.slot, pcm, slot.root, slot.cutoff)
         }
-        if (bundled) {
-            driveAmount = 52
-            engine.setDrive(52)
-        }
+        driveAmount = 0
+        engine.setDrive(0)
     }
 
     private fun publish() {

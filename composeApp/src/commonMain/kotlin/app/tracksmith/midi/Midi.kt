@@ -41,7 +41,9 @@ data class HardwareProfile(
     val bindings: List<MidiBinding> = emptyList(),
 ) {
     fun withBinding(target: String, kind: String, channel: Int, number: Int): HardwareProfile {
-        val next = bindings.filterNot { it.target == target } + MidiBinding(target, kind, channel, number)
+        val next = bindings.filterNot {
+            it.target == target || (it.kind == kind && it.channel == channel && it.number == number)
+        } + MidiBinding(target, kind, channel, number)
         return copy(bindings = next)
     }
 }

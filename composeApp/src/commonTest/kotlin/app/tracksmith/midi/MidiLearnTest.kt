@@ -187,6 +187,33 @@ class MidiLearnTest {
         assertEquals(0, choice.input?.id)
         assertEquals(1, choice.output?.id)
     }
+
+    @Test
+    fun k1CutoffWorksOnMpkEvenWithStaleProfileOrAlternateChannel() {
+        val port = FakeMidiPort("MPK mini 3")
+        val store = MemoryProfileStore().apply {
+            saved = HardwareProfile(
+                name = "Akai MPK Mini",
+                device = "MPK mini 3",
+                bindings = listOf(MidiBinding("cutoff", "note", channel = 9, number = 36)),
+            )
+        }
+        val cutoffs = mutableListOf<Int>()
+        val manager = UniversalMidiManager(
+            port = port,
+            store = store,
+            onPad = { _, _ -> },
+            onNote = { _, _ -> },
+            onTransport = {},
+            onCutoff = { cutoffs += it },
+            onStatus = {},
+            onLearned = {},
+        )
+        manager.start()
+        port.emit(MidiMessage(MidiKind.CC, channel = 0, data1 = 70, data2 = 42))
+        port.emit(MidiMessage(MidiKind.CC, channel = 2, data1 = 70, data2 = 88))
+        assertEquals(listOf(42, 88), cutoffs)
+    }
 }
 
 private class FakeMidiPort(private val device: String = "MPK mini 3") : MidiPort {
