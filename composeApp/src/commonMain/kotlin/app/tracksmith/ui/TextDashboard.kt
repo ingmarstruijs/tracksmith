@@ -16,10 +16,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -75,39 +76,58 @@ fun TouchField(
 ) {
     val touch = LocalTouch.current
     val open = LocalTextDashboard.current
+    val metrics = LocalChassisMetrics.current
+    val shape = RoundedCornerShape(10.dp)
     if (!touch || open == null) {
         var armed by remember { mutableStateOf(false) }
-        OutlinedTextField(
+        var focused by remember { mutableStateOf(false) }
+        BasicTextField(
             value = value,
             onValueChange = { next ->
                 onValueChange(limitText(next, digits, maxLength))
             },
-            modifier = modifier.onFocusChanged { focus ->
-                if (!commitOnBlur) return@onFocusChanged
-                if (focus.isFocused) {
-                    armed = true
-                } else if (armed) {
-                    armed = false
-                    onDone(value)
+            modifier = modifier
+                .height(metrics.keyHeight)
+                .clip(shape)
+                .background(Chassis.panelRaised)
+                .border(1.dp, if (focused) Chassis.amber else Chassis.line, shape)
+                .onFocusChanged { focus ->
+                    focused = focus.isFocused
+                    if (!commitOnBlur) return@onFocusChanged
+                    if (focus.isFocused) {
+                        armed = true
+                    } else if (armed) {
+                        armed = false
+                        onDone(value)
+                    }
                 }
-            },
-            singleLine = true,
+                .padding(horizontal = 12.dp),
             textStyle = textStyle,
-            placeholder = if (placeholder.isEmpty()) {
-                null
-            } else {
-                { Text(placeholder, color = Chassis.muted, fontFamily = textStyle.fontFamily, fontSize = textStyle.fontSize) }
-            },
+            singleLine = true,
+            cursorBrush = SolidColor(Chassis.amber),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onDone(value) }),
-            colors = fieldColors(),
+            decorationBox = { inner ->
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty() && placeholder.isNotEmpty()) {
+                        Text(
+                            placeholder,
+                            color = Chassis.muted,
+                            fontFamily = textStyle.fontFamily,
+                            fontSize = textStyle.fontSize,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    inner()
+                }
+            },
         )
         return
     }
-    val shape = RoundedCornerShape(8.dp)
     Row(
         modifier
-            .heightIn(min = 48.dp)
+            .height(metrics.keyHeight)
             .clip(shape)
             .background(Chassis.panelRaised)
             .border(1.dp, Chassis.amber.copy(alpha = 0.7f), shape)
@@ -127,7 +147,7 @@ fun TouchField(
                     ),
                 )
             }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
