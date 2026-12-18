@@ -12,12 +12,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -127,6 +132,13 @@ fun WorkstationScreen(
     val page = PhonePage.valueOf(pageName)
     val touchUi = LocalTouch.current
     var session by remember { mutableStateOf<TextSession?>(null) }
+    val shortcutFocus = remember { FocusRequester() }
+    var screenHasFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(screenHasFocus) {
+        // A dismissed text editor or a page without keyboard controls can leave no focus target.
+        // Keep screen-level shortcuts available without taking focus from a child.
+        if (!screenHasFocus) shortcutFocus.requestFocus()
+    }
     val effects = AcceleratorEffects(
         setLook = onLook,
         setTouch = onTouch,
@@ -196,6 +208,10 @@ fun WorkstationScreen(
                         session = null
                         true
                     }
+                    event.key == Key.Escape && palette -> {
+                        palette = false
+                        true
+                    }
                     event.key == Key.Escape && bench -> {
                         bench = false
                         true
@@ -208,13 +224,12 @@ fun WorkstationScreen(
                         settings = false
                         true
                     }
-                    event.key == Key.Escape && palette -> {
-                        palette = false
-                        true
-                    }
                     else -> false
                 }
-            },
+            }
+            .focusRequester(shortcutFocus)
+            .onFocusChanged { screenHasFocus = it.hasFocus }
+            .focusTarget(),
     ) {
         when (form) {
             FormFactor.Phone -> PhoneBench(
