@@ -291,27 +291,49 @@ class Workstation(
         setBpm(AkaiMpkMiniDriver.tempoFromKnob(value, Track.MIN_BPM, Track.MAX_BPM), hardware = false)
     }
 
-    fun setLevel(value: Int) {
+    fun setLevel(value: Int) = setPadLevel(sampleSlot(), value)
+
+    fun nudgePadLevel(slot: Int, delta: Int) {
+        if (delta == 0) return
+        val current = runBlocking {
+            mutex.withLock { project.slotSamples.find { it.slot == slot }?.level ?: 127 }
+        }
+        setPadLevel(slot, current + delta)
+    }
+
+    fun setPadLevel(slot: Int, value: Int) {
+        if (slot !in 0 until Track.PADS) return
         val level = value.coerceIn(0, 127)
-        val slot = sampleSlot()
         update {
             val existing = project.slotSamples.find { it.slot == slot }
             val sample = (existing ?: SlotSample(slot, project.kit[slot].label)).copy(level = level)
             project = project.withSlotSample(sample)
-            status = "Level $level"
+            status = "Pad ${slot + 1} level $level"
         }
         engine.setLevel(slot, level)
     }
 
-    fun setTune(value: Int) {
-        val offset = AkaiMpkMiniDriver.tuneOffset(value)
-        val slot = sampleSlot()
+    fun setTune(value: Int) = setPadTune(sampleSlot(), AkaiMpkMiniDriver.tuneOffset(value))
+
+    fun nudgePadTune(slot: Int, delta: Int) {
+        if (delta == 0) return
+        val current = runBlocking {
+            mutex.withLock {
+                (project.slotSamples.find { it.slot == slot }?.root ?: Track.DRUM_PITCH) - Track.DRUM_PITCH
+            }
+        }
+        setPadTune(slot, current + delta)
+    }
+
+    fun setPadTune(slot: Int, semitones: Int) {
+        if (slot !in 0 until Track.PADS) return
+        val offset = semitones.coerceIn(-24, 24)
         val root = (Track.DRUM_PITCH + offset).coerceIn(0, Track.MAX_PITCH)
         update {
             val existing = project.slotSamples.find { it.slot == slot }
             val sample = (existing ?: SlotSample(slot, project.kit[slot].label)).copy(root = root)
             project = project.withSlotSample(sample)
-            status = if (offset >= 0) "Tune +$offset" else "Tune $offset"
+            status = if (offset >= 0) "Pad ${slot + 1} tune +$offset" else "Pad ${slot + 1} tune $offset"
         }
         engine.setRoot(slot, root)
     }

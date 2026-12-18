@@ -2,12 +2,16 @@ package app.tracksmith.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.abs
 import androidx.compose.foundation.focusable
@@ -16,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,10 +58,12 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,7 +74,6 @@ import app.tracksmith.sequencer.Workstation
 import app.tracksmith.sequencer.WorkstationState
 
 private val RowLabel = 40.dp
-private val HeaderHeight = 58.dp
 
 @Composable
 fun TrackerGrid(
@@ -80,6 +87,7 @@ fun TrackerGrid(
     val bring = remember { BringIntoViewRequester() }
     var takeInitialFocus by remember { mutableStateOf(true) }
     val pattern = state.project.patterns[state.project.activePattern]
+    val headerHeight = if (LocalTouch.current) 96.dp else 76.dp
     val minRow = LocalChassisMetrics.current.rowHeight
     val rows = pattern.channels.first().cells.size.coerceAtLeast(1)
     LaunchedEffect(state.playheadRow, state.playing) {
@@ -93,7 +101,7 @@ fun TrackerGrid(
             .background(Chassis.panel)
             .border(1.dp, Chassis.line, stage),
     ) {
-        val stretchedRow = (maxHeight - HeaderHeight - 16.dp) / rows
+        val stretchedRow = (maxHeight - headerHeight - 16.dp) / rows
         val rowHeight = if (stretchedRow > minRow) stretchedRow else minRow
         val stretchedCell = (maxWidth - RowLabel - 16.dp) / Track.CHANNELS
         val cellWidth = maxOf(stretchedCell, if (LocalTouch.current) 120.dp else 96.dp)
@@ -112,7 +120,7 @@ fun TrackerGrid(
                 }
                 .onKeyEvent { event -> handleKey(event, state, workstation) }
                 .pointerInput(cellWidth, rowHeight, rows) {
-                    val header = HeaderHeight.toPx()
+                    val header = headerHeight.toPx()
                     val label = RowLabel.toPx()
                     val cell = cellWidth.toPx()
                     val rowPx = rowHeight.toPx()
@@ -134,7 +142,7 @@ fun TrackerGrid(
                 .horizontalScroll(horizontal)
                 .verticalScroll(vertical),
         ) {
-            Row(Modifier.height(HeaderHeight), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.height(headerHeight), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "RW",
                     Modifier.width(RowLabel),
@@ -143,9 +151,7 @@ fun TrackerGrid(
                     fontSize = 11.sp,
                 )
                 state.project.kit.forEachIndexed { index, voice ->
-                    TrackHead(state, index, voice.short, Modifier.width(cellWidth)) {
-                        workstation.toggleColumnMute(index)
-                    }
+                    TrackHead(state, workstation, index, voice.short, Modifier.width(cellWidth))
                 }
             }
             pattern.channels.first().cells.indices.forEach { row ->
@@ -213,10 +219,10 @@ fun TrackerGrid(
 @Composable
 private fun TrackHead(
     state: WorkstationState,
+    workstation: Workstation,
     index: Int,
     short: String,
     modifier: Modifier,
-    onToggleMute: () -> Unit,
 ) {
     val sample = state.project.slotSamples.find { it.slot == index }
     val sampleName = sample?.name ?: "808"
@@ -238,37 +244,51 @@ private fun TrackHead(
     ) {
         Box(Modifier.fillMaxWidth().height(3.dp).background(accent.copy(alpha = if (muted) 0.4f else 1f)))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ChassisTip(
-                "Pad $number, $sampleName. Level $level, tune $tuneLabel semitones, decay $decay. The knobs follow this pad while the cursor is in this column.",
-                Modifier.weight(1f),
-            ) {
-                Column(Modifier.alpha(if (muted) 0.65f else 1f)) {
-                    Text(
-                        "$number $short",
-                        color = if (here) Chassis.text else accent,
-                        fontFamily = ChassisType.ui,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        sampleName,
-                        color = Chassis.text,
-                        fontFamily = ChassisType.ui,
-                        fontSize = 11.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        "Lv$level ${tuneLabel}st",
-                        color = Chassis.muted,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+            Column(Modifier.weight(1f).alpha(if (muted) 0.65f else 1f)) {
+                ChassisTip(
+                    "Pad $number, $sampleName. Decay $decay. The knobs follow this pad while the cursor is in this column.",
+                ) {
+                    Column {
+                        Text(
+                            "$number $short",
+                            color = if (here) Chassis.text else accent,
+                            fontFamily = ChassisType.ui,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            sampleName,
+                            color = Chassis.text,
+                            fontFamily = ChassisType.ui,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
+                val pick = { workstation.setCursor(index, state.cursorRow) }
+                HeaderStepper(
+                    name = "Level",
+                    value = level.toString(),
+                    hint = "Level of pad $number, from 0 to 127. − and + move by 4. Drag the number for one step.",
+                    onChange = { delta ->
+                        pick()
+                        workstation.nudgePadLevel(index, delta)
+                    },
+                    buttonStep = 4,
+                )
+                HeaderStepper(
+                    name = "Tune",
+                    value = "${tuneLabel}st",
+                    hint = "Tune of pad $number, in semitones. −24 is lowest, +24 is highest.",
+                    onChange = { delta ->
+                        pick()
+                        workstation.nudgePadTune(index, delta)
+                    },
+                    buttonStep = 1,
+                )
             }
             ChassisTip(
                 if (muted) "Unmute column $number ($short)." else "Mute column $number ($short).",
@@ -276,7 +296,7 @@ private fun TrackHead(
                 Box(
                     Modifier
                         .size(if (LocalTouch.current) 48.dp else 26.dp, 48.dp)
-                        .toggleable(value = muted, role = Role.Switch, onValueChange = { onToggleMute() })
+                        .toggleable(value = muted, role = Role.Switch, onValueChange = { workstation.toggleColumnMute(index) })
                         .semantics { contentDescription = "Mute column $number ($short)" },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -299,6 +319,88 @@ private fun TrackHead(
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun HeaderStepper(
+    name: String,
+    value: String,
+    hint: String,
+    buttonStep: Int,
+    onChange: (Int) -> Unit,
+) {
+    val touch = LocalTouch.current
+    val change = rememberUpdatedState(onChange)
+    ChassisTip(hint, Modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(if (touch) 28.dp else 18.dp)
+                .onPointerEvent(PointerEventType.Scroll) { event ->
+                    val delta = event.changes.firstOrNull()?.scrollDelta ?: return@onPointerEvent
+                    if (delta.y == 0f) return@onPointerEvent
+                    change.value(if (delta.y > 0f) -buttonStep else buttonStep)
+                    event.changes.forEach { it.consume() }
+                },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HeaderNudge("−", "$name down") { change.value(-buttonStep) }
+            Text(
+                value,
+                color = Chassis.amber,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontSize = 10.sp,
+                maxLines = 1,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = "$name $value" }
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown()
+                            var moved = 0f
+                            var sent = 0
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val drag = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!drag.pressed) break
+                                drag.consume()
+                                moved += drag.position.y - drag.previousPosition.y
+                                val steps = (moved / -6f).toInt()
+                                if (steps != sent) {
+                                    change.value(steps - sent)
+                                    sent = steps
+                                }
+                            }
+                        }
+                    },
+            )
+            HeaderNudge("+", "$name up") { change.value(buttonStep) }
+        }
+    }
+}
+
+@Composable
+private fun HeaderNudge(symbol: String, description: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .width(if (LocalTouch.current) 22.dp else 14.dp)
+            .fillMaxHeight()
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            symbol,
+            color = Chassis.amber,
+            fontFamily = ChassisType.ui,
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
     }
 }
 

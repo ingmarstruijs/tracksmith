@@ -377,6 +377,25 @@ class WorkstationTest {
     }
 
     @Test
+    fun headerAdjustsOnePadsLevelAndTune() = runWs { ws ->
+        ws.setCursor(2, 4)
+        ws.nudgePadLevel(0, -10)
+        ws.nudgePadTune(0, -3)
+        val kick = ws.state.value.project.slotSamples.first { it.slot == 0 }
+        assertEquals(117, kick.level)
+        assertEquals(Track.DRUM_PITCH - 3, kick.root)
+        ws.nudgePadLevel(0, -200)
+        ws.nudgePadTune(0, 80)
+        val clamped = ws.state.value.project.slotSamples.first { it.slot == 0 }
+        assertEquals(0, clamped.level)
+        assertEquals(Track.DRUM_PITCH + 24, clamped.root)
+        assertEquals(2, ws.state.value.cursorChannel)
+        assertEquals(4, ws.state.value.cursorRow)
+        ws.setTune(64)
+        assertEquals(Track.DRUM_PITCH, ws.state.value.project.slotSamples.first { it.slot == 2 }.root)
+    }
+
+    @Test
     fun knobsPublishLevelSwingDelayAndDrive() = runWs { ws ->
         ws.setLevel(40)
         ws.setSwing(18)
