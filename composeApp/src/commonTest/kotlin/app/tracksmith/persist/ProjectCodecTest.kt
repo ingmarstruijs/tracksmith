@@ -14,7 +14,7 @@ class ProjectCodecTest {
         val loaded = ProjectCodec.decode(ProjectCodec.encode(demo))
         assertEquals(demo, loaded)
         val kick = loaded.patterns[0].channels[0].cells[0]
-        assertEquals("C-4 01 64 000", CellFormat.format(kick))
+        assertEquals("C-4 01 7F 000", CellFormat.format(kick))
     }
 
     @Test

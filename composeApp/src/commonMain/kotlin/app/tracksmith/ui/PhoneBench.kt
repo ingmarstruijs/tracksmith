@@ -1,12 +1,14 @@
 package app.tracksmith.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -14,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tracksmith.sequencer.Workstation
@@ -30,59 +31,109 @@ fun PhoneBench(
     onPage: (PhonePage) -> Unit,
     onLook: (ChassisLook) -> Unit,
     onPalette: () -> Unit,
+    onHelp: () -> Unit,
+    onSettings: () -> Unit,
+    onBench: () -> Unit,
+    bench: Boolean,
     effects: AcceleratorEffects,
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                "TRACKSMITH",
-                color = Chassis.amber,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                letterSpacing = 1.5.sp,
+    Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            FileMenu(doors)
+            SongTitle(
+                name = state.project.name,
+                onRename = workstation::renameSong,
+                fontSize = 18.sp,
+                fieldHeight = 32.dp,
+                modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.weight(1f))
             Text("LOCAL", color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
-            Spacer(Modifier.padding(4.dp))
-            ChassisKey(label = "GO", active = false, onClick = onPalette)
+            Text(
+                state.midiDevice,
+                color = Chassis.local,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 8.dp).widthIn(max = 96.dp),
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            ChassisKey(
+                label = "BENCH",
+                active = bench,
+                onClick = onBench,
+                modifier = Modifier.weight(1f),
+                hint = "Slides the bench over the page, on the pad under the cursor.",
+            )
+            ChassisKey(
+                label = "SET",
+                active = false,
+                onClick = onSettings,
+                modifier = Modifier.weight(1f),
+                hint = "Theme and key size.",
+            )
+            ChassisKey(
+                label = "HELP",
+                active = false,
+                onClick = onHelp,
+                modifier = Modifier.weight(1f),
+                hint = "Opens the manual.",
+            )
+            ChassisKey(
+                label = "GO",
+                active = false,
+                onClick = onPalette,
+                modifier = Modifier.weight(1f),
+                hint = "Opens the command line.",
+            )
         }
         TransportCluster(state, workstation, showPlay = true, showPatterns = false, showStop = false)
+        ControlDeck(state, workstation, Modifier.padding(top = 6.dp))
         Column(Modifier.weight(1f).padding(top = 8.dp).fillMaxWidth()) {
             when (page) {
                 PhonePage.Pads -> PadBank(
                     state = state,
                     workstation = workstation,
-                    onCoproducer = onPalette,
                     modifier = Modifier.fillMaxSize(),
                 )
                 PhonePage.Grid -> Column(Modifier.fillMaxSize()) {
-                    ChassisKey(label = "GROOVE", active = false, onClick = {
-                        applyAccelerator("humanize", workstation, effects)
-                    })
-                    TrackerGrid(state, workstation, Modifier.weight(1f).padding(top = 8.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ChassisKey(
+                            label = "GROOVE",
+                            active = false,
+                            onClick = { applyAccelerator("humanize", workstation, effects) },
+                            hint = "Pushes and pulls the velocities of this pattern.",
+                        )
+                    }
+                    Box(Modifier.weight(1f).padding(top = 8.dp).fillMaxWidth()) {
+                        TrackerGrid(state, workstation, Modifier.fillMaxSize())
+                        SelectionProposal(
+                            state,
+                            workstation,
+                            Modifier.align(Alignment.BottomCenter).padding(8.dp),
+                        )
+                    }
                 }
                 PhonePage.Song -> Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
-                        state.project.benchLabel(),
-                        color = Chassis.text,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 18.sp,
-                    )
+                    ArrangementDeck(state, workstation)
                     TransportCluster(state, workstation, showPlay = false, showPatterns = true)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ThemeKeys(look, onLook)
-                    }
-                    ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette)
                 }
             }
         }
         Row(
             Modifier.fillMaxWidth().padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             PhonePage.entries.forEach { item ->
                 ChassisKey(
@@ -90,6 +141,11 @@ fun PhoneBench(
                     active = page == item,
                     onClick = { onPage(item) },
                     modifier = Modifier.weight(1f),
+                    hint = when (item) {
+                        PhonePage.Pads -> "The eight pads and the microphone."
+                        PhonePage.Grid -> "The pattern grid."
+                        PhonePage.Song -> "The arrangement and pattern length."
+                    },
                 )
             }
         }

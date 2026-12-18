@@ -12,6 +12,8 @@ internal actual fun stopNativeAudio() {
     NativeBridge.stop()
 }
 
+internal actual fun captureDeviceName(): String? = NativeBridge.captureName()
+
 internal object NativeBridge {
     private const val CAPACITY = 4096
     private val outputBuffer: ByteBuffer = direct(CAPACITY)
@@ -79,6 +81,18 @@ internal object NativeBridge {
     @JvmStatic
     private external fun nativeStart(output: ByteBuffer, input: ByteBuffer, capacity: Int): Int
 
+    fun captureName(): String? {
+        if (!running) return null
+        return try {
+            nativeCaptureName()
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     @JvmStatic
     private external fun nativeStop()
+
+    @JvmStatic
+    private external fun nativeCaptureName(): String?
 }

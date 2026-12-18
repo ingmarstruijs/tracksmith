@@ -3,6 +3,12 @@ package app.tracksmith.domain
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class Arrangement(
+    val name: String = "Main",
+    val bars: List<Int> = emptyList(),
+)
+
+@Serializable
 data class Project(
     val name: String = "Untitled",
     val bpm: Int = 120,
@@ -11,6 +17,9 @@ data class Project(
     val kit: List<DrumVoice> = DrumVoice.entries,
     val slotSamples: List<SlotSample> = emptyList(),
     val activePattern: Int = 0,
+    val chain: List<Int> = emptyList(),
+    val arrangements: List<Arrangement> = emptyList(),
+    val arrangement: Int = 0,
 ) {
     fun normalized(): Project {
         val rows = if (patternLength in Track.LENGTHS) patternLength else 16
@@ -41,10 +50,35 @@ data class Project(
                         name = slot.name.ifBlank { "sample" },
                         cutoff = slot.cutoff.coerceIn(1, 127),
                         root = slot.root.coerceIn(0, Track.MAX_PITCH),
+                        level = slot.level.coerceIn(0, 127),
+                        decay = slot.decay.coerceIn(1, 127),
                     )
                 },
             activePattern = activePattern.coerceIn(0, Track.PATTERNS - 1),
+            chain = library(chain, arrangements)[arrangement.coerceIn(0, library(chain, arrangements).lastIndex)].bars,
+            arrangements = library(chain, arrangements),
+            arrangement = arrangement.coerceIn(0, library(chain, arrangements).lastIndex),
         )
+    }
+
+    private fun library(chain: List<Int>, arrangements: List<Arrangement>): List<Arrangement> {
+        val cleaned = arrangements.map { item ->
+            item.copy(
+                name = item.name.ifBlank { "Arrangement" }.take(24),
+                bars = item.bars.filter { it in 0 until Track.PATTERNS },
+            )
+        }
+        return cleaned.ifEmpty {
+            listOf(Arrangement("Main", chain.filter { it in 0 until Track.PATTERNS }))
+        }
+    }
+
+    fun withActiveArrangement(bars: List<Int>, name: String? = null): Project {
+        val books = arrangements.ifEmpty { listOf(Arrangement("Main", chain)) }.toMutableList()
+        val index = arrangement.coerceIn(0, books.lastIndex)
+        val current = books[index]
+        books[index] = current.copy(name = name ?: current.name, bars = bars)
+        return copy(arrangements = books, arrangement = index, chain = bars).normalized()
     }
 
     fun withSlotSample(sample: SlotSample): Project {
@@ -64,21 +98,6 @@ data class Project(
     }
 
     companion object {
-        fun demo(): Project {
-            var project = Project()
-            val kick = Cell(Track.DRUM_PITCH, 1, Track.DEFAULT_VOLUME, 0)
-            val snare = Cell(Track.DRUM_PITCH, 2, Track.DEFAULT_VOLUME, 0)
-            val hat = Cell(Track.DRUM_PITCH, 3, 0x50, 0)
-            for (row in listOf(0, 4, 8, 12)) {
-                project = project.withCell(0, 0, row, kick)
-            }
-            for (row in listOf(4, 12)) {
-                project = project.withCell(0, 1, row, snare)
-            }
-            for (row in 0 until 16 step 2) {
-                project = project.withCell(0, 2, row, hat)
-            }
-            return project.normalized()
-        }
+        fun demo(): Project = DemoSong.project()
     }
 }

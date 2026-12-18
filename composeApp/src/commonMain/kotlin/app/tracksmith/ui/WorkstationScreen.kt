@@ -1,19 +1,33 @@
 package app.tracksmith.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -33,7 +47,7 @@ import app.tracksmith.sequencer.Workstation
 import app.tracksmith.sequencer.WorkstationState
 
 @Composable
-fun TracksmithApp(store: ProjectStore) {
+fun TracksmithApp(store: ProjectStore, chrome: @Composable () -> Unit = {}) {
     val workstation = remember {
         val engine = VoiceEngine()
         val clock = AudioSequencerClock(engine, openPcmOutput())
@@ -53,8 +67,22 @@ fun TracksmithApp(store: ProjectStore) {
             onCutoff = { value -> station.setCutoff(value) },
             onStatus = { text -> station.setStatus(text) },
             onLearned = { target -> station.learned(target) },
+            onDevice = { name -> station.setMidiDevice(name) },
+            onPattern = { index -> station.requestPattern(index) },
+            onControl = { target, value ->
+                when (target) {
+                    "level" -> station.setLevel(value)
+                    "tune" -> station.setTune(value)
+                    "decay" -> station.setDecay(value)
+                    "tempo" -> station.setTempoKnob(value)
+                    "swing" -> station.setSwing(value)
+                    "delay" -> station.setDelay(value)
+                    "drive" -> station.setDrive(value)
+                }
+            },
         )
         station = Workstation(Project.demo(), clock, engine, midi)
+        midi.follow(station.state.value.project.bpm, station.state.value.octave)
         midi.start()
         station
     }
@@ -66,6 +94,9 @@ fun TracksmithApp(store: ProjectStore) {
     var touch by rememberSaveable { mutableStateOf(false) }
     val look = ChassisLook.valueOf(lookName)
     ChassisTheme(look = look, touchForced = touch) {
+        Column(Modifier.fillMaxSize()) {
+            chrome()
+            Box(Modifier.weight(1f)) {
         WorkstationScreen(
             workstation = workstation,
             store = store,
@@ -75,6 +106,8 @@ fun TracksmithApp(store: ProjectStore) {
             onLook = { lookName = it.name },
             onTouch = { touch = it },
         )
+            }
+        }
     }
 }
 
@@ -92,18 +125,50 @@ fun WorkstationScreen(
     val doors = rememberProjectDoors(workstation, store, handoff)
     val form = LocalFormFactor.current
     var palette by remember { mutableStateOf(false) }
+    var help by remember { mutableStateOf(false) }
+    var settings by remember { mutableStateOf(false) }
+    var bench by remember { mutableStateOf(false) }
     var pageName by rememberSaveable { mutableStateOf(PhonePage.Pads.name) }
     val page = PhonePage.valueOf(pageName)
+    val touchUi = LocalTouch.current
+    var session by remember { mutableStateOf<TextSession?>(null) }
+    val shortcutFocus = remember { FocusRequester() }
+    var screenHasFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(screenHasFocus) {
+        // A dismissed text editor or a page without keyboard controls can leave no focus target.
+        // Keep screen-level shortcuts available without taking focus from a child.
+        if (!screenHasFocus) shortcutFocus.requestFocus()
+    }
     val effects = AcceleratorEffects(
         setLook = onLook,
         setTouch = onTouch,
         setPage = { pageName = it.name },
         save = doors.save,
         open = doors.open,
+        newSong = doors.newSong,
         carry = doors.carry,
         catch = doors.catch,
         wav = doors.wav,
     )
+    val openGo = {
+        if (touchUi) {
+            palette = false
+            session = TextSession(
+                title = "GO",
+                value = "",
+                doneLabel = "RUN",
+                suggestions = { Accelerator.hints(it).take(8) },
+                pickRuns = true,
+                onDone = { line ->
+                    val known = applyAccelerator(line, workstation, effects)
+                    if (!known) workstation.setStatus("No such command. Try humanize, carry, ptn 2.")
+                },
+            )
+        } else {
+            palette = true
+        }
+    }
+    CompositionLocalProvider(LocalTextDashboard provides { session = it }) {
     Box(
         Modifier
             .fillMaxSize()
@@ -111,17 +176,60 @@ fun WorkstationScreen(
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 val command = event.isCtrlPressed || event.isMetaPressed
                 when {
-                    command && event.key == Key.K -> {
-                        palette = true
+                    command && event.key == Key.N -> {
+                        doors.newSong()
                         true
                     }
-                    palette && event.key == Key.Escape -> {
+                    command && event.key == Key.O -> {
+                        doors.open()
+                        true
+                    }
+                    command && event.isShiftPressed && event.key == Key.S -> {
+                        doors.saveAs()
+                        true
+                    }
+                    command && event.key == Key.S -> {
+                        doors.save()
+                        true
+                    }
+                    command && event.key == Key.K -> {
+                        openGo()
+                        help = false
+                        true
+                    }
+                    event.key == Key.F1 -> {
+                        help = true
                         palette = false
+                        settings = false
+                        true
+                    }
+                    event.key == Key.Escape && session != null -> {
+                        session?.onCancel()
+                        session = null
+                        true
+                    }
+                    event.key == Key.Escape && palette -> {
+                        palette = false
+                        true
+                    }
+                    event.key == Key.Escape && bench -> {
+                        bench = false
+                        true
+                    }
+                    event.key == Key.Escape && help -> {
+                        help = false
+                        true
+                    }
+                    event.key == Key.Escape && settings -> {
+                        settings = false
                         true
                     }
                     else -> false
                 }
-            },
+            }
+            .focusRequester(shortcutFocus)
+            .onFocusChanged { screenHasFocus = it.hasFocus }
+            .focusTarget(),
     ) {
         when (form) {
             FormFactor.Phone -> PhoneBench(
@@ -132,7 +240,11 @@ fun WorkstationScreen(
                 look = look,
                 onPage = { pageName = it.name },
                 onLook = onLook,
-                onPalette = { palette = true },
+                onPalette = openGo,
+                onHelp = { help = true },
+                onSettings = { settings = true },
+                onBench = { bench = !bench },
+                bench = bench,
                 effects = effects,
             )
             FormFactor.Tablet, FormFactor.Desktop -> BenchFrame(
@@ -144,9 +256,39 @@ fun WorkstationScreen(
                 touch = touch,
                 onLook = onLook,
                 onTouch = onTouch,
-                onPalette = { palette = true },
-                effects = effects,
+                onPalette = openGo,
+                onHelp = { help = true },
+                onSettings = { settings = true },
+                onBench = { bench = !bench },
+                bench = bench,
+                onDismissBench = { bench = false },
             )
+        }
+        AnimatedVisibility(
+            visible = bench && form == FormFactor.Phone,
+            enter = slideInHorizontally(tween(220)) { it } + fadeIn(tween(180)),
+            exit = slideOutHorizontally(tween(180)) { it } + fadeOut(tween(120)),
+        ) {
+            BenchPanel(
+                state = state,
+                workstation = workstation,
+                doors = doors,
+                onPalette = openGo,
+                onHelp = { help = true },
+                onDismiss = { bench = false },
+            )
+        }
+        if (settings) {
+            SettingsPanel(
+                look = look,
+                touch = touch,
+                onLook = onLook,
+                onTouch = onTouch,
+                onDismiss = { settings = false },
+            )
+        }
+        if (help) {
+            HelpPanel(onDismiss = { help = false })
         }
         if (palette) {
             CommandPalette(
@@ -158,6 +300,35 @@ fun WorkstationScreen(
                 onDismiss = { palette = false },
             )
         }
+        val typing = session
+        if (typing != null) {
+            TextDashboard(
+                session = typing,
+                onValue = { next ->
+                    typing.onChange(next)
+                    session = typing.copy(value = next)
+                },
+                onDone = { typed ->
+                    typing.onChange(typed)
+                    typing.onDone(typed)
+                    session = null
+                },
+                onCancel = {
+                    typing.onCancel()
+                    session = null
+                },
+                onPick = { picked ->
+                    if (typing.pickRuns) {
+                        typing.onDone(picked)
+                        session = null
+                    } else {
+                        typing.onChange(picked)
+                        session = typing.copy(value = picked)
+                    }
+                },
+            )
+        }
+    }
     }
 }
 

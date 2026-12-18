@@ -13,8 +13,53 @@ import kotlinx.coroutines.sync.withLock
 class DrumSynth {
     private val mutex = Mutex()
     private val voices = Array(Track.PADS) { Voice() }
+    private val gains = FloatArray(Track.PADS) { 1f }
+    private val decays = IntArray(Track.PADS) { 127 }
+    private val roots = IntArray(Track.PADS) { Track.DRUM_PITCH }
+    private val cutoffs = FloatArray(Track.PADS) { 1f }
 
-    fun noteOn(slot: Int, velocity: Int, pitch: Int = Track.DRUM_PITCH, cutoff: Float = 1f) {
+    fun setGain(slot: Int, gain: Float) {
+        if (slot !in gains.indices) return
+        runBlocking { mutex.withLock { gains[slot] = gain.coerceIn(0f, 1f) } }
+    }
+
+    fun setCutoff(slot: Int, alpha: Float) {
+        if (slot !in cutoffs.indices) return
+        val clamped = alpha.coerceIn(0.005f, 1f)
+        runBlocking {
+            mutex.withLock {
+                cutoffs[slot] = clamped
+                voices[slot].setCutoff(clamped)
+            }
+        }
+    }
+
+    fun setDecay(slot: Int, decay: Int) {
+        if (slot !in decays.indices) return
+        runBlocking { mutex.withLock { decays[slot] = decay.coerceIn(1, 127) } }
+    }
+
+    fun setRoot(slot: Int, root: Int) {
+        if (slot !in roots.indices) return
+        val next = root.coerceIn(0, Track.MAX_PITCH)
+        runBlocking {
+            mutex.withLock {
+                val previous = roots[slot]
+                roots[slot] = next
+                if (previous != next) {
+                    voices[slot].retune(2.0.pow((previous - next) / 12.0))
+                }
+            }
+        }
+    }
+
+    fun noteOn(
+        slot: Int,
+        velocity: Int,
+        pitch: Int = Track.DRUM_PITCH,
+        cutoff: Float = 1f,
+        trackerChannel: Int? = null,
+    ) {
         if (slot !in voices.indices || velocity <= 0) return
         val ratio = 2.0.pow((pitch - Track.DRUM_PITCH) / 12.0)
         runBlocking {
@@ -22,11 +67,16 @@ class DrumSynth {
                 voices[slot].trigger(
                     slot,
                     velocity.coerceIn(1, 127) / 127f,
-                    ratio,
-                    cutoff.coerceIn(0.02f, 1f),
+                    ratio * 2.0.pow((Track.DRUM_PITCH - roots[slot]) / 12.0),
+                    cutoff.coerceIn(0.005f, 1f),
+                    trackerChannel,
                 )
             }
         }
+    }
+
+    fun stopTrackerChannel(channel: Int) {
+        runBlocking { mutex.withLock { voices.forEach { it.stopFrom(channel) } } }
     }
 
     fun render(destination: FloatArray, offset: Int, count: Int) {
@@ -34,7 +84,9 @@ class DrumSynth {
             mutex.withLock {
                 for (index in 0 until count) {
                     var sample = 0f
-                    for (voice in voices) sample += voice.next()
+                    for (slot in voices.indices) {
+                        sample += voices[slot].next(decays[slot], gains[slot])
+                    }
                     destination[offset + index] = softClip(sample * 0.55f)
                 }
             }
@@ -53,25 +105,43 @@ private class Voice {
     private var ratio: Double = 1.0
     private var cutoff: Float = 1f
     private var low: Float = 0f
+    private var low2: Float = 0f
     private var sampleIndex: Int = 0
     private var phase: Double = 0.0
     private var highPass: Float = 0f
     private var noise: Int = 0x1234567
     private var active: Boolean = false
+    private var env: Float = 1f
+    private var trackerChannel: Int? = null
 
-    fun trigger(kind: Int, level: Float, ratio: Double, cutoff: Float) {
+    fun trigger(kind: Int, level: Float, ratio: Double, cutoff: Float, trackerChannel: Int?) {
         this.kind = kind
         this.level = level
         this.ratio = ratio
         this.cutoff = cutoff
+        this.trackerChannel = trackerChannel
         low = 0f
+        low2 = 0f
         sampleIndex = 0
         phase = 0.0
         highPass = 0f
+        env = 1f
         active = true
     }
 
-    fun next(): Float {
+    fun setCutoff(alpha: Float) {
+        cutoff = alpha
+    }
+
+    fun stopFrom(channel: Int) {
+        if (trackerChannel == channel) active = false
+    }
+
+    fun retune(factor: Double) {
+        ratio *= factor
+    }
+
+    fun next(decay: Int, gain: Float): Float {
         if (!active) return 0f
         val time = sampleIndex / SAMPLE_RATE
         sampleIndex += 1
@@ -85,9 +155,21 @@ private class Voice {
             6 -> cowbell(time)
             else -> cymbal(time)
         }
-        low += (raw - low) * cutoff
-        if (time > 1.2) active = false
-        return low * level
+        val filtered = if (cutoff >= 0.999f) {
+            low = raw
+            low2 = raw
+            raw
+        } else {
+            low += (raw - low) * cutoff
+            low2 += (low - low2) * cutoff
+            low2
+        }
+        if (decay < 127) {
+            val tau = 0.02 + (decay / 127.0) * 0.55
+            env *= exp(-1.0 / (SAMPLE_RATE * tau)).toFloat()
+        }
+        if (time > 1.2 || env < 0.001f) active = false
+        return filtered * level * gain * env
     }
 
     private fun kick(time: Double): Float {

@@ -2,10 +2,19 @@ package app.tracksmith.sequencer
 
 import app.tracksmith.domain.Track
 
+data class MicMeter(
+    val open: Boolean,
+    val name: String,
+    val level: Float,
+)
+
 interface SequencerClock {
     fun start(bpm: Int, onTick: () -> Unit)
     fun stop()
     fun setBpm(bpm: Int)
+    fun setSwing(amount: Int) = Unit
+    fun listenMic(enabled: Boolean) = Unit
+    fun micMeter(): MicMeter = MicMeter(open = false, name = "No microphone", level = 0f)
     fun close() {
         stop()
     }

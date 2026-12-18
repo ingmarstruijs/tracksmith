@@ -57,20 +57,177 @@ class MidiLearnTest {
         assertEquals(40, written[44].toInt() and 0xFF)
         assertEquals(47, written[65].toInt() and 0xFF)
         assertEquals(74, written[93].toInt() and 0xFF)
+        assertEquals(0, written[AkaiMpkMiniDriver.TEMPO].toInt() and 0xFF)
+        assertEquals(120, written[AkaiMpkMiniDriver.TEMPO + 1].toInt() and 0xFF)
+        assertEquals(4, written[AkaiMpkMiniDriver.KEYBED_OCTAVE].toInt() and 0xFF)
+        val fast = AkaiMpkMiniDriver.ramProgram(base, IntArray(8) { 36 + it }, 70, bpm = 128, keyOctave = 5)
+        kotlin.test.assertNotNull(fast)
+        assertEquals(1, fast[AkaiMpkMiniDriver.TEMPO].toInt() and 0xFF)
+        assertEquals(0, fast[AkaiMpkMiniDriver.TEMPO + 1].toInt() and 0xFF)
+        assertEquals(5, fast[AkaiMpkMiniDriver.KEYBED_OCTAVE].toInt() and 0xFF)
+        assertEquals(44, fast[AkaiMpkMiniDriver.BANK_B].toInt() and 0xFF)
+        assertEquals(51, fast[AkaiMpkMiniDriver.BANK_B + 21].toInt() and 0xFF)
         assertEquals(9, AkaiMpkMiniDriver.queryRam().size)
+    }
+
+    @Test
+    fun programDumpReceivesTheAppTempoAndOctave() {
+        val port = FakeMidiPort()
+        val manager = UniversalMidiManager(
+            port = port,
+            store = MemoryProfileStore(),
+            onPad = { _, _ -> },
+            onNote = { _, _ -> },
+            onTransport = {},
+            onCutoff = {},
+            onStatus = {},
+            onLearned = {},
+        )
+        manager.follow(128, 5)
+        manager.start()
+        val dump = ByteArray(AkaiMpkMiniDriver.PROGRAM_BYTES)
+        dump[0] = 0xF0.toByte()
+        dump[1] = 0x47
+        dump[3] = 0x49
+        dump[4] = 0x67
+        dump[253] = 0xF7.toByte()
+        port.emit(MidiMessage(MidiKind.SYSEX, sysex = dump))
+        val sent = port.sent.last { it.kind == MidiKind.SYSEX }.sysex
+        kotlin.test.assertNotNull(sent)
+        assertEquals(1, sent[AkaiMpkMiniDriver.TEMPO].toInt() and 0xFF)
+        assertEquals(0, sent[AkaiMpkMiniDriver.TEMPO + 1].toInt() and 0xFF)
+        assertEquals(5, sent[AkaiMpkMiniDriver.KEYBED_OCTAVE].toInt() and 0xFF)
+        val tempoName = AkaiMpkMiniDriver.KNOB_BLOCK + 4 * AkaiMpkMiniDriver.KNOB_STRIDE + 4
+        assertEquals('T'.code, sent[tempoName].toInt() and 0xFF)
+        assertEquals(74, sent[tempoName - 3].toInt() and 0xFF)
+    }
+
+    @Test
+    fun eightKnobsReachTheirJobs() {
+        val port = FakeMidiPort()
+        val controls = mutableListOf<Pair<String, Int>>()
+        val manager = UniversalMidiManager(
+            port = port,
+            store = MemoryProfileStore(),
+            onPad = { _, _ -> },
+            onNote = { _, _ -> },
+            onTransport = {},
+            onCutoff = {},
+            onStatus = {},
+            onLearned = {},
+            onControl = { target, value -> controls += target to value },
+        )
+        manager.start()
+        port.emit(MidiMessage(MidiKind.CC, channel = 0, data1 = 71, data2 = 40))
+        port.emit(MidiMessage(MidiKind.CC, channel = 0, data1 = 74, data2 = 64))
+        assertEquals(listOf("level" to 40, "tempo" to 64), controls)
+        assertEquals(40, AkaiMpkMiniDriver.tempoFromKnob(0))
+        assertEquals(300, AkaiMpkMiniDriver.tempoFromKnob(127))
+        assertEquals(0, AkaiMpkMiniDriver.tuneOffset(64))
+    }
+
+    @Test
+    fun padBanksOnChannelTenPlayPadsAndKeysStayNotes() {
+        val port = FakeMidiPort()
+        val pads = mutableListOf<Int>()
+        val notes = mutableListOf<Int>()
+        val slots = mutableListOf<Int>()
+        val manager = UniversalMidiManager(
+            port = port,
+            store = MemoryProfileStore(),
+            onPad = { pad, _ -> pads += pad },
+            onNote = { pitch, _ -> notes += pitch },
+            onPattern = { slots += it },
+            onTransport = {},
+            onCutoff = {},
+            onStatus = {},
+            onLearned = {},
+        )
+        manager.start()
+        port.emit(MidiMessage(MidiKind.NOTE_ON, channel = 9, data1 = 36, data2 = 90))
+        port.emit(MidiMessage(MidiKind.NOTE_ON, channel = 9, data1 = 44, data2 = 90))
+        port.emit(MidiMessage(MidiKind.NOTE_ON, channel = 0, data1 = 44, data2 = 90))
+        assertEquals(listOf(0), pads)
+        assertEquals(listOf(0), slots)
+        assertEquals(listOf(44), notes)
+    }
+
+    @Test
+    fun mk2DoesNotReceiveTheMk3Query() {
+        val port = FakeMidiPort("MPKmini2")
+        val manager = UniversalMidiManager(
+            port = port,
+            store = MemoryProfileStore(),
+            onPad = { _, _ -> },
+            onNote = { _, _ -> },
+            onTransport = {},
+            onCutoff = {},
+            onStatus = {},
+            onLearned = {},
+        )
+        manager.start()
+        assertEquals(0, port.sent.size)
+    }
+
+    @Test
+    fun mpkWinsOverASavedMapperAndThePrimaryPortWinsOverTheSecond() {
+        assertEquals(1, preferredInput(listOf("Microsoft MIDI Mapper", "MPK mini 3"), "Microsoft MIDI Mapper"))
+        assertEquals(
+            1,
+            preferredInput(listOf("MIDIIN2 (MPK mini 3)", "MPK mini 3"), ""),
+        )
+        val choice = chooseMidi(
+            listOf(
+                MidiEndpoint("MPK mini 3", transmits = true, receives = false, id = 0),
+                MidiEndpoint("MPK mini 3", transmits = false, receives = true, id = 1),
+            ),
+            "MPK mini 3",
+            "MPK mini 3",
+        )
+        assertEquals(0, choice.input?.id)
+        assertEquals(1, choice.output?.id)
+    }
+
+    @Test
+    fun k1CutoffWorksOnMpkEvenWithStaleProfileOrAlternateChannel() {
+        val port = FakeMidiPort("MPK mini 3")
+        val store = MemoryProfileStore().apply {
+            saved = HardwareProfile(
+                name = "Akai MPK Mini",
+                device = "MPK mini 3",
+                bindings = listOf(MidiBinding("cutoff", "note", channel = 9, number = 36)),
+            )
+        }
+        val cutoffs = mutableListOf<Int>()
+        val manager = UniversalMidiManager(
+            port = port,
+            store = store,
+            onPad = { _, _ -> },
+            onNote = { _, _ -> },
+            onTransport = {},
+            onCutoff = { cutoffs += it },
+            onStatus = {},
+            onLearned = {},
+        )
+        manager.start()
+        port.emit(MidiMessage(MidiKind.CC, channel = 0, data1 = 70, data2 = 42))
+        port.emit(MidiMessage(MidiKind.CC, channel = 2, data1 = 70, data2 = 88))
+        assertEquals(listOf(42, 88), cutoffs)
     }
 }
 
-private class FakeMidiPort : MidiPort {
+private class FakeMidiPort(private val device: String = "MPK mini 3") : MidiPort {
     val sent = mutableListOf<MidiMessage>()
     private var listener: ((MidiMessage) -> Unit)? = null
 
-    override fun inputs(): List<String> = listOf("MPK mini 3")
-    override fun outputs(): List<String> = listOf("MPK mini 3")
+    override fun inputs(): List<String> = listOf(device)
+    override fun outputs(): List<String> = listOf(device)
     override fun open(input: String?, output: String?) = Unit
     override fun send(message: MidiMessage) { sent += message }
     override fun setListener(listener: (MidiMessage) -> Unit) { this.listener = listener }
     override fun close() = Unit
+    override fun isOpen(): Boolean = true
+    override fun connectionLabel(): String = device
 
     fun emit(message: MidiMessage) { listener?.invoke(message) }
 }

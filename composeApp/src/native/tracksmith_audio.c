@@ -22,6 +22,7 @@ static float *g_in;
 static int g_cap;
 static ma_device g_device;
 static int g_open;
+static int g_duplex;
 static JNIEnv *g_audio_env;
 
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {
@@ -119,12 +120,22 @@ JNIEXPORT jint JNICALL Java_app_tracksmith_audio_NativeBridge_nativeStart(
         return 0;
     }
     if (open_device(ma_device_type_duplex)) {
+        g_duplex = 1;
         return 2;
     }
+    g_duplex = 0;
     if (open_device(ma_device_type_playback)) {
         return 1;
     }
     return 0;
+}
+
+JNIEXPORT jstring JNICALL Java_app_tracksmith_audio_NativeBridge_nativeCaptureName(JNIEnv *env, jclass cls) {
+    (void) cls;
+    if (!g_open || !g_duplex || g_device.capture.name[0] == '\0') {
+        return NULL;
+    }
+    return (*env)->NewStringUTF(env, g_device.capture.name);
 }
 
 JNIEXPORT void JNICALL Java_app_tracksmith_audio_NativeBridge_nativeStop(JNIEnv *env, jclass cls) {
@@ -135,5 +146,6 @@ JNIEXPORT void JNICALL Java_app_tracksmith_audio_NativeBridge_nativeStop(JNIEnv 
     }
     ma_device_uninit(&g_device);
     g_open = 0;
+    g_duplex = 0;
     g_audio_env = NULL;
 }

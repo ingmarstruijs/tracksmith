@@ -12,3 +12,7 @@ internal interface MicReader {
 }
 
 internal expect fun openMicReader(): MicReader?
+
+internal expect fun describeMic(): String
+
+internal expect fun captureDeviceName(): String?

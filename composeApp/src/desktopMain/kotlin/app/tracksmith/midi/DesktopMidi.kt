@@ -18,51 +18,67 @@ private class DesktopMidiPort : MidiPort {
     private var outputDevice: MidiDevice? = null
     private var receiver: Receiver? = null
     private var listener: ((MidiMessage) -> Unit)? = null
+    private var label: String = "No MIDI input"
 
-    override fun inputs(): List<String> = devices().filter { it.second.maxTransmitters != 0 }.map { it.first.name }
+    override fun inputs(): List<String> = listed().filter { it.endpoint.transmits }.map { it.endpoint.name }
 
-    override fun outputs(): List<String> = devices().filter { it.second.maxReceivers != 0 }.map { it.first.name }
+    override fun outputs(): List<String> = listed().filter { it.endpoint.receives }.map { it.endpoint.name }
 
     override fun open(input: String?, output: String?) {
         closeDevices()
-        val found = devices()
-        val inputInfo = found.firstOrNull { it.first.name == input && it.second.maxTransmitters != 0 }?.first
-        val outputInfo = found.firstOrNull { it.first.name == output && it.second.maxReceivers != 0 }?.first
-        if (inputInfo != null && inputInfo.name == outputInfo?.name) {
+        val found = listed()
+        val choice = chooseMidi(found.map { it.endpoint }, input, output)
+        val inputInfo = found.firstOrNull { it.endpoint.id == choice.input?.id }?.info
+        val outputInfo = found.firstOrNull { it.endpoint.id == choice.output?.id }?.info
+        if (inputInfo == null) {
+            label = "No MIDI input"
+            return
+        }
+        try {
             val device = MidiSystem.getMidiDevice(inputInfo)
             device.open()
             inputDevice = device
+            device.transmitter.receiver = Incoming()
+            label = inputInfo.name
+        } catch (error: Exception) {
+            label = error.message?.ifBlank { null } ?: "MIDI unavailable"
+            closeDevices()
+            return
+        }
+        if (outputInfo == null || outputInfo == inputInfo) {
+            receiver = runCatching { inputDevice?.receiver }.getOrNull()
+            if (receiver == null) label = "${inputInfo.name} · no output"
+            return
+        }
+        try {
+            val device = MidiSystem.getMidiDevice(outputInfo)
+            device.open()
             outputDevice = device
-            receiver = runCatching { device.receiver }.getOrNull()
-            device.transmitter.receiver = Incoming(listener)
-        } else {
-            if (inputInfo != null) {
-                val device = MidiSystem.getMidiDevice(inputInfo)
-                device.open()
-                inputDevice = device
-                device.transmitter.receiver = Incoming(listener)
-            }
-            if (outputInfo != null) {
-                val device = MidiSystem.getMidiDevice(outputInfo)
-                device.open()
-                outputDevice = device
-                receiver = runCatching { device.receiver }.getOrNull()
-            }
+            receiver = device.receiver
+        } catch (_: Exception) {
+            label = "${inputInfo.name} · no output"
         }
     }
 
     override fun send(message: MidiMessage) {
         val active = receiver ?: return
-        val midi = when (message.kind) {
-            MidiKind.SYSEX -> {
-                val data = message.sysex ?: return
-                SysexMessage(data, data.size)
+        val midi = try {
+            when (message.kind) {
+                MidiKind.SYSEX -> {
+                    val data = message.sysex ?: return
+                    SysexMessage(data, data.size)
+                }
+                MidiKind.NOTE_OFF -> ShortMessage(0x80 or (message.channel and 0x0F), message.data1, message.data2)
+                MidiKind.CC -> ShortMessage(0xB0 or (message.channel and 0x0F), message.data1, message.data2)
+                MidiKind.NOTE_ON -> ShortMessage(0x90 or (message.channel and 0x0F), message.data1, message.data2)
             }
-            MidiKind.NOTE_OFF -> ShortMessage(0x80 or (message.channel and 0x0F), message.data1, message.data2)
-            MidiKind.CC -> ShortMessage(0xB0 or (message.channel and 0x0F), message.data1, message.data2)
-            MidiKind.NOTE_ON -> ShortMessage(0x90 or (message.channel and 0x0F), message.data1, message.data2)
+        } catch (_: Exception) {
+            return
         }
-        active.send(midi, -1)
+        try {
+            active.send(midi, -1)
+        } catch (_: Exception) {
+        }
     }
 
     override fun setListener(listener: (MidiMessage) -> Unit) {
@@ -73,6 +89,10 @@ private class DesktopMidiPort : MidiPort {
         closeDevices()
     }
 
+    override fun isOpen(): Boolean = inputDevice != null
+
+    override fun connectionLabel(): String = label
+
     private fun closeDevices() {
         receiver = null
         inputDevice?.close()
@@ -81,21 +101,34 @@ private class DesktopMidiPort : MidiPort {
         outputDevice = null
     }
 
-    private fun devices(): List<Pair<MidiDevice.Info, MidiDevice>> =
-        MidiSystem.getMidiDeviceInfo().mapNotNull { info ->
-            try {
-                if (info.name.contains("Gervill") || info.name.contains("Real Time Sequencer")) return@mapNotNull null
-                info to MidiSystem.getMidiDevice(info)
+    private fun listed(): List<Listed> {
+        return MidiSystem.getMidiDeviceInfo().mapIndexedNotNull { index, info ->
+            if (info.name.contains("Gervill") || info.name.contains("Real Time Sequencer")) return@mapIndexedNotNull null
+            val device = try {
+                MidiSystem.getMidiDevice(info)
             } catch (_: Exception) {
-                null
+                return@mapIndexedNotNull null
             }
+            Listed(
+                info = info,
+                endpoint = MidiEndpoint(
+                    name = info.name,
+                    transmits = device.maxTransmitters != 0,
+                    receives = device.maxReceivers != 0,
+                    id = index,
+                ),
+            )
         }
+    }
 
-    private class Incoming(private val listener: ((MidiMessage) -> Unit)?) : Receiver {
+    private inner class Incoming : Receiver {
         override fun send(message: javax.sound.midi.MidiMessage, timeStamp: Long) {
-            listener?.invoke(decodeMidi(message.message) ?: return)
+            val decoded = decodeMidi(message.message) ?: return
+            listener?.invoke(decoded)
         }
 
         override fun close() = Unit
     }
+
+    private class Listed(val info: MidiDevice.Info, val endpoint: MidiEndpoint)
 }

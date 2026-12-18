@@ -21,6 +21,8 @@ class AcceleratorTest {
         assertEquals(AcceleratorCommand.Page(PhonePage.Song), parseAccelerator("page song"))
         assertEquals(AcceleratorCommand.Lyric("walk the line"), parseAccelerator("lyric walk the line"))
         assertEquals(AcceleratorCommand.Learn("pad:2"), parseAccelerator("learn pad 3"))
+        assertEquals(AcceleratorCommand.ClearRow, parseAccelerator("clear row"))
+        assertEquals(AcceleratorCommand.Duplicate, parseAccelerator("duplicate"))
         assertNull(parseAccelerator("nope"))
         assertNull(parseAccelerator("ptn 9"))
         assertNull(parseAccelerator(""))
@@ -44,7 +46,7 @@ class AcceleratorTest {
         assertEquals(ChassisLook.Signal, look)
         assertTrue(applyAccelerator("humanize", ws, effects))
         val cell = ws.state.value.project.patterns[0].channels[0].cells[0]
-        assertEquals(Cell(Track.DRUM_PITCH, 1, 94, 0xD00), cell)
+        assertEquals(Cell(Track.DRUM_PITCH, 1, 121, 0xD00), cell)
         assertTrue(ws.state.value.status.contains("Local model is not loaded"))
         ws.close()
     }
