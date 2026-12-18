@@ -1,0 +1,104 @@
+package app.tracksmith.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.tracksmith.sequencer.Workstation
+import app.tracksmith.sequencer.WorkstationState
+
+@Composable
+fun PhoneBench(
+    state: WorkstationState,
+    workstation: Workstation,
+    doors: ProjectDoors,
+    page: PhonePage,
+    look: ChassisLook,
+    onPage: (PhonePage) -> Unit,
+    onLook: (ChassisLook) -> Unit,
+    onPalette: () -> Unit,
+    effects: AcceleratorEffects,
+) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                "TRACKSMITH",
+                color = Chassis.amber,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                letterSpacing = 1.5.sp,
+            )
+            Spacer(Modifier.weight(1f))
+            Text("LOCAL", color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+            Spacer(Modifier.padding(4.dp))
+            ChassisKey(label = "GO", active = false, onClick = onPalette)
+        }
+        TransportCluster(state, workstation, showPlay = true, showPatterns = false, showStop = false)
+        Column(Modifier.weight(1f).padding(top = 8.dp).fillMaxWidth()) {
+            when (page) {
+                PhonePage.Pads -> PadBank(
+                    state = state,
+                    workstation = workstation,
+                    onCoproducer = onPalette,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                PhonePage.Grid -> Column(Modifier.fillMaxSize()) {
+                    ChassisKey(label = "GROOVE", active = false, onClick = {
+                        applyAccelerator("humanize", workstation, effects)
+                    })
+                    TrackerGrid(state, workstation, Modifier.weight(1f).padding(top = 8.dp))
+                }
+                PhonePage.Song -> Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        state.project.benchLabel(),
+                        color = Chassis.text,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 18.sp,
+                    )
+                    TransportCluster(state, workstation, showPlay = false, showPatterns = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ThemeKeys(look, onLook)
+                    }
+                    ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette)
+                }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PhonePage.entries.forEach { item ->
+                ChassisKey(
+                    label = item.name.uppercase(),
+                    active = page == item,
+                    onClick = { onPage(item) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Text(
+            statusLine(state),
+            color = Chassis.muted,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 12.sp,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}

@@ -38,6 +38,7 @@ fun PadBank(
     state: WorkstationState,
     workstation: Workstation,
     modifier: Modifier = Modifier,
+    onCoproducer: (() -> Unit)? = null,
 ) {
     Column(
         modifier
@@ -46,13 +47,22 @@ fun PadBank(
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            "PADS",
-            color = Chassis.muted,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            letterSpacing = 1.5.sp,
-        )
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            Text(
+                "PADS",
+                color = Chassis.muted,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                letterSpacing = 1.5.sp,
+            )
+            if (onCoproducer != null) {
+                ChassisKey(label = "AI", active = false, onClick = onCoproducer)
+            }
+        }
         PadMode.entries.chunked(2).forEach { rowModes ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 rowModes.forEach { mode ->
@@ -129,21 +139,22 @@ private fun Pad(
     modifier: Modifier,
 ) {
     val lit = index in state.litPads
-    val shape = RoundedCornerShape(6.dp)
+    val accent = padAccent(index)
+    val shape = RoundedCornerShape(10.dp)
     val border = when {
-        lit -> Chassis.amber
+        lit -> accent
         state.learning == "pad:$index" -> Chassis.amber
         state.capturing && state.armedMicSlot == index -> Chassis.rec
         state.padMode == PadMode.MIC_SAMPLE && state.armedMicSlot == index -> Chassis.rec
-        state.padMode == PadMode.PATTERN_TRIG && state.project.activePattern == index -> Chassis.amber
+        state.padMode == PadMode.PATTERN_TRIG && state.project.activePattern == index -> accent
         state.padMode == PadMode.PATTERN_TRIG && state.pendingPattern == index -> Chassis.amberDim
-        else -> Chassis.line
+        else -> accent.copy(alpha = 0.7f)
     }
     Column(
         modifier
             .clip(shape)
-            .background(if (lit) Chassis.amber else Chassis.rubber)
-            .border(1.dp, border, shape)
+            .background(if (lit) accent else accent.copy(alpha = 0.16f))
+            .border(2.dp, border, shape)
             .semantics { contentDescription = "Pad ${index + 1}" }
             .pointerInput(index) {
                 awaitEachGesture {

@@ -45,6 +45,9 @@ kotlin {
         }
         val androidMain by getting {
             kotlin.srcDir("src/deviceMain/kotlin")
+            dependencies {
+                implementation(libs.androidx.core.ktx)
+            }
         }
         val desktopMain by getting {
             kotlin.srcDir("src/deviceMain/kotlin")

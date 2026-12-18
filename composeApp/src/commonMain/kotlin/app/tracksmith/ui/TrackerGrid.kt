@@ -62,6 +62,7 @@ fun TrackerGrid(
     val bring = remember { BringIntoViewRequester() }
     var takeInitialFocus by remember { mutableStateOf(true) }
     val pattern = state.project.patterns[state.project.activePattern]
+    val rowHeight = LocalChassisMetrics.current.rowHeight
     LaunchedEffect(state.playheadRow, state.playing) {
         if (state.playing && state.playheadRow != null) bring.bringIntoView()
     }
@@ -101,7 +102,7 @@ fun TrackerGrid(
                     )
                     Text(
                         voice.short,
-                        color = Chassis.muted,
+                        color = padAccent(index),
                         fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
                     )
@@ -112,7 +113,7 @@ fun TrackerGrid(
             val playhead = state.playheadRow == row
             Row(
                 Modifier
-                    .height(22.dp)
+                    .height(rowHeight)
                     .background(if (playhead) Chassis.playhead else Color.Transparent)
                     .then(if (playhead) Modifier.bringIntoViewRequester(bring) else Modifier),
                 verticalAlignment = Alignment.CenterVertically,

@@ -15,7 +15,7 @@ fun main() = application {
         state = rememberWindowState(width = 1280.dp, height = 820.dp),
     ) {
         SideEffect {
-            window.minimumSize = Dimension(960, 640)
+            window.minimumSize = Dimension(400, 640)
         }
         TracksmithApp(DesktopProjectStore())
     }

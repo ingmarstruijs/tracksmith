@@ -18,4 +18,6 @@ class AndroidProjectStore(directory: File) : ProjectStore {
         if (!file.exists()) return null
         return ProjectCodec.decode(file.readText())
     }
+
+    override fun writeLocal(project: Project): String = save(project)
 }
