@@ -56,7 +56,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Look",
-        "Amber and Signal share every control. The song name in the heading renames the song. Enter keeps it. Rest on a key, or hold it on a touchscreen, and the tip appears after a short pause. TOUCH enlarges the keys and opens the on-screen keyboard for the song name, BPM, names, FORGE, lyrics and GO. POINTER types with the machine keyboard, also on a narrow window. A window narrower than 720 stays on one page: Pads, Grid, or Song. F1 opens this manual. Escape closes it.",
+        "Amber and Signal share every control. The song name in the heading renames the song. Enter keeps it. Rest on a key, or hold it on a touchscreen, and the tip appears after a short pause. TOUCH enlarges keys, including + and × on arrangement bars, and opens the on-screen keyboard for the song name, BPM, names, FORGE, lyrics and GO. POINTER types with the machine keyboard, also on a narrow window. A window narrower than 720 stays on one page: Pads, Grid, or Song. F1 opens this manual. Escape closes it.",
     ),
 )
 

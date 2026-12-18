@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,8 +53,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tracksmith.domain.PadMode
@@ -817,45 +823,50 @@ fun ArrangementDeck(state: WorkstationState, workstation: Workstation) {
         FormFactor.Tablet -> 220.dp
         FormFactor.Desktop -> 248.dp
     }
+    val barsBelow = LocalTouch.current && form != FormFactor.Desktop
     val line = Chassis.line
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        SongStrip(
-            state,
-            workstation,
-            band,
-            Modifier
-                .weight(1f)
-                .drawBehind {
-                    val x = size.width - 0.5.dp.toPx()
-                    drawLine(line, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
-                }
-                .padding(end = gap),
-        )
-        SlotGrid(
-            state,
-            workstation,
-            gap = gap,
-            band = band,
-            modifier = Modifier.width(slotWidth).padding(start = gap),
-        )
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            SongStrip(
+                state,
+                workstation,
+                band,
+                showBars = !barsBelow,
+                modifier = Modifier
+                    .weight(1f)
+                    .drawBehind {
+                        val x = size.width - 0.5.dp.toPx()
+                        drawLine(line, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
+                    }
+                    .padding(end = gap),
+            )
+            SlotGrid(
+                state,
+                workstation,
+                gap = gap,
+                band = band,
+                modifier = Modifier.width(slotWidth).padding(start = gap),
+            )
+        }
+        if (barsBelow) ArrangementBars(state, workstation, band, Modifier.fillMaxWidth())
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SongStrip(
+private fun SongStrip(
     state: WorkstationState,
     workstation: Workstation,
-    band: androidx.compose.ui.unit.Dp,
+    band: Dp,
+    showBars: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val chain = state.project.chain
     val current = state.project.arrangements.getOrNull(state.project.arrangement)
     var name by remember(current?.name, state.project.arrangement) { mutableStateOf(current?.name ?: "Main") }
     var confirm by remember { mutableStateOf<String?>(null) }
     val phone = LocalFormFactor.current == FormFactor.Phone
     Column(modifier) {
-        if (phone) {
+        if (phone || !showBars) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -864,7 +875,9 @@ fun SongStrip(
                 ArrangementControls(state, workstation, name, { name = it }, band) { confirm = "delete" }
                 ArrangementNames(state, workstation, band)
             }
-            ArrangementBars(state, workstation, chain, band, Modifier.fillMaxWidth().padding(top = 4.dp))
+            if (showBars) {
+                ArrangementBars(state, workstation, band, Modifier.fillMaxWidth().padding(top = 4.dp))
+            }
         } else {
             Row(
                 Modifier.fillMaxWidth(),
@@ -873,7 +886,7 @@ fun SongStrip(
             ) {
                 ArrangementControls(state, workstation, name, { name = it }, band) { confirm = "delete" }
                 ArrangementNames(state, workstation, band)
-                ArrangementBars(state, workstation, chain, band, Modifier.weight(1f))
+                ArrangementBars(state, workstation, band, Modifier.weight(1f))
             }
         }
         if (confirm == "delete") {
@@ -953,15 +966,18 @@ private fun ArrangementNames(state: WorkstationState, workstation: Workstation, 
     }
 }
 
+private val TouchBarActionSize = 48.dp
+
 @Composable
 private fun ArrangementBars(
     state: WorkstationState,
     workstation: Workstation,
-    chain: List<Int>,
-    band: androidx.compose.ui.unit.Dp,
+    band: Dp,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.height(band), contentAlignment = Alignment.CenterStart) {
+    val chain = state.project.chain
+    val barHeight = if (LocalTouch.current && chain.isNotEmpty()) maxOf(band, TouchBarActionSize) else band
+    Box(modifier.height(barHeight), contentAlignment = Alignment.CenterStart) {
         if (chain.isEmpty()) {
             Text(
                 "No bars yet, so the slot on screen loops.",
@@ -983,7 +999,7 @@ private fun ArrangementBars(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(band)
+                    .height(barHeight)
                     .onGloballyPositioned { rowRect = it.boundsInRoot() }
                     .horizontalScroll(barScroll),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -998,7 +1014,7 @@ private fun ArrangementBars(
                         active = here,
                         targeted = hover == step && dragging != null && dragging != step,
                         lifted = dragging == step,
-                        height = band,
+                        height = barHeight,
                         onOpen = { workstation.requestChainStep(step) },
                         onCopy = { workstation.duplicateBar(step) },
                         onRemove = { workstation.removeBar(step) },
@@ -1036,7 +1052,7 @@ private fun BarChip(
     active: Boolean,
     targeted: Boolean,
     lifted: Boolean,
-    height: androidx.compose.ui.unit.Dp,
+    height: Dp,
     onOpen: () -> Unit,
     onCopy: () -> Unit,
     onRemove: () -> Unit,
@@ -1094,24 +1110,37 @@ private fun BarChip(
                     .padding(horizontal = 10.dp),
             )
         }
-        ChassisTip("Copies this bar and puts the copy beside it.") {
+        BarAction("+", "Copy bar", "Copies this bar and puts the copy beside it.", onCopy)
+        BarAction("×", "Remove bar", "Removes this bar.", onRemove)
+    }
+}
+
+@Composable
+private fun BarAction(symbol: String, description: String, hint: String, onClick: () -> Unit) {
+    val touch = LocalTouch.current
+    val divider = Chassis.line
+    ChassisTip(hint) {
+        Box(
+            (if (touch) {
+                Modifier.size(TouchBarActionSize).drawBehind {
+                    val x = 0.5.dp.toPx()
+                    drawLine(divider, Offset(x, 8.dp.toPx()), Offset(x, size.height - 8.dp.toPx()))
+                }
+            } else {
+                Modifier
+            })
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = description }
+                .then(if (touch) Modifier else Modifier.padding(horizontal = 6.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
             Text(
-                "+",
-                color = Chassis.muted,
+                symbol,
+                color = if (touch) Chassis.text else Chassis.muted,
                 fontFamily = ChassisType.ui,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                modifier = Modifier.clickable(onClick = onCopy).padding(horizontal = 6.dp),
-            )
-        }
-        ChassisTip("Removes this bar.") {
-            Text(
-                "×",
-                color = Chassis.muted,
-                fontFamily = ChassisType.ui,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                modifier = Modifier.clickable(onClick = onRemove).padding(end = 8.dp),
+                fontSize = if (touch) 22.sp else 14.sp,
+                modifier = Modifier.clearAndSetSemantics {},
             )
         }
     }
