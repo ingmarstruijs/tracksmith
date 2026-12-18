@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -225,13 +226,17 @@ fun TransportCluster(
             }
         }
     }
-    if (showPatterns) SlotGrid(state, workstation, gap)
     }
 }
 
 @Composable
-private fun SlotGrid(state: WorkstationState, workstation: Workstation, gap: androidx.compose.ui.unit.Dp) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
+private fun SlotGrid(
+    state: WorkstationState,
+    workstation: Workstation,
+    gap: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
         Text("SLOT", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
         listOf(4 until 8, 0 until 4).forEach { range ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -706,14 +711,45 @@ fun SongTitle(
     }
 }
 
+@Composable
+fun ArrangementDeck(state: WorkstationState, workstation: Workstation) {
+    val form = LocalFormFactor.current
+    val gap = if (form == FormFactor.Phone) 8.dp else 14.dp
+    val slotWidth = when (form) {
+        FormFactor.Phone -> 156.dp
+        FormFactor.Tablet -> 220.dp
+        FormFactor.Desktop -> 248.dp
+    }
+    val line = Chassis.line
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        SongStrip(
+            state,
+            workstation,
+            Modifier
+                .weight(1f)
+                .drawBehind {
+                    val x = size.width - 0.5.dp.toPx()
+                    drawLine(line, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
+                }
+                .padding(end = gap),
+        )
+        SlotGrid(
+            state,
+            workstation,
+            gap = if (form == FormFactor.Phone) 4.dp else 8.dp,
+            modifier = Modifier.width(slotWidth).padding(start = gap),
+        )
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SongStrip(state: WorkstationState, workstation: Workstation) {
+fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modifier = Modifier) {
     val chain = state.project.chain
     val current = state.project.arrangements.getOrNull(state.project.arrangement)
     var name by remember(current?.name, state.project.arrangement) { mutableStateOf(current?.name ?: "Main") }
     val metrics = LocalChassisMetrics.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val compact = LocalFormFactor.current != FormFactor.Desktop
         val gap = if (compact) 4.dp else 8.dp
         FlowRow(

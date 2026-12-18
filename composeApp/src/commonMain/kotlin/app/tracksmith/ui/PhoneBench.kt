@@ -128,7 +128,7 @@ fun PhoneBench(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    SongStrip(state, workstation)
+                    ArrangementDeck(state, workstation)
                     TransportCluster(state, workstation, showPlay = false, showPatterns = true)
                 }
             }
