@@ -40,7 +40,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "GO",
-        "Ctrl+K or Cmd+K, or the GO key. Commands: bpm 120, len 64, ptn 2, pad 1, humanize, extend, lyric walk the line, vocal, undo, carry, catch, theme signal, touch on, page song.",
+        "Ctrl+K or Cmd+K, or the GO key. On a touchscreen that opens the on-screen keyboard. Commands: bpm 120, len 64, ptn 2, pad 1, humanize, extend, lyric walk the line, vocal, undo, carry, catch, theme signal, touch on, page song.",
     ),
     HelpTopic(
         "Vocal",
@@ -56,7 +56,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Look",
-        "Amber and Signal share every control. Touch enlarges keys on a desktop. A window narrower than 720 stays on one page: Pads, Grid, or Song. F1 opens this manual. Escape closes it.",
+        "Amber and Signal share every control. Touch enlarges keys on a desktop and opens the on-screen keyboard for BPM, names, FORGE, lyrics and GO. A phone or tablet always uses that keyboard. A window narrower than 720 stays on one page: Pads, Grid, or Song. F1 opens this manual. Escape closes it.",
     ),
 )
 

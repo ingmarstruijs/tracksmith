@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -117,6 +118,8 @@ fun WorkstationScreen(
     var bench by remember { mutableStateOf(false) }
     var pageName by rememberSaveable { mutableStateOf(PhonePage.Pads.name) }
     val page = PhonePage.valueOf(pageName)
+    val touchUi = LocalTouch.current
+    var session by remember { mutableStateOf<TextSession?>(null) }
     val effects = AcceleratorEffects(
         setLook = onLook,
         setTouch = onTouch,
@@ -127,6 +130,25 @@ fun WorkstationScreen(
         catch = doors.catch,
         wav = doors.wav,
     )
+    val openGo = {
+        if (touchUi) {
+            palette = false
+            session = TextSession(
+                title = "GO",
+                value = "",
+                doneLabel = "RUN",
+                suggestions = { Accelerator.hints(it).take(8) },
+                pickRuns = true,
+                onDone = { line ->
+                    val known = applyAccelerator(line, workstation, effects)
+                    if (!known) workstation.setStatus("No such command. Try humanize, carry, ptn 2.")
+                },
+            )
+        } else {
+            palette = true
+        }
+    }
+    CompositionLocalProvider(LocalTextDashboard provides { session = it }) {
     Box(
         Modifier
             .fillMaxSize()
@@ -135,7 +157,7 @@ fun WorkstationScreen(
                 val command = event.isCtrlPressed || event.isMetaPressed
                 when {
                     command && event.key == Key.K -> {
-                        palette = true
+                        openGo()
                         help = false
                         true
                     }
@@ -143,6 +165,11 @@ fun WorkstationScreen(
                         help = true
                         palette = false
                         settings = false
+                        true
+                    }
+                    event.key == Key.Escape && session != null -> {
+                        session?.onCancel()
+                        session = null
                         true
                     }
                     event.key == Key.Escape && help -> {
@@ -170,7 +197,7 @@ fun WorkstationScreen(
                 look = look,
                 onPage = { pageName = it.name },
                 onLook = onLook,
-                onPalette = { palette = true },
+                onPalette = openGo,
                 onHelp = { help = true },
                 onSettings = { settings = true },
                 onBench = { bench = true },
@@ -185,7 +212,7 @@ fun WorkstationScreen(
                 touch = touch,
                 onLook = onLook,
                 onTouch = onTouch,
-                onPalette = { palette = true },
+                onPalette = openGo,
                 onHelp = { help = true },
                 onSettings = { settings = true },
                 onBench = { bench = true },
@@ -197,7 +224,7 @@ fun WorkstationScreen(
                 state = state,
                 workstation = workstation,
                 doors = doors,
-                onPalette = { palette = true },
+                onPalette = openGo,
                 onHelp = { help = true },
                 onDismiss = { bench = false },
             )
@@ -225,6 +252,35 @@ fun WorkstationScreen(
                 onDismiss = { palette = false },
             )
         }
+        val typing = session
+        if (typing != null) {
+            TextDashboard(
+                session = typing,
+                onValue = { next ->
+                    typing.onChange(next)
+                    session = typing.copy(value = next)
+                },
+                onDone = { typed ->
+                    typing.onChange(typed)
+                    typing.onDone(typed)
+                    session = null
+                },
+                onCancel = {
+                    typing.onCancel()
+                    session = null
+                },
+                onPick = { picked ->
+                    if (typing.pickRuns) {
+                        typing.onDone(picked)
+                        session = null
+                    } else {
+                        typing.onChange(picked)
+                        session = typing.copy(value = picked)
+                    }
+                },
+            )
+        }
+    }
     }
 }
 

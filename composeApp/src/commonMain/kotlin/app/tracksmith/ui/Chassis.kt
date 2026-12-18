@@ -97,6 +97,7 @@ val LocalChassisColors = staticCompositionLocalOf { amberColors }
 val LocalFormFactor = staticCompositionLocalOf { FormFactor.Desktop }
 val LocalChassisMetrics = staticCompositionLocalOf { pointerMetrics }
 val LocalPadAccents = staticCompositionLocalOf { padAccents }
+val LocalTouch = staticCompositionLocalOf { false }
 
 object ChassisType {
     val ui = FontFamily.SansSerif
@@ -149,6 +150,7 @@ fun ChassisTheme(
             LocalFormFactor provides form,
             LocalChassisMetrics provides if (touch) touchMetrics else pointerMetrics,
             LocalPadAccents provides padAccents,
+            LocalTouch provides touch,
         ) {
             content()
         }

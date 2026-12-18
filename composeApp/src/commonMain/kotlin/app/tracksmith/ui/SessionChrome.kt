@@ -27,10 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,7 +45,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tracksmith.domain.PadMode
@@ -231,31 +226,21 @@ private fun MpkSlots(state: WorkstationState, workstation: Workstation) {
 @Composable
 private fun BpmField(bpm: Int, onCommit: (Int) -> Unit) {
     var text by remember(bpm) { mutableStateOf(bpm.toString()) }
-    var armed by remember { mutableStateOf(false) }
-    OutlinedTextField(
+    TouchField(
         value = text,
-        onValueChange = { next ->
-            if (next.length <= 3 && next.all { it.isDigit() }) text = next
-        },
-        modifier = Modifier
-            .width(88.dp)
-            .onFocusChanged { focus ->
-                if (focus.isFocused) {
-                    armed = true
-                } else if (armed) {
-                    armed = false
-                    val value = text.toIntOrNull()
-                    if (value == null) text = bpm.toString() else onCommit(value)
-                }
-            },
-        singleLine = true,
+        onValueChange = { text = it },
+        title = "BPM",
+        modifier = Modifier.width(88.dp),
+        digits = true,
+        maxLength = 3,
+        doneLabel = "SET",
         textStyle = TextStyle(color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 16.sp),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = {
-            val value = text.toIntOrNull()
+        commitOnBlur = true,
+        onDone = { typed ->
+            val value = typed.toIntOrNull()
             if (value == null) text = bpm.toString() else onCommit(value)
-        }),
-        colors = fieldColors(),
+        },
+        onCancel = { text = bpm.toString() },
     )
 }
 
@@ -293,16 +278,16 @@ fun ToolDock(
         ) {
             var prompt by remember { mutableStateOf("tight kick") }
             Column(Modifier.width(180.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                OutlinedTextField(
+                TouchField(
                     value = prompt,
                     onValueChange = { prompt = it },
+                    title = "FORGE",
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    placeholder = "tight kick",
+                    doneLabel = "FORGE",
+                    suggestions = { promptMatches(forgePrompts, it) },
                     textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 14.sp),
-                    placeholder = { Text("tight kick", color = Chassis.muted) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { workstation.forge(prompt) }),
-                    colors = fieldColors(),
+                    onDone = { workstation.forge(it) },
                 )
                 Text(
                     "Words for FORGE. Try tight kick, open hat, dark tom.",
@@ -328,18 +313,17 @@ fun ToolDock(
                 applyAccelerator("undo", workstation, doors.asEffects())
             }
             Column(Modifier.width(220.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                OutlinedTextField(
+                TouchField(
                     value = lyric,
                     onValueChange = { lyric = it },
+                    title = "LYRIC",
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    placeholder = "walk the line",
+                    doneLabel = "WRITE",
                     textStyle = TextStyle(color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 14.sp),
-                    placeholder = { Text("walk the line", color = Chassis.muted, fontFamily = FontFamily.Monospace) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = {
-                        applyAccelerator("lyric $lyric", workstation, doors.asEffects())
-                    }),
-                    colors = fieldColors(),
+                    onDone = { typed ->
+                        applyAccelerator("lyric $typed", workstation, doors.asEffects())
+                    },
                 )
                 Text(
                     "Enter writes one note per syllable, from the cursor.",
@@ -502,15 +486,15 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             ChassisMark("ARRANGEMENT")
-            OutlinedTextField(
+            TouchField(
                 value = name,
                 onValueChange = { name = it },
+                title = "NAME",
                 modifier = Modifier.width(160.dp),
-                singleLine = true,
+                doneLabel = "RENAME",
                 textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 14.sp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { workstation.renameArrangement(name) }),
-                colors = fieldColors(),
+                onDone = { workstation.renameArrangement(it) },
+                onCancel = { name = current?.name ?: "Main" },
             )
             ChassisKey(label = "NEW", active = false, onClick = workstation::newArrangement)
             ChassisKey(label = "ADD", active = false, onClick = workstation::addBar)
