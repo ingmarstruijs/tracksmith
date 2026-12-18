@@ -9,4 +9,6 @@ data class SlotSample(
     val path: String? = null,
     val cutoff: Int = 127,
     val root: Int = Track.DRUM_PITCH,
+    val level: Int = 127,
+    val decay: Int = 127,
 )

@@ -13,6 +13,33 @@ import kotlinx.coroutines.sync.withLock
 class DrumSynth {
     private val mutex = Mutex()
     private val voices = Array(Track.PADS) { Voice() }
+    private val gains = FloatArray(Track.PADS) { 1f }
+    private val decays = IntArray(Track.PADS) { 127 }
+    private val roots = IntArray(Track.PADS) { Track.DRUM_PITCH }
+
+    fun setGain(slot: Int, gain: Float) {
+        if (slot !in gains.indices) return
+        runBlocking { mutex.withLock { gains[slot] = gain.coerceIn(0f, 1f) } }
+    }
+
+    fun setDecay(slot: Int, decay: Int) {
+        if (slot !in decays.indices) return
+        runBlocking { mutex.withLock { decays[slot] = decay.coerceIn(1, 127) } }
+    }
+
+    fun setRoot(slot: Int, root: Int) {
+        if (slot !in roots.indices) return
+        val next = root.coerceIn(0, Track.MAX_PITCH)
+        runBlocking {
+            mutex.withLock {
+                val previous = roots[slot]
+                roots[slot] = next
+                if (previous != next) {
+                    voices[slot].retune(2.0.pow((previous - next) / 12.0))
+                }
+            }
+        }
+    }
 
     fun noteOn(slot: Int, velocity: Int, pitch: Int = Track.DRUM_PITCH, cutoff: Float = 1f) {
         if (slot !in voices.indices || velocity <= 0) return
@@ -22,7 +49,7 @@ class DrumSynth {
                 voices[slot].trigger(
                     slot,
                     velocity.coerceIn(1, 127) / 127f,
-                    ratio,
+                    ratio * 2.0.pow((Track.DRUM_PITCH - roots[slot]) / 12.0),
                     cutoff.coerceIn(0.02f, 1f),
                 )
             }
@@ -34,7 +61,9 @@ class DrumSynth {
             mutex.withLock {
                 for (index in 0 until count) {
                     var sample = 0f
-                    for (voice in voices) sample += voice.next()
+                    for (slot in voices.indices) {
+                        sample += voices[slot].next(decays[slot], gains[slot])
+                    }
                     destination[offset + index] = softClip(sample * 0.55f)
                 }
             }
@@ -58,6 +87,7 @@ private class Voice {
     private var highPass: Float = 0f
     private var noise: Int = 0x1234567
     private var active: Boolean = false
+    private var env: Float = 1f
 
     fun trigger(kind: Int, level: Float, ratio: Double, cutoff: Float) {
         this.kind = kind
@@ -68,10 +98,15 @@ private class Voice {
         sampleIndex = 0
         phase = 0.0
         highPass = 0f
+        env = 1f
         active = true
     }
 
-    fun next(): Float {
+    fun retune(factor: Double) {
+        ratio *= factor
+    }
+
+    fun next(decay: Int, gain: Float): Float {
         if (!active) return 0f
         val time = sampleIndex / SAMPLE_RATE
         sampleIndex += 1
@@ -86,8 +121,12 @@ private class Voice {
             else -> cymbal(time)
         }
         low += (raw - low) * cutoff
-        if (time > 1.2) active = false
-        return low * level
+        if (decay < 127) {
+            val tau = 0.02 + (decay / 127.0) * 0.55
+            env *= exp(-1.0 / (SAMPLE_RATE * tau)).toFloat()
+        }
+        if (time > 1.2 || env < 0.001f) active = false
+        return low * level * gain * env
     }
 
     private fun kick(time: Double): Float {

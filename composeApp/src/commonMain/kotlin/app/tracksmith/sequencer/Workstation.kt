@@ -148,7 +148,7 @@ class Workstation(
         }
     }
 
-    fun setBpm(bpm: Int) {
+    fun setBpm(bpm: Int, hardware: Boolean = true) {
         val clamped = bpm.coerceIn(Track.MIN_BPM, Track.MAX_BPM)
         val shown = AkaiMpkMiniDriver.deviceBpm(clamped)
         update {
@@ -156,7 +156,66 @@ class Workstation(
             status = if (shown == clamped) "$clamped BPM" else "$clamped BPM, MPK shows $shown"
         }
         clock.setBpm(clamped)
-        pushHardware()
+        if (hardware) pushHardware()
+    }
+
+    fun setTempoKnob(value: Int) {
+        setBpm(AkaiMpkMiniDriver.tempoFromKnob(value, Track.MIN_BPM, Track.MAX_BPM), hardware = false)
+    }
+
+    fun setLevel(value: Int) {
+        val level = value.coerceIn(0, 127)
+        val slot = sampleSlot()
+        update {
+            val existing = project.slotSamples.find { it.slot == slot }
+            val sample = (existing ?: SlotSample(slot, project.kit[slot].label)).copy(level = level)
+            project = project.withSlotSample(sample)
+            status = "Level $level"
+        }
+        engine.setLevel(slot, level)
+    }
+
+    fun setTune(value: Int) {
+        val offset = AkaiMpkMiniDriver.tuneOffset(value)
+        val slot = sampleSlot()
+        val root = (Track.DRUM_PITCH + offset).coerceIn(0, Track.MAX_PITCH)
+        update {
+            val existing = project.slotSamples.find { it.slot == slot }
+            val sample = (existing ?: SlotSample(slot, project.kit[slot].label)).copy(root = root)
+            project = project.withSlotSample(sample)
+            status = if (offset >= 0) "Tune +$offset" else "Tune $offset"
+        }
+        engine.setRoot(slot, root)
+    }
+
+    fun setDecay(value: Int) {
+        val decay = value.coerceIn(1, 127)
+        val slot = sampleSlot()
+        update {
+            val existing = project.slotSamples.find { it.slot == slot }
+            val sample = (existing ?: SlotSample(slot, project.kit[slot].label)).copy(decay = decay)
+            project = project.withSlotSample(sample)
+            status = "Decay $decay"
+        }
+        engine.setDecay(slot, decay)
+    }
+
+    fun setSwing(value: Int) {
+        val swing = value.coerceIn(0, 127)
+        clock.setSwing(swing)
+        update { status = if (swing == 0) "Swing straight" else "Swing $swing" }
+    }
+
+    fun setDelay(value: Int) {
+        val mix = value.coerceIn(0, 127)
+        engine.setDelay(mix)
+        update { status = if (mix == 0) "Delay off" else "Delay $mix" }
+    }
+
+    fun setDrive(value: Int) {
+        val amount = value.coerceIn(0, 127)
+        engine.setDrive(amount)
+        update { status = if (amount == 0) "Drive off" else "Drive $amount" }
     }
 
     fun setPatternLength(rows: Int) {
@@ -617,6 +676,10 @@ class Workstation(
         clock.stop()
         val normalized = loaded.normalized()
         normalized.slotSamples.forEach { slot ->
+            engine.setLevel(slot.slot, slot.level)
+            engine.setDecay(slot.slot, slot.decay)
+            engine.setRoot(slot.slot, slot.root)
+            engine.setCutoff(slot.slot, slot.cutoff)
             val path = slot.path ?: return@forEach
             val bytes = readPersistedSample(path) ?: return@forEach
             val pcm = WavPcm.decode(bytes) ?: return@forEach

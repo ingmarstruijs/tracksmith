@@ -31,6 +31,12 @@ class AudioSequencerClock(
     private var bpm: Int = 120
 
     @Volatile
+    private var swing: Int = 0
+
+    @Volatile
+    private var rowParity: Int = 0
+
+    @Volatile
     private var onTick: (() -> Unit)? = null
 
     @Volatile
@@ -62,7 +68,12 @@ class AudioSequencerClock(
         this.bpm = bpm.coerceIn(Track.MIN_BPM, Track.MAX_BPM)
         this.onTick = onTick
         rowSamplesLeft = 0
+        rowParity = 0
         ticking = true
+    }
+
+    override fun setSwing(amount: Int) {
+        swing = amount.coerceIn(0, 127)
     }
 
     override fun stop() {
@@ -100,7 +111,8 @@ class AudioSequencerClock(
         while (produced < frames) {
             if (ticking && rowSamplesLeft <= 0) {
                 onTick?.invoke()
-                rowSamplesLeft = samplesPerRow(bpm)
+                rowSamplesLeft = swungSamples(bpm, swing, rowParity)
+                rowParity = rowParity xor 1
             }
             val count = if (ticking) minOf(rowSamplesLeft, frames - produced) else frames - produced
             if (count <= 0) break
@@ -114,6 +126,12 @@ class AudioSequencerClock(
 internal fun samplesPerRow(bpm: Int): Int {
     val safe = bpm.coerceIn(Track.MIN_BPM, Track.MAX_BPM)
     return (48_000.0 * 60.0 / safe / 4.0).toInt().coerceAtLeast(1)
+}
+
+internal fun swungSamples(bpm: Int, swing: Int, parity: Int): Int {
+    val base = samplesPerRow(bpm)
+    val skew = (base * (swing.coerceIn(0, 127) / 127.0) * 0.45).toInt()
+    return if (parity == 0) base + skew else (base - skew).coerceAtLeast(1)
 }
 
 internal fun floatToPcm16(samples: FloatArray, bytes: ByteArray) {

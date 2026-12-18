@@ -14,7 +14,12 @@ class VoiceEngine(
     private val frames = arrayOfNulls<FloatArray>(Track.PADS)
     private val roots = IntArray(Track.PADS) { Track.DRUM_PITCH }
     private val cutoffs = IntArray(Track.PADS) { 127 }
+    private val gains = FloatArray(Track.PADS) { 1f }
+    private val decays = IntArray(Track.PADS) { 127 }
     private val voices = Array(Track.PADS) { SampleVoice() }
+    private val delay = SlapDelay()
+    private var delayMix: Float = 0f
+    private var drive: Float = 0f
     private var captureSlot: Int? = null
     private var captured = FloatArray(0)
     private var capturedCount = 0
@@ -50,6 +55,44 @@ class VoiceEngine(
         runBlocking { mutex.withLock { cutoffs[slot] = cutoff.coerceIn(1, 127) } }
     }
 
+    fun setLevel(slot: Int, level: Int) {
+        if (slot !in gains.indices) return
+        val gain = level.coerceIn(0, 127) / 127f
+        runBlocking { mutex.withLock { gains[slot] = gain } }
+        synth.setGain(slot, gain)
+    }
+
+    fun setDecay(slot: Int, decay: Int) {
+        if (slot !in decays.indices) return
+        val clamped = decay.coerceIn(1, 127)
+        runBlocking { mutex.withLock { decays[slot] = clamped } }
+        synth.setDecay(slot, clamped)
+    }
+
+    fun setRoot(slot: Int, root: Int) {
+        if (slot !in roots.indices) return
+        val next = root.coerceIn(0, Track.MAX_PITCH)
+        runBlocking {
+            mutex.withLock {
+                val previous = roots[slot]
+                roots[slot] = next
+                val voice = voices[slot]
+                if (voice.alive && previous != next) {
+                    voice.ratio *= 2.0.pow((previous - next) / 12.0)
+                }
+            }
+        }
+        synth.setRoot(slot, next)
+    }
+
+    fun setDelay(mix: Int) {
+        delayMix = mix.coerceIn(0, 127) / 127f
+    }
+
+    fun setDrive(amount: Int) {
+        drive = amount.coerceIn(0, 127) / 127f
+    }
+
     fun noteOn(slot: Int, velocity: Int, pitch: Int) {
         if (slot !in frames.indices || velocity <= 0) return
         var cutoff = 1f
@@ -63,6 +106,7 @@ class VoiceEngine(
                 voice.ratio = 2.0.pow((pitch - roots[slot]) / 12.0)
                 voice.level = velocity.coerceIn(1, 127) / 127f
                 voice.low = 0f
+                voice.env = 1f
                 voice.alive = true
                 true
             }
@@ -77,10 +121,12 @@ class VoiceEngine(
                 for (index in 0 until count) {
                     var extra = 0f
                     for (slot in voices.indices) {
-                        extra += voices[slot].next(cutoffs[slot] / 127f)
+                        extra += voices[slot].next(cutoffs[slot] / 127f, gains[slot], decays[slot])
                     }
-                    val mixed = destination[offset + index] + extra
-                    destination[offset + index] = mixed / (1f + abs(mixed))
+                    var mixed = destination[offset + index] + extra
+                    if (delayMix > 0f) mixed = delay.process(mixed, delayMix)
+                    val driven = mixed * (1f + drive * 6f)
+                    destination[offset + index] = driven / (1f + abs(driven))
                 }
             }
         }
@@ -139,9 +185,10 @@ class VoiceEngine(
         var ratio: Double = 1.0
         var level: Float = 0f
         var low: Float = 0f
+        var env: Float = 1f
         var alive: Boolean = false
 
-        fun next(cutoff: Float): Float {
+        fun next(cutoff: Float, gain: Float, decay: Int): Float {
             val buffer = pcm
             if (!alive || buffer == null || buffer.size < 2) return 0f
             val index = position.toInt()
@@ -152,8 +199,26 @@ class VoiceEngine(
             val fraction = (position - index).toFloat()
             val sample = buffer[index] * (1f - fraction) + buffer[index + 1] * fraction
             low += (sample - low) * cutoff
+            if (decay < 127) {
+                val tau = 0.02 + (decay / 127.0) * (buffer.size / 48_000.0).coerceAtLeast(0.05)
+                env *= kotlin.math.exp(-1.0 / (48_000.0 * tau)).toFloat()
+            }
             position += ratio
-            return low * level
+            if (env < 0.001f) alive = false
+            return low * level * gain * env
         }
+    }
+}
+
+private class SlapDelay {
+    private val buffer = FloatArray(1 shl 15)
+    private var pos = 0
+
+    fun process(dry: Float, mix: Float): Float {
+        val readAt = (pos - 12_000) and (buffer.size - 1)
+        val wet = buffer[readAt]
+        buffer[pos] = dry + wet * 0.35f
+        pos = (pos + 1) and (buffer.size - 1)
+        return dry + wet * mix
     }
 }

@@ -27,5 +27,10 @@ class DrumSynthTest {
     @Test
     fun rowAt120BpmIs6000Samples() {
         assertEquals(6_000, samplesPerRow(120))
+        assertEquals(6_000, swungSamples(120, 0, 0))
+        val downbeat = swungSamples(120, 127, 0)
+        val offbeat = swungSamples(120, 127, 1)
+        assertTrue(downbeat > offbeat)
+        assertEquals(12_000, downbeat + offbeat)
     }
 }

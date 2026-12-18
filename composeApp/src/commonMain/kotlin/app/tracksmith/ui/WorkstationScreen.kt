@@ -55,6 +55,17 @@ fun TracksmithApp(store: ProjectStore) {
             onLearned = { target -> station.learned(target) },
             onDevice = { name -> station.setMidiDevice(name) },
             onPattern = { index -> station.requestPattern(index) },
+            onControl = { target, value ->
+                when (target) {
+                    "level" -> station.setLevel(value)
+                    "tune" -> station.setTune(value)
+                    "decay" -> station.setDecay(value)
+                    "tempo" -> station.setTempoKnob(value)
+                    "swing" -> station.setSwing(value)
+                    "delay" -> station.setDelay(value)
+                    "drive" -> station.setDrive(value)
+                }
+            },
         )
         station = Workstation(Project.demo(), clock, engine, midi)
         midi.follow(station.state.value.project.bpm, station.state.value.octave)

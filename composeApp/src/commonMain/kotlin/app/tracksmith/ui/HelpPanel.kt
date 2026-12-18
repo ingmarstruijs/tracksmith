@@ -52,7 +52,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "MPK Mini",
-        "The header names the MIDI input. BANK A plays the eight pads. BANK B jumps to slots 01–08. The keys write notes. BPM and OCT change the Mini 3 tempo and the keyboard octave, from 60 to 240 and octave 0 to 7. K1 is the filter. MIDI cycles the input. SYNC also writes the pad notes.",
+        "The header names the MIDI input. BANK A plays the eight pads. BANK B jumps to slots 01–08. The keys write notes. The eight knobs are cutoff, level, tune and decay for the selected pad, then tempo, swing, delay and drive. BPM and OCT still move the Mini 3, from 60 to 240 and octave 0 to 7. MIDI cycles the input. SYNC writes the pad notes and the knob names.",
     ),
     HelpTopic(
         "Look",

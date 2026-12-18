@@ -11,6 +11,7 @@ class UniversalMidiManager(
     private val onLearned: (String) -> Unit,
     private val onDevice: (String) -> Unit = {},
     private val onPattern: (Int) -> Unit = {},
+    private val onControl: (String, Int) -> Unit = { _, _ -> },
 ) {
     var profile: HardwareProfile = store.load() ?: HardwareProfile()
         private set
@@ -66,7 +67,7 @@ class UniversalMidiManager(
         wantedOctave = octave
         val base = ramProgram ?: return
         if (!AkaiMpkMiniDriver.isMk3(currentDevice())) return
-        if (AkaiMpkMiniDriver.hardwareMatches(base, bpm, octave)) return
+        if (AkaiMpkMiniDriver.hardwareMatches(base, bpm, octave, controlNumbers())) return
         writeRam(base, announce = false)
     }
 
@@ -82,9 +83,18 @@ class UniversalMidiManager(
         val output = port.outputs().firstOrNull { it == name } ?: port.outputs().firstOrNull()
         port.open(name, output)
         val mpk = AkaiMpkMiniDriver.matches(name)
-        if (mpk && (profile.bindings.isEmpty() || !AkaiMpkMiniDriver.matches(profile.device))) {
-            profile = AkaiMpkMiniDriver.factoryProfile(name)
-            store.save(profile)
+        if (mpk) {
+            var next = profile
+            if (next.bindings.isEmpty() || !AkaiMpkMiniDriver.matches(next.device)) {
+                next = AkaiMpkMiniDriver.factoryProfile(name)
+            } else if (next.device != name) {
+                next = next.copy(device = name)
+            }
+            next = AkaiMpkMiniDriver.withFactoryKnobs(next)
+            if (next != profile) {
+                profile = next
+                store.save(profile)
+            }
         } else if (profile.device != name) {
             profile = profile.copy(device = name)
             store.save(profile)
@@ -109,7 +119,7 @@ class UniversalMidiManager(
                 val announce = pendingSync
                 val push = pendingSync || (
                     AkaiMpkMiniDriver.isMk3(currentDevice()) &&
-                        !AkaiMpkMiniDriver.hardwareMatches(data, wantedBpm, wantedOctave)
+                        !AkaiMpkMiniDriver.hardwareMatches(data, wantedBpm, wantedOctave, controlNumbers())
                     )
                 pendingSync = false
                 if (push) writeRam(data, announce)
@@ -147,6 +157,7 @@ class UniversalMidiManager(
                 onPad(pad, message.data2)
             }
             binding.target == "cutoff" && message.kind == MidiKind.CC -> onCutoff(message.data2)
+            binding.kind == "cc" && message.kind == MidiKind.CC -> onControl(binding.target, message.data2)
             binding.target in TRANSPORT && rising(binding.target, message) -> onTransport(binding.target)
         }
     }
@@ -169,11 +180,23 @@ class UniversalMidiManager(
         val notes = IntArray(8) { pad ->
             profile.bindings.find { it.target == "pad:$pad" && it.kind == "note" }?.number ?: (36 + pad)
         }
-        val cutoff = profile.bindings.find { it.target == "cutoff" && it.kind == "cc" }?.number ?: 70
-        val program = AkaiMpkMiniDriver.ramProgram(base, notes, cutoff, wantedBpm, wantedOctave) ?: return
+        val controls = controlNumbers()
+        val program = AkaiMpkMiniDriver.ramProgram(
+            base,
+            notes,
+            controls[0],
+            wantedBpm,
+            wantedOctave,
+            controls,
+        ) ?: return
         port.send(sysex(program))
         ramProgram = program
         if (announce) onStatus("Synced MPK RAM")
+    }
+
+    private fun controlNumbers(): IntArray = IntArray(AkaiMpkMiniDriver.KNOBS.size) { index ->
+        val knob = AkaiMpkMiniDriver.KNOBS[index]
+        profile.bindings.find { it.target == knob.target && it.kind == "cc" }?.number ?: knob.cc
     }
 
     private fun currentDevice(): String = port.inputs().getOrNull(inputIndex) ?: profile.device

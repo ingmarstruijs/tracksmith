@@ -6,6 +6,7 @@ interface SequencerClock {
     fun start(bpm: Int, onTick: () -> Unit)
     fun stop()
     fun setBpm(bpm: Int)
+    fun setSwing(amount: Int) = Unit
     fun close() {
         stop()
     }

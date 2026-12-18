@@ -97,6 +97,33 @@ class MidiLearnTest {
         assertEquals(1, sent[AkaiMpkMiniDriver.TEMPO].toInt() and 0xFF)
         assertEquals(0, sent[AkaiMpkMiniDriver.TEMPO + 1].toInt() and 0xFF)
         assertEquals(5, sent[AkaiMpkMiniDriver.KEYBED_OCTAVE].toInt() and 0xFF)
+        val tempoName = AkaiMpkMiniDriver.KNOB_BLOCK + 4 * AkaiMpkMiniDriver.KNOB_STRIDE + 4
+        assertEquals('T'.code, sent[tempoName].toInt() and 0xFF)
+        assertEquals(74, sent[tempoName - 3].toInt() and 0xFF)
+    }
+
+    @Test
+    fun eightKnobsReachTheirJobs() {
+        val port = FakeMidiPort()
+        val controls = mutableListOf<Pair<String, Int>>()
+        val manager = UniversalMidiManager(
+            port = port,
+            store = MemoryProfileStore(),
+            onPad = { _, _ -> },
+            onNote = { _, _ -> },
+            onTransport = {},
+            onCutoff = {},
+            onStatus = {},
+            onLearned = {},
+            onControl = { target, value -> controls += target to value },
+        )
+        manager.start()
+        port.emit(MidiMessage(MidiKind.CC, channel = 0, data1 = 71, data2 = 40))
+        port.emit(MidiMessage(MidiKind.CC, channel = 0, data1 = 74, data2 = 64))
+        assertEquals(listOf("level" to 40, "tempo" to 64), controls)
+        assertEquals(40, AkaiMpkMiniDriver.tempoFromKnob(0))
+        assertEquals(300, AkaiMpkMiniDriver.tempoFromKnob(127))
+        assertEquals(0, AkaiMpkMiniDriver.tuneOffset(64))
     }
 
     @Test

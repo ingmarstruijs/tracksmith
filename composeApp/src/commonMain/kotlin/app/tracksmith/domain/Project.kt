@@ -42,6 +42,8 @@ data class Project(
                         name = slot.name.ifBlank { "sample" },
                         cutoff = slot.cutoff.coerceIn(1, 127),
                         root = slot.root.coerceIn(0, Track.MAX_PITCH),
+                        level = slot.level.coerceIn(0, 127),
+                        decay = slot.decay.coerceIn(1, 127),
                     )
                 },
             activePattern = activePattern.coerceIn(0, Track.PATTERNS - 1),
