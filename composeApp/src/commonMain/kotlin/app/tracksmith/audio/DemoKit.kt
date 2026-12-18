@@ -8,11 +8,14 @@ import kotlin.io.encoding.Base64
  * https://github.com/stargatedaw/stargate-sample-pack
  * Open hat, sub rumble, tom stab and ride: Octal house-core, CC0.
  * https://github.com/octalmusic/octal-samples
+ * soundz/ is an original kit written for the Soundz Floor project. It is not taken from a record.
  */
 internal object DemoKit {
     fun wav(name: String): ByteArray? {
-        val encoded = files[name] ?: return null
-        return Base64.decode(encoded.filterNot { it.isWhitespace() })
+        val encoded = files[name]
+        if (encoded != null) return Base64.decode(encoded.filterNot { it.isWhitespace() })
+        val stream = DemoKit::class.java.classLoader?.getResourceAsStream(name) ?: return null
+        return stream.use { it.readBytes() }
     }
 
     private val files = mapOf(

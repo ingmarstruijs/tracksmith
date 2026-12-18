@@ -1,0 +1,5635 @@
+{
+  "name": "Soundz Floor",
+  "bpm": 186,
+  "patternLength": 16,
+  "patterns": [
+    {
+      "name": "STOMP",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 127,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 127,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 108,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 108,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 96,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 33,
+              "instrument": 5,
+              "volume": 78,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 33,
+              "instrument": 5,
+              "volume": 70,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 36,
+              "instrument": 5,
+              "volume": 78,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 31,
+              "instrument": 5,
+              "volume": 64,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 70,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 64,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 55,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 58,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LIFT",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 127,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 127,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 108,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 108,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 96,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 96,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 33,
+              "instrument": 5,
+              "volume": 78,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 33,
+              "instrument": 5,
+              "volume": 70,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 36,
+              "instrument": 5,
+              "volume": 78,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 31,
+              "instrument": 5,
+              "volume": 64,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 55,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 58,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 62,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 65,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "FLOOR",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 127,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 127,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 112,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 108,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 2,
+              "volume": 108,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 96,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 96,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 33,
+              "instrument": 5,
+              "volume": 78,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 33,
+              "instrument": 5,
+              "volume": 70,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 36,
+              "instrument": 5,
+              "volume": 78,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 31,
+              "instrument": 5,
+              "volume": 64,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 6,
+              "volume": 80,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 8,
+              "volume": 90,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 53,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 58,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 60,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 58,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 8,
+              "volume": 72,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 8,
+              "volume": 60,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "GAP",
+      "channels": [
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 127,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 1,
+              "volume": 127,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 48,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 3,
+              "volume": 86,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 96,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 48,
+              "instrument": 4,
+              "volume": 96,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 33,
+              "instrument": 5,
+              "volume": 78,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 33,
+              "instrument": 5,
+              "volume": 70,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 36,
+              "instrument": 5,
+              "volume": 78,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 31,
+              "instrument": 5,
+              "volume": 64,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 50,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "pitch": 53,
+              "instrument": 7,
+              "volume": 100,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05",
+      "channels": [
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06",
+      "channels": [
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07",
+      "channels": [
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08",
+      "channels": [
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            },
+            {
+              "instrument": 0,
+              "volume": 0,
+              "effect": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "kit": [
+    "KICK",
+    "SNARE",
+    "HAT",
+    "CLAP",
+    "TOM",
+    "RIM",
+    "COWBELL",
+    "CYMBAL"
+  ],
+  "slotSamples": [
+    {
+      "slot": 0,
+      "name": "floor kick",
+      "path": "bundled:soundz/kick.wav",
+      "cutoff": 118,
+      "root": 48,
+      "level": 127,
+      "decay": 120
+    },
+    {
+      "slot": 1,
+      "name": "floor clap",
+      "path": "bundled:soundz/clap.wav",
+      "cutoff": 122,
+      "root": 48,
+      "level": 112,
+      "decay": 120
+    },
+    {
+      "slot": 2,
+      "name": "tight hat",
+      "path": "bundled:soundz/hat.wav",
+      "cutoff": 127,
+      "root": 48,
+      "level": 90,
+      "decay": 120
+    },
+    {
+      "slot": 3,
+      "name": "open hat",
+      "path": "bundled:soundz/open.wav",
+      "cutoff": 116,
+      "root": 48,
+      "level": 96,
+      "decay": 120
+    },
+    {
+      "slot": 4,
+      "name": "sub rumble",
+      "path": "bundled:soundz/rumble.wav",
+      "cutoff": 70,
+      "root": 36,
+      "level": 84,
+      "decay": 120
+    },
+    {
+      "slot": 5,
+      "name": "rim",
+      "path": "bundled:soundz/rim.wav",
+      "cutoff": 120,
+      "root": 48,
+      "level": 80,
+      "decay": 120
+    },
+    {
+      "slot": 6,
+      "name": "minor stab",
+      "path": "bundled:soundz/stab.wav",
+      "cutoff": 100,
+      "root": 55,
+      "level": 100,
+      "decay": 120
+    },
+    {
+      "slot": 7,
+      "name": "ping ride",
+      "path": "bundled:soundz/ride.wav",
+      "cutoff": 110,
+      "root": 48,
+      "level": 74,
+      "decay": 120
+    }
+  ],
+  "activePattern": 0,
+  "chain": [
+    0,
+    0,
+    1,
+    2,
+    2,
+    3,
+    2
+  ],
+  "arrangements": [
+    {
+      "name": "Main",
+      "bars": [
+        0,
+        0,
+        1,
+        2,
+        2,
+        3,
+        2
+      ]
+    }
+  ],
+  "arrangement": 0
+}
