@@ -79,15 +79,14 @@ fun PadBank(
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
             )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(4 until 8, 0 until 4).forEach { range ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         range.forEach { index ->
                             ChassisKey(
                                 label = state.project.kit[index].short,
                                 active = state.levelSlot == index,
                                 onClick = { workstation.setLevelSlot(index) },
-                                modifier = Modifier.weight(1f),
                                 hint = "Sixteen levels of ${state.project.kit[index].short}.",
                             )
                         }
