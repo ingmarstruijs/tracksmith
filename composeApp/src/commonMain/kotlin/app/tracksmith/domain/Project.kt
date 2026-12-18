@@ -9,6 +9,7 @@ data class Project(
     val patternLength: Int = 16,
     val patterns: List<Pattern> = List(Track.PATTERNS) { Pattern.empty(16, it) },
     val kit: List<DrumVoice> = DrumVoice.entries,
+    val slotSamples: List<SlotSample> = emptyList(),
     val activePattern: Int = 0,
 ) {
     fun normalized(): Project {
@@ -32,8 +33,23 @@ data class Project(
             patternLength = rows,
             patterns = patternsFull,
             kit = kitFull,
+            slotSamples = slotSamples
+                .filter { it.slot in 0 until Track.PADS }
+                .distinctBy { it.slot }
+                .map { slot ->
+                    slot.copy(
+                        name = slot.name.ifBlank { "sample" },
+                        cutoff = slot.cutoff.coerceIn(1, 127),
+                        root = slot.root.coerceIn(0, Track.MAX_PITCH),
+                    )
+                },
             activePattern = activePattern.coerceIn(0, Track.PATTERNS - 1),
         )
+    }
+
+    fun withSlotSample(sample: SlotSample): Project {
+        val next = slotSamples.filterNot { it.slot == sample.slot } + sample
+        return copy(slotSamples = next).normalized()
     }
 
     fun withCell(patternIndex: Int, channel: Int, row: Int, cell: Cell): Project {

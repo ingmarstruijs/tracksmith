@@ -2,7 +2,11 @@ package app.tracksmith.audio
 
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioRecord
 import android.media.AudioTrack
+import android.media.MediaRecorder
+import app.tracksmith.AndroidContext
+import java.io.File
 
 actual fun openPcmOutput(): PcmOutput = AndroidPcmOutput()
 
@@ -59,4 +63,57 @@ private class AndroidPcmOutput : PcmOutput {
     } catch (_: Exception) {
         null
     }
+}
+
+internal actual fun openMicReader(): MicReader? = try {
+    val min = AudioRecord.getMinBufferSize(
+        48_000,
+        AudioFormat.CHANNEL_IN_MONO,
+        AudioFormat.ENCODING_PCM_FLOAT,
+    )
+    val record = AudioRecord(
+        MediaRecorder.AudioSource.MIC,
+        48_000,
+        AudioFormat.CHANNEL_IN_MONO,
+        AudioFormat.ENCODING_PCM_FLOAT,
+        min.coerceAtLeast(4_096),
+    )
+    if (record.state != AudioRecord.STATE_INITIALIZED) {
+        record.release()
+        null
+    } else {
+        record.startRecording()
+        AndroidMic(record)
+    }
+} catch (_: Exception) {
+    null
+}
+
+private class AndroidMic(private val record: AudioRecord) : MicReader {
+    override fun poll(into: FloatArray): Int {
+        val count = record.read(into, 0, into.size, AudioRecord.READ_NON_BLOCKING)
+        return if (count > 0) count else 0
+    }
+
+    override fun close() {
+        record.stop()
+        record.release()
+    }
+}
+
+internal actual fun persistSample(slot: Int, wav: ByteArray): String? = try {
+    val dir = File(AndroidContext.context.filesDir, "samples")
+    dir.mkdirs()
+    val file = File(dir, "slot-$slot.wav")
+    file.writeBytes(wav)
+    file.absolutePath
+} catch (_: Exception) {
+    null
+}
+
+internal actual fun readPersistedSample(path: String): ByteArray? = try {
+    val file = File(path)
+    if (file.isFile) file.readBytes() else null
+} catch (_: Exception) {
+    null
 }

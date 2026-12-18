@@ -1,0 +1,156 @@
+package app.tracksmith.midi
+
+class UniversalMidiManager(
+    private val port: MidiPort,
+    private val store: ProfileStore,
+    private val onPad: (Int, Int) -> Unit,
+    private val onNote: (Int, Int) -> Unit,
+    private val onTransport: (String) -> Unit,
+    private val onCutoff: (Int) -> Unit,
+    private val onStatus: (String) -> Unit,
+    private val onLearned: (String) -> Unit,
+) {
+    var profile: HardwareProfile = store.load() ?: HardwareProfile()
+        private set
+
+    private var learnTarget: String? = null
+    private var inputIndex = -1
+    private var ramProgram: ByteArray? = null
+    private var pendingSync = false
+    private val transportArmed = mutableMapOf<String, Boolean>()
+
+    fun start() {
+        port.setListener(::handle)
+        val inputs = port.inputs()
+        if (inputs.isEmpty()) {
+            onStatus("No MIDI input")
+            return
+        }
+        val preferred = inputs.indexOfFirst { it == profile.device }.takeIf { it >= 0 }
+            ?: inputs.indexOfFirst { AkaiMpkMiniDriver.matches(it) }.takeIf { it >= 0 }
+            ?: 0
+        openIndex(preferred)
+    }
+
+    fun cycleInput() {
+        val inputs = port.inputs()
+        if (inputs.isEmpty()) {
+            onStatus("No MIDI input")
+            return
+        }
+        openIndex((inputIndex + 1) % inputs.size)
+    }
+
+    fun learn(target: String) {
+        learnTarget = target
+    }
+
+    fun syncHardware() {
+        if (!AkaiMpkMiniDriver.matches(currentDevice())) {
+            onStatus("Sync wants an MPK Mini")
+            return
+        }
+        val base = ramProgram
+        if (base == null) {
+            pendingSync = true
+            port.send(sysex(AkaiMpkMiniDriver.queryRam()))
+            onStatus("Reading MPK")
+            return
+        }
+        writeRam(base)
+    }
+
+    fun close() {
+        port.close()
+    }
+
+    private fun openIndex(index: Int) {
+        val inputs = port.inputs()
+        if (index !in inputs.indices) return
+        inputIndex = index
+        val name = inputs[index]
+        val output = port.outputs().firstOrNull { it == name } ?: port.outputs().firstOrNull()
+        port.open(name, output)
+        if (profile.bindings.isEmpty() && AkaiMpkMiniDriver.matches(name)) {
+            profile = AkaiMpkMiniDriver.factoryProfile(name)
+            store.save(profile)
+        } else if (profile.device != name) {
+            profile = profile.copy(device = name)
+        }
+        if (AkaiMpkMiniDriver.matches(name)) {
+            ramProgram = null
+            port.send(sysex(AkaiMpkMiniDriver.queryRam()))
+        }
+        onStatus(name)
+    }
+
+    private fun handle(message: MidiMessage) {
+        if (message.kind == MidiKind.SYSEX) {
+            val data = message.sysex ?: return
+            if (AkaiMpkMiniDriver.isProgramDump(data)) {
+                ramProgram = data
+                if (pendingSync) {
+                    pendingSync = false
+                    writeRam(data)
+                }
+            }
+            return
+        }
+        val learning = learnTarget
+        if (learning != null && message.kind == MidiKind.NOTE_ON && message.data2 > 0) {
+            bind(learning, "note", message.channel, message.data1)
+            return
+        }
+        if (learning != null && message.kind == MidiKind.CC) {
+            bind(learning, "cc", message.channel, message.data1)
+            return
+        }
+        val binding = profile.bindings.find { it.matches(message) }
+        if (binding == null) {
+            if (message.kind == MidiKind.NOTE_ON && message.data2 > 0) onNote(message.data1, message.data2)
+            return
+        }
+        when {
+            binding.target.startsWith("pad:") && message.data2 > 0 &&
+                (message.kind == MidiKind.NOTE_ON || message.kind == MidiKind.CC) -> {
+                val pad = binding.target.substringAfter(":").toIntOrNull() ?: return
+                onPad(pad, message.data2)
+            }
+            binding.target == "cutoff" && message.kind == MidiKind.CC -> onCutoff(message.data2)
+            binding.target in TRANSPORT && rising(binding.target, message) -> onTransport(binding.target)
+        }
+    }
+
+    private fun bind(target: String, kind: String, channel: Int, number: Int) {
+        learnTarget = null
+        profile = profile.withBinding(target, kind, channel, number)
+        store.save(profile)
+        onLearned(target)
+    }
+
+    private fun rising(target: String, message: MidiMessage): Boolean {
+        val high = message.data2 > 0 && (message.kind == MidiKind.NOTE_ON || message.kind == MidiKind.CC)
+        val was = transportArmed[target] == true
+        transportArmed[target] = high
+        return high && !was
+    }
+
+    private fun writeRam(base: ByteArray) {
+        val notes = IntArray(8) { pad ->
+            profile.bindings.find { it.target == "pad:$pad" && it.kind == "note" }?.number ?: (36 + pad)
+        }
+        val cutoff = profile.bindings.find { it.target == "cutoff" && it.kind == "cc" }?.number ?: 70
+        val program = AkaiMpkMiniDriver.ramProgram(base, notes, cutoff) ?: return
+        port.send(sysex(program))
+        ramProgram = program
+        onStatus("Synced MPK RAM")
+    }
+
+    private fun currentDevice(): String = port.inputs().getOrNull(inputIndex) ?: profile.device
+
+    private fun sysex(data: ByteArray) = MidiMessage(MidiKind.SYSEX, sysex = data)
+
+    private companion object {
+        val TRANSPORT = setOf("play", "stop", "rec")
+    }
+}

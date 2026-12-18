@@ -21,9 +21,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.collectAsState
 import app.tracksmith.audio.AudioSequencerClock
-import app.tracksmith.audio.DrumSynth
+import app.tracksmith.audio.VoiceEngine
 import app.tracksmith.audio.openPcmOutput
 import app.tracksmith.domain.CellFormat
+import app.tracksmith.midi.UniversalMidiManager
+import app.tracksmith.midi.openMidiPort
+import app.tracksmith.midi.platformProfileStore
 import app.tracksmith.persist.ProjectStore
 import app.tracksmith.sequencer.Workstation
 import app.tracksmith.sequencer.WorkstationState
@@ -32,9 +35,28 @@ import app.tracksmith.domain.Project
 @Composable
 fun TracksmithApp(store: ProjectStore) {
     val workstation = remember {
-        val synth = DrumSynth()
-        val clock = AudioSequencerClock(synth, openPcmOutput())
-        Workstation(Project.demo(), clock, synth)
+        val engine = VoiceEngine()
+        val clock = AudioSequencerClock(engine, openPcmOutput())
+        lateinit var station: Workstation
+        val midi = UniversalMidiManager(
+            port = openMidiPort(),
+            store = platformProfileStore(),
+            onPad = { pad, velocity -> station.hitPad(pad, velocity) },
+            onNote = { pitch, velocity -> station.enterPitch(pitch, velocity) },
+            onTransport = { target ->
+                when (target) {
+                    "play" -> station.togglePlay()
+                    "stop" -> station.stop()
+                    "rec" -> station.toggleRecord()
+                }
+            },
+            onCutoff = { value -> station.setCutoff(value) },
+            onStatus = { text -> station.setStatus(text) },
+            onLearned = { target -> station.learned(target) },
+        )
+        station = Workstation(Project.demo(), clock, engine, midi)
+        midi.start()
+        station
     }
     DisposableEffect(workstation) {
         onDispose { workstation.close() }

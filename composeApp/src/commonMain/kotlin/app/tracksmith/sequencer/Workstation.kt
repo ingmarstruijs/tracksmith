@@ -1,11 +1,16 @@
 package app.tracksmith.sequencer
 
-import app.tracksmith.audio.DrumSynth
+import app.tracksmith.audio.VoiceEngine
+import app.tracksmith.audio.WavPcm
+import app.tracksmith.audio.persistSample
+import app.tracksmith.audio.readPersistedSample
 import app.tracksmith.domain.Cell
 import app.tracksmith.domain.CellFormat
 import app.tracksmith.domain.PadMode
 import app.tracksmith.domain.Project
+import app.tracksmith.domain.SlotSample
 import app.tracksmith.domain.Track
+import app.tracksmith.midi.UniversalMidiManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,6 +34,8 @@ data class WorkstationState(
     val padMode: PadMode,
     val levelSlot: Int,
     val armedMicSlot: Int?,
+    val capturing: Boolean,
+    val learning: String?,
     val litPads: Set<Int>,
     val pendingPattern: Int?,
     val octave: Int,
@@ -38,7 +45,8 @@ data class WorkstationState(
 class Workstation(
     initial: Project,
     private val clock: SequencerClock = MockSequencerClock(),
-    private val synth: DrumSynth = DrumSynth(),
+    private val engine: VoiceEngine = VoiceEngine(),
+    private val midi: UniversalMidiManager? = null,
 ) {
     private val mutex = Mutex()
     private val flashScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -52,6 +60,8 @@ class Workstation(
     private var padMode: PadMode = PadMode.DRUM_KIT
     private var levelSlot: Int = 0
     private var armedMicSlot: Int? = null
+    private var capturing: Boolean = false
+    private var learning: String? = null
     private var litPads: Set<Int> = emptySet()
     private var pendingPattern: Int? = null
     private var octave: Int = 4
@@ -152,12 +162,13 @@ class Workstation(
         update { cursorRow = row.coerceIn(0, project.patternLength - 1) }
     }
 
-    fun enterPitch(pitch: Int) {
+    fun enterPitch(pitch: Int, velocity: Int = Track.DEFAULT_VOLUME) {
         update {
             val instrument = (if (padMode == PadMode.SIXTEEN_LEVELS) levelSlot else cursorChannel) + 1
             val row = cursorRow
-            write(cursorChannel, row, pitch, instrument, Track.DEFAULT_VOLUME)
-            synth.noteOn(instrument - 1, Track.DEFAULT_VOLUME, pitch)
+            val level = velocity.coerceIn(1, 127)
+            write(cursorChannel, row, pitch, instrument, level)
+            engine.noteOn(instrument - 1, level, pitch)
             cursorRow = (row + 1) % project.patternLength
         }
     }
@@ -176,7 +187,7 @@ class Workstation(
             when (padMode) {
                 PadMode.DRUM_KIT -> {
                     light(index)
-                    synth.noteOn(index, vel, Track.DRUM_PITCH)
+                    engine.noteOn(index, vel, Track.DRUM_PITCH)
                     if (recording) {
                         val row = if (playing) playheadRow ?: cursorRow else cursorRow
                         write(index, row, Track.DRUM_PITCH, index + 1, vel)
@@ -187,7 +198,7 @@ class Workstation(
                 PadMode.SIXTEEN_LEVELS -> {
                     light(index)
                     val pitch = Track.DRUM_PITCH + index
-                    synth.noteOn(levelSlot, vel, pitch)
+                    engine.noteOn(levelSlot, vel, pitch)
                     if (recording) {
                         val row = if (playing) playheadRow ?: cursorRow else cursorRow
                         write(cursorChannel, row, pitch, levelSlot + 1, vel)
@@ -196,9 +207,19 @@ class Workstation(
                 }
                 PadMode.PATTERN_TRIG -> applyPatternRequest(index)
                 PadMode.MIC_SAMPLE -> {
-                    armedMicSlot = index
-                    light(index)
-                    status = "MIC SAMPLE armed: slot ${index + 1}"
+                    if (capturing && armedMicSlot != null && armedMicSlot != index) {
+                        commitMic(armedMicSlot ?: index)
+                    }
+                    if (capturing && armedMicSlot == index) {
+                        commitMic(index)
+                        capturing = false
+                    } else {
+                        engine.startCapture(index)
+                        armedMicSlot = index
+                        capturing = true
+                        light(index)
+                        status = "Recording slot ${index + 1}"
+                    }
                 }
             }
         }
@@ -220,7 +241,7 @@ class Workstation(
                 val pitch = cell.pitch
                 if (pitch != null && cell.instrument in 1..Track.PADS) {
                     pads += cell.instrument - 1
-                    synth.noteOn(cell.instrument - 1, cell.volume.coerceAtLeast(1), pitch)
+                    engine.noteOn(cell.instrument - 1, cell.volume.coerceAtLeast(1), pitch)
                 }
             }
             litPads = pads.toSet()
@@ -229,10 +250,76 @@ class Workstation(
         }
     }
 
+    fun loadWav(name: String, bytes: ByteArray) {
+        val pcm = WavPcm.decode(bytes)
+        if (pcm == null) {
+            setStatus("WAV needs PCM")
+            return
+        }
+        val slot = runBlocking { mutex.withLock { sampleSlot() } }
+        val path = persistSample(slot, WavPcm.encode(pcm))
+        engine.load(slot, pcm, Track.DRUM_PITCH, 127)
+        update {
+            project = project.withSlotSample(SlotSample(slot, name, path))
+            status = "Slot ${slot + 1} $name"
+        }
+    }
+
+    fun learn(target: String) {
+        val manager = midi
+        if (manager == null) {
+            setStatus("No MIDI")
+            return
+        }
+        manager.learn(target)
+        update {
+            learning = target
+            status = "MIDI learn $target"
+        }
+    }
+
+    fun learnPad(index: Int) {
+        learn("pad:$index")
+    }
+
+    fun learned(target: String) {
+        update {
+            learning = null
+            status = "Learned $target"
+        }
+    }
+
+    fun cycleMidi() {
+        midi?.cycleInput() ?: setStatus("No MIDI")
+    }
+
+    fun syncHardware() {
+        midi?.syncHardware() ?: setStatus("No MIDI")
+    }
+
+    fun setCutoff(value: Int) {
+        val cutoff = value.coerceIn(1, 127)
+        update {
+            val slot = sampleSlot()
+            val existing = project.slotSamples.find { it.slot == slot }
+            val sample = (existing ?: SlotSample(slot, project.kit[slot].label)).copy(cutoff = cutoff)
+            project = project.withSlotSample(sample)
+            engine.setCutoff(slot, cutoff)
+            status = "Cutoff $cutoff"
+        }
+    }
+
     fun replaceProject(loaded: Project) {
         clock.stop()
+        val normalized = loaded.normalized()
+        normalized.slotSamples.forEach { slot ->
+            val path = slot.path ?: return@forEach
+            val bytes = readPersistedSample(path) ?: return@forEach
+            val pcm = WavPcm.decode(bytes) ?: return@forEach
+            engine.load(slot.slot, pcm, slot.root, slot.cutoff)
+        }
         update {
-            project = loaded.normalized()
+            project = normalized
             playing = false
             recording = false
             playheadRow = null
@@ -241,6 +328,8 @@ class Workstation(
             nextRow = 0
             pendingPattern = null
             litPads = emptySet()
+            capturing = false
+            learning = null
             status = "Opened ${project.name}"
         }
     }
@@ -250,8 +339,25 @@ class Workstation(
     }
 
     fun close() {
+        midi?.close()
         clock.close()
         flashScope.cancel()
+    }
+
+    private fun sampleSlot(): Int =
+        if (padMode == PadMode.SIXTEEN_LEVELS) levelSlot else cursorChannel
+
+    private fun commitMic(slot: Int) {
+        val taken = engine.stopCapture()
+        armedMicSlot = slot
+        if (taken == null) {
+            status = "Mic empty"
+            return
+        }
+        val path = persistSample(slot, WavPcm.encode(taken))
+        engine.load(slot, taken, Track.DRUM_PITCH, 127)
+        project = project.withSlotSample(SlotSample(slot, "mic", path))
+        status = "Sampled slot ${slot + 1}"
     }
 
     private fun applyPatternRequest(index: Int) {
@@ -312,6 +418,8 @@ class Workstation(
         padMode = padMode,
         levelSlot = levelSlot,
         armedMicSlot = armedMicSlot,
+        capturing = capturing,
+        learning = learning,
         litPads = litPads.toSet(),
         pendingPattern = pendingPattern,
         octave = octave,

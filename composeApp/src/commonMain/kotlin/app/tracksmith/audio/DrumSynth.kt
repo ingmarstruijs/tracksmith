@@ -14,12 +14,17 @@ class DrumSynth {
     private val mutex = Mutex()
     private val voices = Array(Track.PADS) { Voice() }
 
-    fun noteOn(slot: Int, velocity: Int, pitch: Int = Track.DRUM_PITCH) {
+    fun noteOn(slot: Int, velocity: Int, pitch: Int = Track.DRUM_PITCH, cutoff: Float = 1f) {
         if (slot !in voices.indices || velocity <= 0) return
         val ratio = 2.0.pow((pitch - Track.DRUM_PITCH) / 12.0)
         runBlocking {
             mutex.withLock {
-                voices[slot].trigger(slot, velocity.coerceIn(1, 127) / 127f, ratio)
+                voices[slot].trigger(
+                    slot,
+                    velocity.coerceIn(1, 127) / 127f,
+                    ratio,
+                    cutoff.coerceIn(0.02f, 1f),
+                )
             }
         }
     }
@@ -46,16 +51,20 @@ private class Voice {
     private var kind: Int = 0
     private var level: Float = 0f
     private var ratio: Double = 1.0
+    private var cutoff: Float = 1f
+    private var low: Float = 0f
     private var sampleIndex: Int = 0
     private var phase: Double = 0.0
     private var highPass: Float = 0f
     private var noise: Int = 0x1234567
     private var active: Boolean = false
 
-    fun trigger(kind: Int, level: Float, ratio: Double) {
+    fun trigger(kind: Int, level: Float, ratio: Double, cutoff: Float) {
         this.kind = kind
         this.level = level
         this.ratio = ratio
+        this.cutoff = cutoff
+        low = 0f
         sampleIndex = 0
         phase = 0.0
         highPass = 0f
@@ -66,7 +75,7 @@ private class Voice {
         if (!active) return 0f
         val time = sampleIndex / SAMPLE_RATE
         sampleIndex += 1
-        val sample = when (kind) {
+        val raw = when (kind) {
             0 -> kick(time)
             1 -> snare(time)
             2 -> hat(time)
@@ -75,9 +84,10 @@ private class Voice {
             5 -> rim(time)
             6 -> cowbell(time)
             else -> cymbal(time)
-        } * level
+        }
+        low += (raw - low) * cutoff
         if (time > 1.2) active = false
-        return sample
+        return low * level
     }
 
     private fun kick(time: Double): Float {
