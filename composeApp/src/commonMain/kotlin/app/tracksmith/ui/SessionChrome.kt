@@ -163,7 +163,7 @@ fun TransportCluster(
                     onClick = { workstation.setPatternLength(rows) },
                 )
             }
-            Text("PTN", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+            Text("SLOT", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
             repeat(Track.PATTERNS) { index ->
                 val pending = state.pendingPattern == index
                 val active = state.project.activePattern == index
@@ -232,64 +232,95 @@ fun ToolDock(
             .background(Chassis.panel)
             .border(1.dp, Chassis.line)
             .padding(8.dp),
-    ) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            "BENCH ${BenchCode.of(state.project)}",
-            color = Chassis.amber,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
-        )
-        ChassisKey(label = "VOCAL", active = false, onClick = {
-            applyAccelerator("vocal", workstation, doors.asEffects())
-        })
-        ChassisKey(label = "GROOVE", active = false, onClick = {
-            applyAccelerator("humanize", workstation, doors.asEffects())
-        })
-        ChassisKey(label = "EXTEND", active = false, onClick = {
-            applyAccelerator("extend", workstation, doors.asEffects())
-        })
-        ChassisKey(label = "AI", active = false, onClick = onPalette)
-        ChassisKey(label = "HELP", active = false, onClick = onHelp)
-        ChassisKey(label = "UNDO", active = false, onClick = { applyAccelerator("undo", workstation, doors.asEffects()) })
-        OutlinedTextField(
-            value = lyric,
-            onValueChange = { lyric = it },
-            modifier = Modifier.width(220.dp),
-            singleLine = true,
-            textStyle = TextStyle(color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 14.sp),
-            placeholder = { Text("lyric", color = Chassis.muted, fontFamily = FontFamily.Monospace) },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = {
-                applyAccelerator("lyric $lyric", workstation, doors.asEffects())
-            }),
-            colors = fieldColors(),
-        )
-        ChassisKey(label = "CARRY", active = false, onClick = doors.carry)
-        ChassisKey(label = "CATCH", active = false, onClick = doors.catch)
-        ChassisKey(label = "SAVE", active = false, onClick = doors.save)
-        ChassisKey(label = "OPEN", active = false, onClick = doors.open)
-        if (showTransportExtras) {
-            ChassisKey(label = "WAV", active = false, onClick = doors.wav)
-            ChassisKey(label = "MIDI", active = false, onClick = workstation::cycleMidi)
-            ChassisKey(label = "SYNC", active = false, onClick = workstation::syncHardware)
-            ChassisKey(
-                label = "LEARN",
-                active = state.learning != null,
-                onClick = { workstation.learn("cutoff") },
+        DockBand(
+            title = "MAKE",
+            hint = "VOCAL turns the wav on this pad into a melody and new sounds. RHYTHM repeats that pad. ASK drafts a groove, an extension, or lyrics.",
+        ) {
+            ChassisKey(label = "VOCAL", active = false, onClick = {
+                applyAccelerator("vocal", workstation, doors.asEffects())
+            })
+            ChassisKey(label = "RHYTHM", active = state.suggestRhythm, onClick = workstation::pullRhythm)
+            ChassisKey(label = "GROOVE", active = false, onClick = {
+                applyAccelerator("humanize", workstation, doors.asEffects())
+            })
+            ChassisKey(label = "EXTEND", active = false, onClick = {
+                applyAccelerator("extend", workstation, doors.asEffects())
+            })
+            ChassisKey(label = "ASK", active = false, onClick = onPalette)
+            ChassisKey(label = "UNDO", active = false, onClick = { applyAccelerator("undo", workstation, doors.asEffects()) })
+            OutlinedTextField(
+                value = lyric,
+                onValueChange = { lyric = it },
+                modifier = Modifier.width(220.dp),
+                singleLine = true,
+                textStyle = TextStyle(color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 14.sp),
+                placeholder = { Text("lyric, then Enter", color = Chassis.muted, fontFamily = FontFamily.Monospace) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = {
+                    applyAccelerator("lyric $lyric", workstation, doors.asEffects())
+                }),
+                colors = fieldColors(),
             )
-            ChassisKey(label = "CUT-", active = false, onClick = { workstation.setCutoff(cutoff - 8) })
-            Text(cutoff.toString(), color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
-            ChassisKey(label = "CUT+", active = false, onClick = { workstation.setCutoff(cutoff + 8) })
-            Text("OCT ${state.octave}", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-            ChassisKey(label = "OCT-", active = false, onClick = { workstation.nudgeOctave(-1) })
-            ChassisKey(label = "OCT+", active = false, onClick = { workstation.nudgeOctave(1) })
+        }
+        DockBand(
+            title = "FILE",
+            hint = "WAV loads onto the pad under the cursor. You can also drop a wav onto a pad. SAVE and OPEN stay on this machine.",
+        ) {
+            ChassisKey(label = "WAV", active = false, onClick = doors.wav)
+            ChassisKey(label = "SAVE", active = false, onClick = doors.save)
+            ChassisKey(label = "OPEN", active = false, onClick = doors.open)
+            ChassisKey(label = "CARRY", active = false, onClick = doors.carry)
+            ChassisKey(label = "CATCH", active = false, onClick = doors.catch)
+            Text(
+                "BENCH ${BenchCode.of(state.project)}",
+                color = Chassis.amber,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+        }
+        if (showTransportExtras) {
+            DockBand(
+                title = "HARDWARE",
+                hint = "MIDI cycles the input. LEARN, then move a knob. SYNC writes pad notes to an MPK Mini 3.",
+            ) {
+                ChassisKey(label = "MIDI", active = false, onClick = workstation::cycleMidi)
+                ChassisKey(label = "SYNC", active = false, onClick = workstation::syncHardware)
+                ChassisKey(
+                    label = "LEARN",
+                    active = state.learning != null,
+                    onClick = { workstation.learn("cutoff") },
+                )
+                ChassisKey(label = "CUT-", active = false, onClick = { workstation.setCutoff(cutoff - 8) })
+                Text(cutoff.toString(), color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
+                ChassisKey(label = "CUT+", active = false, onClick = { workstation.setCutoff(cutoff + 8) })
+                Text("OCT ${state.octave}", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                ChassisKey(label = "OCT-", active = false, onClick = { workstation.nudgeOctave(-1) })
+                ChassisKey(label = "OCT+", active = false, onClick = { workstation.nudgeOctave(1) })
+                ChassisKey(label = "HELP", active = false, onClick = onHelp)
+            }
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DockBand(
+    title: String,
+    hint: String,
+    content: @Composable () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, color = Chassis.amber, fontFamily = FontFamily.Monospace, fontSize = 11.sp, letterSpacing = 1.sp)
+        Text(hint, color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            content()
+        }
     }
 }
 
@@ -324,19 +355,36 @@ fun Project.benchLabel(): String = name.ifBlank { "Untitled" }
 @Composable
 fun SongStrip(state: WorkstationState, workstation: Workstation) {
     val chain = state.project.chain
-    if (chain.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            "SONG is the bar order. Each chip is one bar of a SLOT. SLOT 01–08 are the patterns you edit. NEW starts empty.",
+            color = Chassis.muted,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+        )
+        if (chain.isEmpty()) {
+            Text(
+                "This song has no order yet, so the slot on screen loops.",
+                color = Chassis.muted,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+            )
+            ChassisKey(label = "NEW", active = false, onClick = workstation::newSong)
+            return
+        }
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            "SONG",
+            "ORDER",
             color = Chassis.muted,
             fontFamily = FontFamily.Monospace,
             fontSize = 12.sp,
             modifier = Modifier.padding(top = 10.dp, end = 2.dp),
         )
+        ChassisKey(label = "NEW", active = false, onClick = workstation::newSong)
         chain.forEachIndexed { step, pattern ->
             val current = state.chainStep == step && state.project.activePattern == pattern
             ChassisKey(
@@ -345,5 +393,6 @@ fun SongStrip(state: WorkstationState, workstation: Workstation) {
                 onClick = { workstation.requestChainStep(step) },
             )
         }
+    }
     }
 }

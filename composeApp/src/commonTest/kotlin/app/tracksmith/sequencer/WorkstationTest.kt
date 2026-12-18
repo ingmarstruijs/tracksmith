@@ -23,15 +23,16 @@ class WorkstationTest {
     @Test
     fun demoSongMovesToTheNextSection() = runWs(Project.demo()) { ws ->
         val song = ws.state.value.project
-        assertEquals("Night Drive", song.name)
-        assertEquals("VERSE", song.patterns[0].name)
+        assertEquals("Peak Time", song.name)
+        assertEquals(128, song.bpm)
+        assertEquals("GROOVE", song.patterns[0].name)
         assertEquals(16, song.chain.size)
         assertEquals(57, song.patterns[0].channels[6].cells[2].pitch)
         ws.play()
         repeat(33) { ws.onClockTick() }
         assertEquals(2, ws.state.value.chainStep)
-        assertEquals(6, ws.state.value.project.activePattern)
-        assertEquals("VERSE B", song.patterns[6].name)
+        assertEquals(1, ws.state.value.project.activePattern)
+        assertEquals("BUILD", song.patterns[1].name)
     }
 
     @Test
@@ -145,6 +146,33 @@ class WorkstationTest {
         ws.setPatternLength(16)
         assertEquals(16, cellCount(ws))
         assertEquals("C-4 01 64 000", CellFormat.format(cell(ws, 0, 0)))
+    }
+
+    @Test
+    fun newSongClearsOnTheSecondPress() = runWs(Project.demo()) { ws ->
+        ws.newSong()
+        assertEquals("Peak Time", ws.state.value.project.name)
+        ws.newSong()
+        assertEquals("Untitled", ws.state.value.project.name)
+        assertTrue(ws.state.value.project.chain.isEmpty())
+    }
+
+    @Test
+    fun rhythmWritesDownbeatsAndOffbeats() = runWs { ws ->
+        ws.pullRhythm()
+        assertEquals(1, cell(ws, 0, 0).instrument)
+        assertEquals(1, cell(ws, 0, 2).instrument)
+        assertNull(cell(ws, 0, 1).pitch)
+    }
+
+    @Test
+    fun clearRowAndDuplicate() = runWs { ws ->
+        ws.enterPitch(60)
+        ws.setCursor(0, 0)
+        ws.duplicateSelection()
+        assertEquals(60, cell(ws, 0, 1).pitch)
+        ws.clearRow()
+        assertNull(cell(ws, 0, 0).pitch)
     }
 
     @Test

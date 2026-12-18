@@ -37,6 +37,13 @@ sealed interface AcceleratorCommand {
     data object Extend : AcceleratorCommand
     data class Lyric(val text: String) : AcceleratorCommand
     data object Help : AcceleratorCommand
+    data object NewSong : AcceleratorCommand
+    data object Rhythm : AcceleratorCommand
+    data object ClearRow : AcceleratorCommand
+    data object ClearColumn : AcceleratorCommand
+    data object Copy : AcceleratorCommand
+    data object Paste : AcceleratorCommand
+    data object Duplicate : AcceleratorCommand
 }
 
 class AcceleratorEffects(
@@ -81,6 +88,13 @@ object Accelerator {
         "cut 80",
         "oct 5",
         "name night bus",
+        "new",
+        "rhythm",
+        "clear row",
+        "clear column",
+        "copy",
+        "paste",
+        "duplicate",
     )
 
     fun hints(query: String): List<String> {
@@ -132,6 +146,16 @@ fun parseAccelerator(raw: String): AcceleratorCommand? {
         "extend" -> AcceleratorCommand.Extend
         "lyric" -> AcceleratorCommand.Lyric(rest)
         "help", "go", "?" -> AcceleratorCommand.Help
+        "new" -> AcceleratorCommand.NewSong
+        "rhythm" -> AcceleratorCommand.Rhythm
+        "clear" -> when (rest.lowercase()) {
+            "row" -> AcceleratorCommand.ClearRow
+            "col", "column" -> AcceleratorCommand.ClearColumn
+            else -> null
+        }
+        "copy" -> AcceleratorCommand.Copy
+        "paste" -> AcceleratorCommand.Paste
+        "duplicate", "dup" -> AcceleratorCommand.Duplicate
         else -> null
     }
 }
@@ -204,7 +228,14 @@ fun applyAccelerator(
             val draft = CoproducerDrafts.lyric(state.project, state.cursorChannel, state.cursorRow, command.text)
             reviseDraft(workstation, draft)
         }
-        AcceleratorCommand.Help -> workstation.setStatus("play, bpm, ptn, vocal, humanize, lyric, carry, theme, page")
+        AcceleratorCommand.Help -> workstation.setStatus("play, slot, vocal, rhythm, new, clear row, duplicate")
+        AcceleratorCommand.NewSong -> workstation.newSong()
+        AcceleratorCommand.Rhythm -> workstation.pullRhythm()
+        AcceleratorCommand.ClearRow -> workstation.clearRow()
+        AcceleratorCommand.ClearColumn -> workstation.clearColumn()
+        AcceleratorCommand.Copy -> workstation.copySelection()
+        AcceleratorCommand.Paste -> workstation.pasteSelection()
+        AcceleratorCommand.Duplicate -> workstation.duplicateSelection()
     }
     return true
 }

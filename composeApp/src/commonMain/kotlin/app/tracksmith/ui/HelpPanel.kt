@@ -28,15 +28,15 @@ private data class HelpTopic(val title: String, val body: String)
 private val topics = listOf(
     HelpTopic(
         "Play",
-        "Space starts and stops when the grid has focus. PLAY walks the loaded song from the section on screen. The SONG row is that form: verse, lift, hook, break, drop, outro. Click a section to go there. REC writes the next pad or key into the cell under the cursor.",
+        "Space starts and stops when the grid has focus. PLAY walks the SONG from the slot on screen. SLOT 01–08 are the patterns. SONG is the order of those slots, one bar each. NEW, twice, starts an empty song. SETTINGS holds the theme and the key size.",
     ),
     HelpTopic(
         "Grid",
-        "Click a cell. Arrows move. Home and End jump to the ends. Delete clears the cell. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. [ and ] change octave. The line is NOTE INST VOL FX.",
+        "Click a cell. Arrows move. Shift+arrows selects a block. Ctrl+C copies, Ctrl+V pastes, Ctrl+D duplicates the block below. Ctrl+Backspace clears the row. Ctrl+Shift+Backspace clears the column. Delete clears the cell or the selection. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. [ and ] change octave.",
     ),
     HelpTopic(
         "Pads",
-        "Eight pads. Press low on a pad for a softer hit, high for a harder one. A long press or a right-click learns that pad to MIDI. DRUM plays the kit, LEVELS spreads one slot, TRIG changes pattern, MIC records into the pad.",
+        "The top row matches the top row of an MPK Mini. DRUM is the kit. LEVELS is one sound at eight pitches. TRIG jumps to a slot. MIC records into a pad: tap once, tap again to keep it. A short press plays. Hold a pad to read it. Right-click learns MIDI. Drop a wav onto a pad.",
     ),
     HelpTopic(
         "GO",
@@ -44,7 +44,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Vocal",
-        "Load a wav, or record with MIC, onto the current pad. Stop the transport. VOCAL reads the pitch and writes a melody on the first empty channel. Empty pads get a tone, a kick, a hat, and a short chop of the take. Undo restores the score. The take itself stays the vocal.",
+        "Put a wav on a pad with WAV, a drop, or MIC. Stop. VOCAL reads the pitch and writes a melody on the first empty channel. Empty pads get a tone, a kick, a hat, and a chop of the take. RHYTHM then repeats the current pad on the downbeats and offbeats. ASK opens groove, extend, and lyric. Those are drafts: the local model is not loaded.",
     ),
     HelpTopic(
         "Files",

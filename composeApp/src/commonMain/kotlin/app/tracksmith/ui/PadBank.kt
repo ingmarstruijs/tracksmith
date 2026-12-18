@@ -72,10 +72,16 @@ fun PadBank(
                     ChassisKey(label = "VOCAL", active = false, onClick = onVocal)
                 }
                 if (onCoproducer != null) {
-                    ChassisKey(label = "AI", active = false, onClick = onCoproducer)
+                    ChassisKey(label = "ASK", active = false, onClick = onCoproducer)
                 }
             }
         }
+        Text(
+            "VOCAL reads the wav on the current pad and writes a melody, a kick, a hat, a tone, and a chop. ASK is groove, extend, and lyric.",
+            color = Chassis.muted,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
             PadMode.entries.forEach { mode ->
                 ChassisKey(
@@ -86,6 +92,12 @@ fun PadBank(
                 )
             }
         }
+        Text(
+            padModeHelp(state.padMode),
+            color = Chassis.text,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 12.sp,
+        )
         if (state.padMode == PadMode.SIXTEEN_LEVELS) {
             Text(
                 "SLOT",
@@ -109,24 +121,16 @@ fun PadBank(
                 fontSize = 11.sp,
             )
         }
-        if (state.padMode == PadMode.MIC_SAMPLE) {
-            Text(
-                "Arm a slot to receive the microphone.",
-                color = Chassis.muted,
-                fontSize = 11.sp,
-            )
-        }
         Column(
             Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            repeat(2) { row ->
+            listOf(4 to 8, 0 to 4).forEach { (start, end) ->
                 Row(
                     Modifier.weight(1f).fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    repeat(4) { column ->
-                        val index = row * 4 + column
+                    for (index in start until end) {
                         Pad(
                             workstation = workstation,
                             state = state,
@@ -167,6 +171,10 @@ private fun Pad(
             .background(if (lit) accent else accent.copy(alpha = 0.16f))
             .border(2.dp, border, shape)
             .semantics { contentDescription = "Pad ${index + 1}" }
+            .wavDrop { name, bytes ->
+                workstation.setCursor(index, state.cursorRow)
+                workstation.loadWav(name, bytes)
+            }
             .pointerInput(index) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
@@ -180,7 +188,7 @@ private fun Pad(
                     }
                     val released = withTimeoutOrNull(450) { waitForUpOrCancellation() }
                     if (released == null) {
-                        workstation.learnPad(index)
+                        workstation.inspectPad(index)
                         waitForUpOrCancellation()
                     } else {
                         onHit(velocity)
@@ -232,6 +240,13 @@ private fun PadMark(index: Int, color: Color) {
     }
 }
 
+private fun padModeHelp(mode: PadMode): String = when (mode) {
+    PadMode.DRUM_KIT -> "DRUM: each pad is one kit sound. REC writes it in that pad's column."
+    PadMode.SIXTEEN_LEVELS -> "LEVELS: one sound, eight pitches from C-4 up. Pick the sound, then play."
+    PadMode.PATTERN_TRIG -> "TRIG: pad 01 jumps to slot 01. While playing, the jump waits for the next row."
+    PadMode.MIC_SAMPLE -> "MIC: tap a pad to record. Tap the same pad again to keep the take."
+}
+
 private fun shortMode(mode: PadMode): String = when (mode) {
     PadMode.DRUM_KIT -> "DRUM"
     PadMode.SIXTEEN_LEVELS -> "LEVELS"
@@ -240,17 +255,16 @@ private fun shortMode(mode: PadMode): String = when (mode) {
 }
 
 private fun padTitle(state: WorkstationState, index: Int): String = when (state.padMode) {
-    PadMode.DRUM_KIT -> state.project.kit[index].short
+    PadMode.DRUM_KIT -> "%02d  %s".format(index + 1, state.project.kit[index].short)
     PadMode.SIXTEEN_LEVELS -> CellFormat.formatPitch(Track.DRUM_PITCH + index)
-    PadMode.PATTERN_TRIG -> "%02d".format(index + 1)
+    PadMode.PATTERN_TRIG -> "SLOT %02d".format(index + 1)
     PadMode.MIC_SAMPLE -> "%02d".format(index + 1)
 }
 
 private fun padCaption(state: WorkstationState, index: Int): String = when (state.padMode) {
-    PadMode.DRUM_KIT -> state.project.slotSamples.find { it.slot == index }?.name
-        ?: state.project.kit[index].label
-    PadMode.SIXTEEN_LEVELS -> "LVL"
-    PadMode.PATTERN_TRIG -> "PTN"
+    PadMode.DRUM_KIT -> state.project.slotSamples.find { it.slot == index }?.name ?: "808 · drop wav"
+    PadMode.SIXTEEN_LEVELS -> "one pitch of the chosen sound"
+    PadMode.PATTERN_TRIG -> "jump to this slot"
     PadMode.MIC_SAMPLE -> when {
         state.capturing && state.armedMicSlot == index -> "REC"
         state.armedMicSlot == index -> "ARMED"

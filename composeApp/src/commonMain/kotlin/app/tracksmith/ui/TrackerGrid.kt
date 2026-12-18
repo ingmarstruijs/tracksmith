@@ -37,6 +37,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
@@ -139,7 +140,7 @@ fun TrackerGrid(
                     )
                     repeat(Track.CHANNELS) { channel ->
                         val cell = pattern.channels[channel].cells[row]
-                        val selected = state.cursorChannel == channel && state.cursorRow == row
+                        val selected = state.covers(channel, row)
                         Box(
                             Modifier
                                 .width(cellWidth)
@@ -179,15 +180,27 @@ private fun handleKey(
     workstation: Workstation,
 ): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
-    if (event.isCtrlPressed || event.isMetaPressed || event.isAltPressed) return false
+    val command = event.isCtrlPressed || event.isMetaPressed
+    if (command && !event.isAltPressed) {
+        when (event.key) {
+            Key.C -> workstation.copySelection()
+            Key.V -> workstation.pasteSelection()
+            Key.D -> workstation.duplicateSelection()
+            Key.Backspace -> if (event.isShiftPressed) workstation.clearColumn() else workstation.clearRow()
+            else -> return false
+        }
+        return true
+    }
+    if (event.isAltPressed) return false
+    val extend = event.isShiftPressed
     when (event.key) {
-        Key.DirectionLeft -> workstation.moveCursor(-1, 0)
-        Key.DirectionRight -> workstation.moveCursor(1, 0)
-        Key.DirectionUp -> workstation.moveCursor(0, -1)
-        Key.DirectionDown -> workstation.moveCursor(0, 1)
+        Key.DirectionLeft -> workstation.moveCursor(-1, 0, extend)
+        Key.DirectionRight -> workstation.moveCursor(1, 0, extend)
+        Key.DirectionUp -> workstation.moveCursor(0, -1, extend)
+        Key.DirectionDown -> workstation.moveCursor(0, 1, extend)
         Key.MoveHome -> workstation.jumpToRow(0)
         Key.MoveEnd -> workstation.jumpToRow(state.project.patternLength - 1)
-        Key.Delete, Key.Backspace -> workstation.clearCell()
+        Key.Delete, Key.Backspace -> if (state.selecting) workstation.clearSelection() else workstation.clearCell()
         Key.Spacebar -> workstation.togglePlay()
         Key.LeftBracket -> workstation.nudgeOctave(-1)
         Key.RightBracket -> workstation.nudgeOctave(1)

@@ -42,8 +42,21 @@ data class WorkstationState(
     val octave: Int,
     val chainStep: Int,
     val midiDevice: String,
+    val suggestRhythm: Boolean,
+    val selecting: Boolean,
+    val anchorChannel: Int,
+    val anchorRow: Int,
     val status: String,
-)
+) {
+    fun covers(channel: Int, row: Int): Boolean {
+        if (!selecting) return channel == cursorChannel && row == cursorRow
+        val channelStart = minOf(anchorChannel, cursorChannel)
+        val channelEnd = maxOf(anchorChannel, cursorChannel)
+        val rowStart = minOf(anchorRow, cursorRow)
+        val rowEnd = maxOf(anchorRow, cursorRow)
+        return channel in channelStart..channelEnd && row in rowStart..rowEnd
+    }
+}
 
 class Workstation(
     initial: Project,
@@ -72,6 +85,12 @@ class Workstation(
     private var chainJump: Boolean = false
     private var octave: Int = 4
     private var midiDevice: String = "No MIDI"
+    private var suggestRhythm: Boolean = false
+    private var selecting: Boolean = false
+    private var anchorChannel: Int = 0
+    private var anchorRow: Int = 0
+    private var confirmNew: Boolean = false
+    private var clip: Clip? = null
     private var status: String = "Ready"
     private val flashToken = IntArray(Track.PADS)
     private var undoProject: Project? = null
@@ -95,6 +114,7 @@ class Workstation(
                     if (at >= 0) chainStep = at
                 }
                 chainJump = false
+                confirmNew = false
                 status = if (followChain) project.patterns[project.activePattern].name else "Playing"
                 publish()
                 project.bpm
@@ -189,13 +209,161 @@ class Workstation(
         update {
             cursorChannel = channel.coerceIn(0, Track.CHANNELS - 1)
             cursorRow = row.coerceIn(0, project.patternLength - 1)
+            anchorChannel = cursorChannel
+            anchorRow = cursorRow
+            selecting = false
         }
     }
 
-    fun moveCursor(channels: Int, rows: Int) {
+    fun moveCursor(channels: Int, rows: Int, extend: Boolean = false) {
         update {
             cursorChannel = (cursorChannel + channels).mod(Track.CHANNELS)
             cursorRow = (cursorRow + rows).mod(project.patternLength)
+            if (extend) {
+                selecting = true
+            } else {
+                anchorChannel = cursorChannel
+                anchorRow = cursorRow
+                selecting = false
+            }
+        }
+    }
+
+    fun inspectPad(index: Int) {
+        if (index !in 0 until Track.PADS) return
+        update {
+            cursorChannel = index
+            anchorChannel = index
+            anchorRow = cursorRow
+            selecting = false
+            val sample = project.slotSamples.find { it.slot == index }
+            val sound = sample?.name ?: project.kit[index].label
+            status = "Pad ${index + 1} $sound. Drop a wav here. Right-click learns MIDI. RHYTHM repeats this pad."
+        }
+    }
+
+    fun newSong() {
+        update {
+            if (!confirmNew) {
+                confirmNew = true
+                status = "NEW again starts an empty song. Peak Time stays until then."
+                return@update
+            }
+            confirmNew = false
+            suggestRhythm = false
+            project = Project(name = "Untitled", bpm = 128).normalized()
+            chainStep = 0
+            followChain = false
+            cursorChannel = 0
+            cursorRow = 0
+            anchorChannel = 0
+            anchorRow = 0
+            selecting = false
+            playheadRow = null
+            status = "Empty song. SLOT is one pattern. SONG is the bar order, still empty, so SLOT 01 loops."
+        }
+    }
+
+    fun pullRhythm() {
+        update {
+            confirmNew = false
+            suggestRhythm = false
+            val slot = sampleSlot()
+            val instrument = slot + 1
+            var wrote = 0
+            for (row in 0 until project.patternLength) {
+                val beat = row % 4 == 0
+                val offbeat = row % 4 == 2
+                if (!beat && !offbeat) continue
+                val volume = if (beat) Track.DEFAULT_VOLUME else 0x40
+                project = project.withCell(
+                    project.activePattern,
+                    slot,
+                    row,
+                    Cell(Track.DRUM_PITCH, instrument, volume, 0),
+                )
+                wrote += 1
+            }
+            val name = project.slotSamples.find { it.slot == slot }?.name ?: project.kit[slot].short
+            status = "Rhythm wrote $name on downbeats and offbeats. $wrote hits."
+        }
+    }
+
+    fun clearRow() {
+        update {
+            confirmNew = false
+            for (channel in 0 until Track.CHANNELS) {
+                project = project.withCell(project.activePattern, channel, cursorRow, Cell())
+            }
+            selecting = false
+            status = "Cleared row ${cursorRow.toString(16).uppercase().padStart(2, '0')}"
+        }
+    }
+
+    fun clearColumn() {
+        update {
+            confirmNew = false
+            for (row in 0 until project.patternLength) {
+                project = project.withCell(project.activePattern, cursorChannel, row, Cell())
+            }
+            selecting = false
+            status = "Cleared column ${cursorChannel + 1}"
+        }
+    }
+
+    fun clearSelection() {
+        update {
+            confirmNew = false
+            val (channelStart, channelEnd, rowStart, rowEnd) = selectionBounds()
+            for (row in rowStart..rowEnd) {
+                for (channel in channelStart..channelEnd) {
+                    project = project.withCell(project.activePattern, channel, row, Cell())
+                }
+            }
+            selecting = false
+            anchorChannel = cursorChannel
+            anchorRow = cursorRow
+            status = "Cleared"
+        }
+    }
+
+    fun copySelection() {
+        update {
+            val (channelStart, channelEnd, rowStart, rowEnd) = selectionBounds()
+            clip = Clip(
+                channels = channelEnd - channelStart + 1,
+                rows = rowEnd - rowStart + 1,
+                cells = capture(channelStart, channelEnd, rowStart, rowEnd),
+            )
+            status = "Copied ${clip?.rows}×${clip?.channels}"
+        }
+    }
+
+    fun pasteSelection() {
+        update {
+            val taken = clip
+            if (taken == null) {
+                status = "Nothing copied"
+                return@update
+            }
+            confirmNew = false
+            paste(cursorChannel, cursorRow, taken)
+            status = "Pasted ${taken.rows}×${taken.channels}"
+        }
+    }
+
+    fun duplicateSelection() {
+        update {
+            confirmNew = false
+            val (channelStart, channelEnd, rowStart, rowEnd) = selectionBounds()
+            val taken = Clip(
+                channels = channelEnd - channelStart + 1,
+                rows = rowEnd - rowStart + 1,
+                cells = capture(channelStart, channelEnd, rowStart, rowEnd),
+            )
+            clip = taken
+            paste(channelStart, rowEnd + 1, taken)
+            status = "Duplicated below the selection"
         }
     }
 
@@ -333,7 +501,8 @@ class Workstation(
                 next = next.withCell(next.activePattern, placed.channel, placed.row, placed.cell)
             }
             project = next
-            status = plan.detail
+            suggestRhythm = true
+            status = "${plan.detail} RHYTHM repeats the pad under the cursor."
         }
     }
 
@@ -367,7 +536,8 @@ class Workstation(
         engine.load(slot, pcm, Track.DRUM_PITCH, 127)
         update {
             project = project.withSlotSample(SlotSample(slot, name, path))
-            status = "Slot ${slot + 1} $name"
+            suggestRhythm = true
+            status = "Slot ${slot + 1} $name is on this pad. RHYTHM repeats it on the downbeats and offbeats."
         }
     }
 
@@ -550,8 +720,48 @@ class Workstation(
         octave = octave,
         chainStep = chainStep,
         midiDevice = midiDevice,
+        suggestRhythm = suggestRhythm,
+        selecting = selecting,
+        anchorChannel = anchorChannel,
+        anchorRow = anchorRow,
         status = status,
     )
+
+    private fun selectionBounds(): Selection {
+        if (!selecting) return Selection(cursorChannel, cursorChannel, cursorRow, cursorRow)
+        return Selection(
+            channelStart = minOf(anchorChannel, cursorChannel),
+            channelEnd = maxOf(anchorChannel, cursorChannel),
+            rowStart = minOf(anchorRow, cursorRow),
+            rowEnd = maxOf(anchorRow, cursorRow),
+        )
+    }
+
+    private fun capture(channelStart: Int, channelEnd: Int, rowStart: Int, rowEnd: Int): List<Cell> {
+        val pattern = project.patterns[project.activePattern]
+        val cells = mutableListOf<Cell>()
+        for (row in rowStart..rowEnd) {
+            for (channel in channelStart..channelEnd) {
+                cells += pattern.channels[channel].cells[row]
+            }
+        }
+        return cells
+    }
+
+    private fun paste(channel: Int, row: Int, taken: Clip) {
+        var index = 0
+        for (dy in 0 until taken.rows) {
+            for (dx in 0 until taken.channels) {
+                val cell = taken.cells[index]
+                index += 1
+                val targetChannel = channel + dx
+                val targetRow = row + dy
+                if (targetChannel in 0 until Track.CHANNELS && targetRow in 0 until project.patternLength) {
+                    project = project.withCell(project.activePattern, targetChannel, targetRow, cell)
+                }
+            }
+        }
+    }
 
     private fun advanceChain() {
         val chain = project.chain
@@ -563,3 +773,16 @@ class Workstation(
         status = project.patterns[index].name
     }
 }
+
+private data class Selection(
+    val channelStart: Int,
+    val channelEnd: Int,
+    val rowStart: Int,
+    val rowEnd: Int,
+)
+
+private data class Clip(
+    val channels: Int,
+    val rows: Int,
+    val cells: List<Cell>,
+)

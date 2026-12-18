@@ -33,6 +33,7 @@ fun BenchFrame(
     onTouch: (Boolean) -> Unit,
     onPalette: () -> Unit,
     onHelp: () -> Unit,
+    onSettings: () -> Unit,
     effects: AcceleratorEffects,
 ) {
     Column(
@@ -57,10 +58,7 @@ fun BenchFrame(
                 fontSize = 13.sp,
             )
             Spacer(Modifier.weight(1f))
-            ThemeKeys(look, onLook)
-            if (form == FormFactor.Desktop) {
-                ChassisKey(label = if (touch) "TOUCH" else "KEYS", active = touch, onClick = { onTouch(!touch) })
-            }
+            ChassisKey(label = "SETTINGS", active = false, onClick = onSettings)
             ChassisKey(label = "HELP", active = false, onClick = onHelp)
             ChassisKey(label = "GO", active = false, onClick = onPalette)
         }
@@ -86,7 +84,7 @@ fun BenchFrame(
         }
         ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette, onHelp = onHelp)
         Text(
-            "F1 manual    Ctrl+K commands    Space plays",
+            "F1 manual    Ctrl+K commands    Shift+arrows select    Ctrl+C copy    Ctrl+V paste    Ctrl+D duplicate    Ctrl+Backspace clears the row",
             color = Chassis.muted,
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,

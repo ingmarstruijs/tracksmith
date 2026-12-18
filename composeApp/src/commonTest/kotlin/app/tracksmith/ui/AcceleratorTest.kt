@@ -21,6 +21,8 @@ class AcceleratorTest {
         assertEquals(AcceleratorCommand.Page(PhonePage.Song), parseAccelerator("page song"))
         assertEquals(AcceleratorCommand.Lyric("walk the line"), parseAccelerator("lyric walk the line"))
         assertEquals(AcceleratorCommand.Learn("pad:2"), parseAccelerator("learn pad 3"))
+        assertEquals(AcceleratorCommand.ClearRow, parseAccelerator("clear row"))
+        assertEquals(AcceleratorCommand.Duplicate, parseAccelerator("duplicate"))
         assertNull(parseAccelerator("nope"))
         assertNull(parseAccelerator("ptn 9"))
         assertNull(parseAccelerator(""))
