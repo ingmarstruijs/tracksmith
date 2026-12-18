@@ -319,3 +319,31 @@ fun ThemeKeys(look: ChassisLook, onLook: (ChassisLook) -> Unit) {
 }
 
 fun Project.benchLabel(): String = name.ifBlank { "Untitled" }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SongStrip(state: WorkstationState, workstation: Workstation) {
+    val chain = state.project.chain
+    if (chain.isEmpty()) return
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            "SONG",
+            color = Chassis.muted,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 12.sp,
+            modifier = Modifier.padding(top = 10.dp, end = 2.dp),
+        )
+        chain.forEachIndexed { step, pattern ->
+            val current = state.chainStep == step && state.project.activePattern == pattern
+            ChassisKey(
+                label = state.project.patterns[pattern].name,
+                active = current,
+                onClick = { workstation.requestChainStep(step) },
+            )
+        }
+    }
+}

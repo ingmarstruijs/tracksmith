@@ -75,6 +75,7 @@ fun PhoneBench(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 18.sp,
                     )
+                    SongStrip(state, workstation)
                     TransportCluster(state, workstation, showPlay = false, showPatterns = true)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ThemeKeys(look, onLook)

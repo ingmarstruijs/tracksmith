@@ -64,6 +64,7 @@ fun BenchFrame(
             ChassisKey(label = "GO", active = false, onClick = onPalette)
         }
         TransportCluster(state, workstation, showPlay = true, showPatterns = true)
+        SongStrip(state, workstation)
         Row(Modifier.weight(1f).fillMaxWidth()) {
             TrackerGrid(
                 state = state,

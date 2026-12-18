@@ -28,7 +28,7 @@ private data class HelpTopic(val title: String, val body: String)
 private val topics = listOf(
     HelpTopic(
         "Play",
-        "Space starts and stops when the grid has focus. PLAY does the same. REC writes the next pad or key into the cell under the cursor. The demo pattern is already on pattern 01: kick, snare, and hat at 120.",
+        "Space starts and stops when the grid has focus. PLAY walks the loaded song from the section on screen. The SONG row is that form: verse, lift, hook, break, drop, outro. Click a section to go there. REC writes the next pad or key into the cell under the cursor.",
     ),
     HelpTopic(
         "Grid",

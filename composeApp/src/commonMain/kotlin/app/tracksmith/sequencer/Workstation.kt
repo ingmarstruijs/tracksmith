@@ -40,6 +40,7 @@ data class WorkstationState(
     val litPads: Set<Int>,
     val pendingPattern: Int?,
     val octave: Int,
+    val chainStep: Int,
     val status: String,
 )
 
@@ -65,6 +66,9 @@ class Workstation(
     private var learning: String? = null
     private var litPads: Set<Int> = emptySet()
     private var pendingPattern: Int? = null
+    private var chainStep: Int = 0
+    private var followChain: Boolean = true
+    private var chainJump: Boolean = false
     private var octave: Int = 4
     private var status: String = "Ready"
     private val flashToken = IntArray(Track.PADS)
@@ -80,7 +84,16 @@ class Workstation(
                 if (playing) return@withLock null
                 playing = true
                 nextRow = cursorRow.coerceIn(0, project.patternLength - 1)
-                status = "Playing"
+                val chain = project.chain
+                if (chain.isNotEmpty() && chainStep in chain.indices && chain[chainStep] == project.activePattern) {
+                    followChain = true
+                } else {
+                    val at = chain.indexOf(project.activePattern)
+                    followChain = at >= 0
+                    if (at >= 0) chainStep = at
+                }
+                chainJump = false
+                status = if (followChain) project.patterns[project.activePattern].name else "Playing"
                 publish()
                 project.bpm
             }
@@ -94,6 +107,7 @@ class Workstation(
             playing = false
             playheadRow = null
             pendingPattern = null
+            chainJump = false
             litPads = emptySet()
             status = "Stopped"
         }
@@ -130,7 +144,21 @@ class Workstation(
     }
 
     fun requestPattern(index: Int) {
-        update { applyPatternRequest(index) }
+        update {
+            chainJump = false
+            applyPatternRequest(index)
+        }
+    }
+
+    fun requestChainStep(step: Int) {
+        update {
+            val chain = project.chain
+            if (step !in chain.indices) return@update
+            chainStep = step
+            followChain = true
+            chainJump = true
+            applyPatternRequest(chain[step])
+        }
     }
 
     fun setPadMode(mode: PadMode) {
@@ -242,7 +270,14 @@ class Workstation(
             pendingPattern?.let { index ->
                 project = project.copy(activePattern = index)
                 pendingPattern = null
-            }
+                if (chainJump) {
+                    chainJump = false
+                    followChain = true
+                    status = project.patterns[index].name
+                } else {
+                    followChain = false
+                }
+            } ?: advanceChain()
             val length = project.patternLength
             val row = nextRow.mod(length)
             playheadRow = row
@@ -406,6 +441,9 @@ class Workstation(
             cursorRow = 0
             nextRow = 0
             pendingPattern = null
+            chainStep = 0
+            followChain = true
+            chainJump = false
             litPads = emptySet()
             capturing = false
             learning = null
@@ -504,6 +542,17 @@ class Workstation(
         litPads = litPads.toSet(),
         pendingPattern = pendingPattern,
         octave = octave,
+        chainStep = chainStep,
         status = status,
     )
+
+    private fun advanceChain() {
+        val chain = project.chain
+        if (!followChain || chain.isEmpty() || playheadRow == null || nextRow != 0) return
+        chainStep = (chainStep.coerceIn(0, chain.lastIndex) + 1) % chain.size
+        val index = chain[chainStep]
+        if (index == project.activePattern) return
+        project = project.copy(activePattern = index)
+        status = project.patterns[index].name
+    }
 }

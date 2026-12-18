@@ -11,6 +11,7 @@ data class Project(
     val kit: List<DrumVoice> = DrumVoice.entries,
     val slotSamples: List<SlotSample> = emptyList(),
     val activePattern: Int = 0,
+    val chain: List<Int> = emptyList(),
 ) {
     fun normalized(): Project {
         val rows = if (patternLength in Track.LENGTHS) patternLength else 16
@@ -44,6 +45,7 @@ data class Project(
                     )
                 },
             activePattern = activePattern.coerceIn(0, Track.PATTERNS - 1),
+            chain = chain.filter { it in 0 until Track.PATTERNS },
         )
     }
 
@@ -64,21 +66,6 @@ data class Project(
     }
 
     companion object {
-        fun demo(): Project {
-            var project = Project()
-            val kick = Cell(Track.DRUM_PITCH, 1, Track.DEFAULT_VOLUME, 0)
-            val snare = Cell(Track.DRUM_PITCH, 2, Track.DEFAULT_VOLUME, 0)
-            val hat = Cell(Track.DRUM_PITCH, 3, 0x50, 0)
-            for (row in listOf(0, 4, 8, 12)) {
-                project = project.withCell(0, 0, row, kick)
-            }
-            for (row in listOf(4, 12)) {
-                project = project.withCell(0, 1, row, snare)
-            }
-            for (row in 0 until 16 step 2) {
-                project = project.withCell(0, 2, row, hat)
-            }
-            return project.normalized()
-        }
+        fun demo(): Project = DemoSong.project()
     }
 }

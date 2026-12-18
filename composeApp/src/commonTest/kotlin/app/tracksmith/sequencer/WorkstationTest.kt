@@ -21,6 +21,31 @@ class WorkstationTest {
     }
 
     @Test
+    fun demoSongMovesToTheNextSection() = runWs(Project.demo()) { ws ->
+        val song = ws.state.value.project
+        assertEquals("Night Drive", song.name)
+        assertEquals("VERSE", song.patterns[0].name)
+        assertEquals(16, song.chain.size)
+        assertEquals(57, song.patterns[0].channels[6].cells[2].pitch)
+        ws.play()
+        repeat(33) { ws.onClockTick() }
+        assertEquals(2, ws.state.value.chainStep)
+        assertEquals(6, ws.state.value.project.activePattern)
+        assertEquals("VERSE B", song.patterns[6].name)
+    }
+
+    @Test
+    fun patternTrigLeavesTheSongChain() = runWs(Project.demo()) { ws ->
+        ws.play()
+        ws.onClockTick()
+        ws.requestPattern(3)
+        ws.onClockTick()
+        assertEquals(3, ws.state.value.project.activePattern)
+        repeat(20) { ws.onClockTick() }
+        assertEquals(3, ws.state.value.project.activePattern)
+    }
+
+    @Test
     fun fifthTickLightsKickSnareAndHat() = runWs(Project.demo()) { ws ->
         ws.play()
         repeat(5) { ws.onClockTick() }
