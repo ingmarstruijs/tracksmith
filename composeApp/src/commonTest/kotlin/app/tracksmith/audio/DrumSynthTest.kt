@@ -7,6 +7,13 @@ import kotlin.test.assertTrue
 
 class DrumSynthTest {
     @Test
+    fun bundledKickIsARealHit() {
+        val pcm = WavPcm.decode(DemoKit.wav("kick.wav")!!)
+        assertTrue(pcm != null && pcm.size > 1_000)
+        assertTrue(pcm!!.maxOf { abs(it) } > 0.4f)
+    }
+
+    @Test
     fun kickHasEnergyThenDecays() {
         val synth = DrumSynth()
         val silent = FloatArray(64)

@@ -4,6 +4,7 @@ import app.tracksmith.audio.SampleForge
 import app.tracksmith.audio.VoiceEngine
 import app.tracksmith.audio.WavPcm
 import app.tracksmith.audio.persistSample
+import app.tracksmith.audio.DemoKit
 import app.tracksmith.audio.readPersistedSample
 import app.tracksmith.domain.Arrangement
 import app.tracksmith.domain.Cell
@@ -103,6 +104,10 @@ class Workstation(
     private var undoVocalSlot: Int? = null
     private val _state = MutableStateFlow(snapshot())
     val state: StateFlow<WorkstationState> = _state.asStateFlow()
+
+    init {
+        mountSamples(project)
+    }
 
     fun restart() {
         clock.stop()
@@ -501,7 +506,7 @@ class Workstation(
         update {
             if (!confirmNew) {
                 confirmNew = true
-                status = "NEW again starts an empty song. Peak Time stays until then."
+                status = "NEW again starts an empty song. Hard Peak stays until then."
                 return@update
             }
             confirmNew = false
@@ -729,7 +734,8 @@ class Workstation(
         }
         val slot = runBlocking { mutex.withLock { sampleSlot() } }
         val pcm = engine.peek(slot)
-        if (pcm == null) {
+        val factory = factorySample(slot)
+        if (pcm == null || (factory != null && pcm.contentEquals(factory))) {
             setStatus("Load or record a vocal on this pad")
             return
         }
@@ -854,16 +860,7 @@ class Workstation(
     fun replaceProject(loaded: Project) {
         clock.stop()
         val normalized = loaded.normalized()
-        normalized.slotSamples.forEach { slot ->
-            engine.setLevel(slot.slot, slot.level)
-            engine.setDecay(slot.slot, slot.decay)
-            engine.setRoot(slot.slot, slot.root)
-            engine.setCutoff(slot.slot, slot.cutoff)
-            val path = slot.path ?: return@forEach
-            val bytes = readPersistedSample(path) ?: return@forEach
-            val pcm = WavPcm.decode(bytes) ?: return@forEach
-            engine.load(slot.slot, pcm, slot.root, slot.cutoff)
-        }
+        mountSamples(normalized)
         update {
             project = normalized
             playing = false
@@ -957,6 +954,33 @@ class Workstation(
                 publish()
             }
         }
+    }
+
+    private fun factorySample(slot: Int): FloatArray? {
+        val path = project.slotSamples.find { it.slot == slot }?.path ?: return null
+        if (!path.startsWith("bundled:")) return null
+        val bytes = DemoKit.wav(path.removePrefix("bundled:")) ?: return null
+        return WavPcm.decode(bytes)
+    }
+
+    private fun mountSamples(loaded: Project) {
+        var bundled = false
+        loaded.slotSamples.forEach { slot ->
+            engine.setLevel(slot.slot, slot.level)
+            engine.setDecay(slot.slot, slot.decay)
+            engine.setRoot(slot.slot, slot.root)
+            engine.setCutoff(slot.slot, slot.cutoff)
+            val path = slot.path ?: return@forEach
+            val bytes = if (path.startsWith("bundled:")) {
+                bundled = true
+                DemoKit.wav(path.removePrefix("bundled:"))
+            } else {
+                readPersistedSample(path)
+            } ?: return@forEach
+            val pcm = WavPcm.decode(bytes) ?: return@forEach
+            engine.load(slot.slot, pcm, slot.root, slot.cutoff)
+        }
+        if (bundled) engine.setDrive(52)
     }
 
     private fun publish() {

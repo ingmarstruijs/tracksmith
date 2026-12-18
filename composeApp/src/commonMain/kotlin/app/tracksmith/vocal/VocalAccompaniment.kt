@@ -54,6 +54,8 @@ object VocalAccompaniment {
         val hatChannel = emptyChannels.getOrNull(3)
         val freePads = (0 until Track.PADS).filter { index ->
             index != slot && project.slotSamples.none { it.slot == index }
+        }.ifEmpty {
+            (Track.PADS - 1 downTo 0).filter { it != slot }
         }
         val shots = shots(pcm, root, freePads)
         val tone = shots.firstOrNull { it.name == "tone" }

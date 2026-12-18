@@ -46,7 +46,7 @@ class AcceleratorTest {
         assertEquals(ChassisLook.Signal, look)
         assertTrue(applyAccelerator("humanize", ws, effects))
         val cell = ws.state.value.project.patterns[0].channels[0].cells[0]
-        assertEquals(Cell(Track.DRUM_PITCH, 1, 94, 0xD00), cell)
+        assertEquals(Cell(Track.DRUM_PITCH, 1, 121, 0xD00), cell)
         assertTrue(ws.state.value.status.contains("Local model is not loaded"))
         ws.close()
     }

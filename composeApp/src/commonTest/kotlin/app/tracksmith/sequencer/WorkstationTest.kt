@@ -23,11 +23,12 @@ class WorkstationTest {
     @Test
     fun demoSongMovesToTheNextSection() = runWs(Project.demo()) { ws ->
         val song = ws.state.value.project
-        assertEquals("Peak Time", song.name)
-        assertEquals(128, song.bpm)
+        assertEquals("Hard Peak", song.name)
+        assertEquals(148, song.bpm)
         assertEquals("GROOVE", song.patterns[0].name)
         assertEquals(16, song.chain.size)
-        assertEquals(57, song.patterns[0].channels[6].cells[2].pitch)
+        assertEquals(53, song.patterns[0].channels[6].cells[2].pitch)
+        assertEquals("dist kick", song.slotSamples.first { it.slot == 0 }.name)
         ws.play()
         repeat(33) { ws.onClockTick() }
         assertEquals(2, ws.state.value.chainStep)
@@ -142,16 +143,16 @@ class WorkstationTest {
     fun patternLengthKeepsExistingNotes() = runWs(Project.demo()) { ws ->
         ws.setPatternLength(32)
         assertEquals(32, cellCount(ws))
-        assertEquals("C-4 01 64 000", CellFormat.format(cell(ws, 0, 0)))
+        assertEquals("C-4 01 7F 000", CellFormat.format(cell(ws, 0, 0)))
         ws.setPatternLength(16)
         assertEquals(16, cellCount(ws))
-        assertEquals("C-4 01 64 000", CellFormat.format(cell(ws, 0, 0)))
+        assertEquals("C-4 01 7F 000", CellFormat.format(cell(ws, 0, 0)))
     }
 
     @Test
     fun newSongClearsOnTheSecondPress() = runWs(Project.demo()) { ws ->
         ws.newSong()
-        assertEquals("Peak Time", ws.state.value.project.name)
+        assertEquals("Hard Peak", ws.state.value.project.name)
         ws.newSong()
         assertEquals("Untitled", ws.state.value.project.name)
         assertTrue(ws.state.value.project.chain.isEmpty())
