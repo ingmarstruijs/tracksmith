@@ -1,6 +1,5 @@
 package app.tracksmith.ui
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -51,8 +49,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.boundsInRoot
@@ -979,18 +975,6 @@ private fun ArrangementNames(state: WorkstationState, workstation: Workstation, 
 
 private val TouchBarActionSize = 48.dp
 
-@OptIn(ExperimentalComposeUiApi::class)
-private fun Modifier.wheelScrollHorizontally(state: ScrollState): Modifier =
-    onPointerEvent(PointerEventType.Scroll) { event ->
-        for (change in event.changes) {
-            val delta = change.scrollDelta
-            // Leave native horizontal gestures alone; translate only vertical mouse wheel events.
-            if (!change.isConsumed && delta.x == 0f && delta.y != 0f) {
-                if (state.dispatchRawDelta(delta.y * 40.dp.toPx()) != 0f) change.consume()
-            }
-        }
-    }
-
 @Composable
 private fun ArrangementBars(
     state: WorkstationState,
@@ -999,17 +983,19 @@ private fun ArrangementBars(
     modifier: Modifier = Modifier,
 ) {
     val chain = state.project.chain
-    val barHeight = if (LocalTouch.current && chain.isNotEmpty()) maxOf(band, TouchBarActionSize) else band
-    Box(modifier.height(barHeight), contentAlignment = Alignment.CenterStart) {
+    val barHeight = if (LocalTouch.current) maxOf(band, TouchBarActionSize) else band
+    Column(modifier) {
         if (chain.isEmpty()) {
-            Text(
-                "No bars yet, so the slot on screen loops.",
-                color = Chassis.muted,
-                fontFamily = ChassisType.ui,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Box(Modifier.height(band), contentAlignment = Alignment.CenterStart) {
+                Text(
+                    "No bars yet, so the slot on screen loops.",
+                    color = Chassis.muted,
+                    fontFamily = ChassisType.ui,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         } else {
             val bounds = remember { mutableStateMapOf<Int, Rect>() }
             var dragging by remember { mutableStateOf<Int?>(null) }
@@ -1066,6 +1052,7 @@ private fun ArrangementBars(
                     )
                 }
             }
+            ArrangementScrollbar(barScroll)
         }
     }
 }
