@@ -97,6 +97,8 @@ Modern DAWs drown musicians in endless menus, subscriptions, and mouse clicks. B
 - [ ] **Phase 3:** `UniversalMidiManager`, JSON `MIDI Learn` & `AkaiMpkMiniDriver` (SysEx)
 - [ ] **Phase 4:** Embedded `LocalAiCoproducer` (Quantize, Extend & Lyric-to-Melody)
 
+The proposal through 2030, including on-device sample recipes, is in [`ROADMAP.md`](./ROADMAP.md).
+
 ---
 
 ## 📜 Manifesto & AI-Assisted Development
