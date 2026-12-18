@@ -57,6 +57,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -863,8 +864,7 @@ private fun SongStrip(
     modifier: Modifier = Modifier,
 ) {
     val current = state.project.arrangements.getOrNull(state.project.arrangement)
-    var name by remember(current?.name, state.project.arrangement) { mutableStateOf(current?.name ?: "Main") }
-    var confirm by remember { mutableStateOf<String?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val phone = LocalFormFactor.current == FormFactor.Phone
     Column(modifier) {
         if (phone) {
@@ -873,8 +873,7 @@ private fun SongStrip(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                ArrangementControls(state, workstation, name, { name = it }, band) { confirm = "delete" }
-                ArrangementNames(state, workstation, band)
+                ArrangementControls(state, workstation, band) { confirmDelete = true }
             }
             ArrangementBars(state, workstation, band, Modifier.fillMaxWidth().padding(top = 4.dp))
         } else {
@@ -883,30 +882,21 @@ private fun SongStrip(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                ArrangementControls(state, workstation, name, { name = it }, band) { confirm = "delete" }
-                val namesScroll = rememberScrollState()
-                Row(
-                    Modifier.widthIn(max = 200.dp)
-                        .wheelScrollHorizontally(namesScroll)
-                        .horizontalScroll(namesScroll),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    ArrangementNames(state, workstation, band)
-                }
+                ArrangementControls(state, workstation, band) { confirmDelete = true }
                 ArrangementBars(state, workstation, band, Modifier.weight(1f))
             }
         }
-        if (confirm == "delete") {
+        if (confirmDelete) {
             val title = current?.name ?: "this arrangement"
             ConfirmAction(
                 title = "Delete $title?",
                 body = "This removes the arrangement. The other arrangements stay in the song.",
                 confirm = "DELETE",
                 onConfirm = {
-                    confirm = null
+                    confirmDelete = false
                     workstation.deleteArrangement()
                 },
-                onDismiss = { confirm = null },
+                onDismiss = { confirmDelete = false },
             )
         }
     }
@@ -916,24 +906,11 @@ private fun SongStrip(
 private fun ArrangementControls(
     state: WorkstationState,
     workstation: Workstation,
-    name: String,
-    onName: (String) -> Unit,
-    band: androidx.compose.ui.unit.Dp,
+    band: Dp,
     onDelete: () -> Unit,
 ) {
-    val current = state.project.arrangements.getOrNull(state.project.arrangement)
     ChassisMark("ARRANGEMENT")
-    TouchField(
-        value = name,
-        onValueChange = onName,
-        title = "NAME",
-        modifier = Modifier.width(if (LocalFormFactor.current == FormFactor.Phone) 88.dp else 108.dp),
-        doneLabel = "RENAME",
-        textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 12.sp),
-        fieldHeight = band,
-        onDone = { workstation.renameArrangement(it) },
-        onCancel = { onName(current?.name ?: "Main") },
-    )
+    ArrangementPicker(state, workstation, band)
     ChassisKey(
         label = "NEW",
         active = false,
@@ -961,15 +938,77 @@ private fun ArrangementControls(
 }
 
 @Composable
-private fun ArrangementNames(state: WorkstationState, workstation: Workstation, band: androidx.compose.ui.unit.Dp) {
-    state.project.arrangements.forEachIndexed { index, item ->
-        ChassisKey(
-            label = item.name,
-            active = index == state.project.arrangement,
-            onClick = { workstation.selectArrangement(index) },
-            hint = "Shows ${item.name}. Play starts from the arrangement you pick.",
-            height = band,
-        )
+private fun ArrangementPicker(state: WorkstationState, workstation: Workstation, band: Dp) {
+    val selectedIndex = state.project.arrangement
+    val items = state.project.arrangements
+    val currentName = items.getOrNull(selectedIndex)?.name ?: "Main"
+    var name by remember(currentName, selectedIndex) { mutableStateOf(currentName) }
+    var open by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(8.dp)
+    val amber = Chassis.amber
+    Box {
+        Row(
+            Modifier.width(if (LocalFormFactor.current == FormFactor.Phone) 124.dp else 152.dp)
+                .height(band)
+                .clip(shape)
+                .background(amber.copy(alpha = 0.13f))
+                .border(1.dp, amber.copy(alpha = 0.65f), shape),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ChassisTip("Renames the active arrangement. Enter keeps the name.", Modifier.weight(1f)) {
+                TouchField(
+                    value = name,
+                    onValueChange = { name = it },
+                    title = "ARRANGEMENT NAME",
+                    modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
+                    maxLength = 24,
+                    doneLabel = "RENAME",
+                    textStyle = TextStyle(color = amber, fontFamily = ChassisType.ui, fontSize = 12.sp),
+                    plain = true,
+                    fieldHeight = band,
+                    onDone = { typed ->
+                        name = typed.trim().ifEmpty { currentName }
+                        if (name != currentName) workstation.renameArrangement(name)
+                    },
+                    onCancel = { name = currentName },
+                )
+            }
+            ChassisTip("Choose the active arrangement.") {
+                Box(
+                    Modifier.width(if (LocalTouch.current) 40.dp else 30.dp)
+                        .height(band)
+                        .drawBehind {
+                            drawLine(amber.copy(alpha = 0.35f), Offset(0.5.dp.toPx(), 5.dp.toPx()),
+                                Offset(0.5.dp.toPx(), size.height - 5.dp.toPx()))
+                        }
+                        .clickable(role = Role.Button, onClick = { open = true })
+                        .semantics { contentDescription = "Choose arrangement" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("▾", color = amber, fontSize = 15.sp, modifier = Modifier.clearAndSetSemantics {})
+                }
+            }
+        }
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            modifier = Modifier.widthIn(min = 176.dp, max = 260.dp),
+            containerColor = Chassis.panel,
+        ) {
+            items.forEachIndexed { index, item ->
+                val active = index == selectedIndex
+                DropdownMenuItem(
+                    text = { Text(item.name, color = if (active) amber else Chassis.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    trailingIcon = if (active) ({ Text("✓", color = amber) }) else null,
+                    modifier = Modifier.semantics { selected = active },
+                    onClick = {
+                        open = false
+                        name = item.name
+                        workstation.selectArrangement(index)
+                    },
+                )
+            }
+        }
     }
 }
 
