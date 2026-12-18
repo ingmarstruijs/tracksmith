@@ -92,6 +92,7 @@ fun WorkstationScreen(
     val doors = rememberProjectDoors(workstation, store, handoff)
     val form = LocalFormFactor.current
     var palette by remember { mutableStateOf(false) }
+    var help by remember { mutableStateOf(false) }
     var pageName by rememberSaveable { mutableStateOf(PhonePage.Pads.name) }
     val page = PhonePage.valueOf(pageName)
     val effects = AcceleratorEffects(
@@ -113,9 +114,19 @@ fun WorkstationScreen(
                 when {
                     command && event.key == Key.K -> {
                         palette = true
+                        help = false
                         true
                     }
-                    palette && event.key == Key.Escape -> {
+                    event.key == Key.F1 -> {
+                        help = true
+                        palette = false
+                        true
+                    }
+                    event.key == Key.Escape && help -> {
+                        help = false
+                        true
+                    }
+                    event.key == Key.Escape && palette -> {
                         palette = false
                         true
                     }
@@ -133,6 +144,7 @@ fun WorkstationScreen(
                 onPage = { pageName = it.name },
                 onLook = onLook,
                 onPalette = { palette = true },
+                onHelp = { help = true },
                 effects = effects,
             )
             FormFactor.Tablet, FormFactor.Desktop -> BenchFrame(
@@ -145,8 +157,12 @@ fun WorkstationScreen(
                 onLook = onLook,
                 onTouch = onTouch,
                 onPalette = { palette = true },
+                onHelp = { help = true },
                 effects = effects,
             )
+        }
+        if (help) {
+            HelpPanel(onDismiss = { help = false })
         }
         if (palette) {
             CommandPalette(

@@ -90,7 +90,7 @@ val padAccents = listOf(
 )
 
 private val touchMetrics = ChassisMetrics(keyHeight = 48.dp, rowHeight = 40.dp, gap = 8.dp)
-private val pointerMetrics = ChassisMetrics(keyHeight = 36.dp, rowHeight = 22.dp, gap = 8.dp)
+private val pointerMetrics = ChassisMetrics(keyHeight = 40.dp, rowHeight = 28.dp, gap = 8.dp)
 
 val LocalChassisColors = staticCompositionLocalOf { amberColors }
 val LocalFormFactor = staticCompositionLocalOf { FormFactor.Desktop }

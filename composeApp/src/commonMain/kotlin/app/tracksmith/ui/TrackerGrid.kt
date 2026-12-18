@@ -6,10 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -48,7 +49,7 @@ import app.tracksmith.domain.TrackerKeys
 import app.tracksmith.sequencer.Workstation
 import app.tracksmith.sequencer.WorkstationState
 
-private val CellWidth = 112.dp
+private val RowLabel = 40.dp
 
 @Composable
 fun TrackerGrid(
@@ -62,96 +63,109 @@ fun TrackerGrid(
     val bring = remember { BringIntoViewRequester() }
     var takeInitialFocus by remember { mutableStateOf(true) }
     val pattern = state.project.patterns[state.project.activePattern]
-    val rowHeight = LocalChassisMetrics.current.rowHeight
+    val minRow = LocalChassisMetrics.current.rowHeight
+    val rows = pattern.channels.first().cells.size.coerceAtLeast(1)
     LaunchedEffect(state.playheadRow, state.playing) {
         if (state.playing && state.playheadRow != null) bring.bringIntoView()
     }
-    Column(
+    BoxWithConstraints(
         modifier
-            .fillMaxHeight()
+            .fillMaxSize()
             .background(Chassis.panel)
-            .border(1.dp, Chassis.line)
-            .padding(8.dp)
-            .focusRequester(focusRequester)
-            .focusable()
-            .onGloballyPositioned {
-                if (takeInitialFocus) {
-                    takeInitialFocus = false
-                    focusRequester.requestFocus()
-                }
-            }
-            .onKeyEvent { event -> handleKey(event, state, workstation) }
-            .horizontalScroll(horizontal)
-            .verticalScroll(vertical),
+            .border(1.dp, Chassis.line),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "RW",
-                Modifier.width(36.dp),
-                color = Chassis.muted,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-            )
-            state.project.kit.forEachIndexed { index, voice ->
-                Column(Modifier.width(CellWidth)) {
-                    Text(
-                        "%02d".format(index + 1),
-                        color = Chassis.amber,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp,
-                    )
-                    Text(
-                        voice.short,
-                        color = padAccent(index),
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                    )
+        val stretchedRow = (maxHeight - 44.dp) / rows
+        val rowHeight = if (stretchedRow > minRow) stretchedRow else minRow
+        val stretchedCell = (maxWidth - RowLabel - 16.dp) / Track.CHANNELS
+        val cellWidth = if (stretchedCell > 96.dp) stretchedCell else 96.dp
+        val cellFont = if (rowHeight > 32.dp) 13.sp else 12.sp
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(8.dp)
+                .focusRequester(focusRequester)
+                .focusable()
+                .onGloballyPositioned {
+                    if (takeInitialFocus) {
+                        takeInitialFocus = false
+                        focusRequester.requestFocus()
+                    }
+                }
+                .onKeyEvent { event -> handleKey(event, state, workstation) }
+                .horizontalScroll(horizontal)
+                .verticalScroll(vertical),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "RW",
+                    Modifier.width(RowLabel),
+                    color = Chassis.muted,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp,
+                )
+                state.project.kit.forEachIndexed { index, voice ->
+                    Column(Modifier.width(cellWidth)) {
+                        Box(
+                            Modifier
+                                .padding(end = 4.dp)
+                                .fillMaxWidth()
+                                .height(3.dp)
+                                .background(padAccent(index)),
+                        )
+                        Text(
+                            voice.short,
+                            color = padAccent(index),
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp,
+                        )
+                    }
                 }
             }
-        }
-        pattern.channels.first().cells.indices.forEach { row ->
-            val playhead = state.playheadRow == row
-            Row(
-                Modifier
-                    .height(rowHeight)
-                    .background(if (playhead) Chassis.playhead else Color.Transparent)
-                    .then(if (playhead) Modifier.bringIntoViewRequester(bring) else Modifier),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    row.toString(16).uppercase().padStart(2, '0'),
-                    Modifier.width(36.dp),
-                    color = if (playhead) Chassis.amber else Chassis.muted,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
-                )
-                repeat(Track.CHANNELS) { channel ->
-                    val cell = pattern.channels[channel].cells[row]
-                    val selected = state.cursorChannel == channel && state.cursorRow == row
-                    Box(
-                        Modifier
-                            .width(CellWidth)
-                            .fillMaxSize()
-                            .padding(horizontal = 1.dp)
-                            .border(1.dp, if (selected) Chassis.amber else Color.Transparent)
-                            .clickable {
-                                focusRequester.requestFocus()
-                                workstation.setCursor(channel, row)
-                            }
-                            .padding(horizontal = 4.dp),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        Text(
-                            CellFormat.format(cell),
-                            color = when {
-                                selected -> Chassis.amber
-                                cell.pitch == null -> Chassis.muted
-                                else -> Chassis.text
-                            },
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                        )
+            pattern.channels.first().cells.indices.forEach { row ->
+                val playhead = state.playheadRow == row
+                Row(
+                    Modifier
+                        .height(rowHeight)
+                        .background(if (playhead) Chassis.playhead else Color.Transparent)
+                        .then(if (playhead) Modifier.bringIntoViewRequester(bring) else Modifier),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        row.toString(16).uppercase().padStart(2, '0'),
+                        Modifier.width(RowLabel),
+                        color = if (playhead) Chassis.amber else Chassis.muted,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = cellFont,
+                    )
+                    repeat(Track.CHANNELS) { channel ->
+                        val cell = pattern.channels[channel].cells[row]
+                        val selected = state.cursorChannel == channel && state.cursorRow == row
+                        Box(
+                            Modifier
+                                .width(cellWidth)
+                                .fillMaxSize()
+                                .padding(horizontal = 1.dp, vertical = 1.dp)
+                                .background(if (selected) Chassis.amber.copy(alpha = 0.16f) else Color.Transparent)
+                                .border(1.dp, if (selected) Chassis.amber else Chassis.line.copy(alpha = 0.35f))
+                                .clickable {
+                                    focusRequester.requestFocus()
+                                    workstation.setCursor(channel, row)
+                                }
+                                .padding(horizontal = 4.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            Text(
+                                CellFormat.format(cell),
+                                color = when {
+                                    selected -> Chassis.amber
+                                    cell.pitch == null -> Chassis.muted.copy(alpha = 0.55f)
+                                    else -> Chassis.text
+                                },
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = cellFont,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }

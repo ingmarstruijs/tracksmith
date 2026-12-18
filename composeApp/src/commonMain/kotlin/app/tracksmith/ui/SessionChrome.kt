@@ -1,9 +1,13 @@
 package app.tracksmith.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.text.KeyboardActions
@@ -213,6 +217,7 @@ fun ToolDock(
     doors: ProjectDoors,
     showTransportExtras: Boolean,
     onPalette: () -> Unit,
+    onHelp: () -> Unit,
 ) {
     val slot = if (state.padMode == app.tracksmith.domain.PadMode.SIXTEEN_LEVELS) {
         state.levelSlot
@@ -221,6 +226,13 @@ fun ToolDock(
     }
     val cutoff = state.project.slotSamples.find { it.slot == slot }?.cutoff ?: 127
     var lyric by remember { mutableStateOf("") }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(Chassis.panel)
+            .border(1.dp, Chassis.line)
+            .padding(8.dp),
+    ) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -242,6 +254,8 @@ fun ToolDock(
             applyAccelerator("extend", workstation, doors.asEffects())
         })
         ChassisKey(label = "AI", active = false, onClick = onPalette)
+        ChassisKey(label = "HELP", active = false, onClick = onHelp)
+        ChassisKey(label = "UNDO", active = false, onClick = { applyAccelerator("undo", workstation, doors.asEffects()) })
         OutlinedTextField(
             value = lyric,
             onValueChange = { lyric = it },
@@ -275,6 +289,7 @@ fun ToolDock(
             ChassisKey(label = "OCT-", active = false, onClick = { workstation.nudgeOctave(-1) })
             ChassisKey(label = "OCT+", active = false, onClick = { workstation.nudgeOctave(1) })
         }
+    }
     }
 }
 

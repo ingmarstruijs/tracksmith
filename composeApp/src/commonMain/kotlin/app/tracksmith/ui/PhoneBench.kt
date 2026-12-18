@@ -30,6 +30,7 @@ fun PhoneBench(
     onPage: (PhonePage) -> Unit,
     onLook: (ChassisLook) -> Unit,
     onPalette: () -> Unit,
+    onHelp: () -> Unit,
     effects: AcceleratorEffects,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -45,6 +46,7 @@ fun PhoneBench(
             Spacer(Modifier.weight(1f))
             Text("LOCAL", color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
             Spacer(Modifier.padding(4.dp))
+            ChassisKey(label = "HELP", active = false, onClick = onHelp)
             ChassisKey(label = "GO", active = false, onClick = onPalette)
         }
         TransportCluster(state, workstation, showPlay = true, showPatterns = false, showStop = false)
@@ -77,7 +79,7 @@ fun PhoneBench(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ThemeKeys(look, onLook)
                     }
-                    ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette)
+                    ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette, onHelp = onHelp)
                 }
             }
         }

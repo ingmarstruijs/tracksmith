@@ -1,0 +1,115 @@
+package app.tracksmith.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private data class HelpTopic(val title: String, val body: String)
+
+private val topics = listOf(
+    HelpTopic(
+        "Play",
+        "Space starts and stops when the grid has focus. PLAY does the same. REC writes the next pad or key into the cell under the cursor. The demo pattern is already on pattern 01: kick, snare, and hat at 120.",
+    ),
+    HelpTopic(
+        "Grid",
+        "Click a cell. Arrows move. Home and End jump to the ends. Delete clears the cell. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. [ and ] change octave. The line is NOTE INST VOL FX.",
+    ),
+    HelpTopic(
+        "Pads",
+        "Eight pads. Press low on a pad for a softer hit, high for a harder one. A long press or a right-click learns that pad to MIDI. DRUM plays the kit, LEVELS spreads one slot, TRIG changes pattern, MIC records into the pad.",
+    ),
+    HelpTopic(
+        "GO",
+        "Ctrl+K or Cmd+K, or the GO key. Commands: bpm 120, len 64, ptn 2, pad 1, humanize, extend, lyric walk the line, vocal, undo, carry, catch, theme signal, touch on, page song.",
+    ),
+    HelpTopic(
+        "Vocal",
+        "Load a wav, or record with MIC, onto the current pad. Stop the transport. VOCAL reads the pitch and writes a melody on the first empty channel. Empty pads get a tone, a kick, a hat, and a short chop of the take. Undo restores the score. The take itself stays the vocal.",
+    ),
+    HelpTopic(
+        "Files",
+        "SAVE and OPEN keep the .tsm on this machine. CARRY hands that file to the system so you can move it to a tablet or phone. CATCH opens a .tsm that arrived. Both sides show the same bench code. TRACKSMITH does not upload the project.",
+    ),
+    HelpTopic(
+        "Look",
+        "Amber and Signal share every control. Touch enlarges keys on a desktop. A window narrower than 720 stays on one page: Pads, Grid, or Song. F1 opens this manual. Escape closes it.",
+    ),
+)
+
+@Composable
+fun HelpPanel(onDismiss: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.55f))
+            .clickable(onClick = onDismiss),
+    ) {
+        Column(
+            Modifier
+                .align(Alignment.Center)
+                .padding(24.dp)
+                .widthIn(max = 640.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .background(Chassis.panel)
+                .border(1.dp, Chassis.amber, RoundedCornerShape(8.dp))
+                .clickable {}
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
+            Text(
+                "MANUAL",
+                color = Chassis.amber,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                letterSpacing = 1.5.sp,
+            )
+            Text(
+                "Offline workstation. F1 opens this. Escape closes it.",
+                color = Chassis.muted,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
+            )
+            topics.forEach { topic ->
+                Text(
+                    topic.title,
+                    color = Chassis.text,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                Text(
+                    topic.body,
+                    color = Chassis.muted,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}

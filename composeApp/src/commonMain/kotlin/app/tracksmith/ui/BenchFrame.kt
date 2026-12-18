@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,6 +32,7 @@ fun BenchFrame(
     onLook: (ChassisLook) -> Unit,
     onTouch: (Boolean) -> Unit,
     onPalette: () -> Unit,
+    onHelp: () -> Unit,
     effects: AcceleratorEffects,
 ) {
     Column(
@@ -56,33 +58,37 @@ fun BenchFrame(
             Spacer(Modifier.weight(1f))
             ThemeKeys(look, onLook)
             if (form == FormFactor.Desktop) {
-                ChassisKey(label = if (touch) "TOUCH" else "POINTER", active = touch, onClick = { onTouch(!touch) })
-                Text("CTRL K", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                ChassisKey(label = if (touch) "TOUCH" else "KEYS", active = touch, onClick = { onTouch(!touch) })
             }
+            ChassisKey(label = "HELP", active = false, onClick = onHelp)
             ChassisKey(label = "GO", active = false, onClick = onPalette)
         }
         TransportCluster(state, workstation, showPlay = true, showPatterns = true)
         Row(Modifier.weight(1f).fillMaxWidth()) {
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                ChassisKey(label = "GROOVE", active = false, onClick = {
-                    applyAccelerator("humanize", workstation, effects)
-                })
-                TrackerGrid(
-                    state = state,
-                    workstation = workstation,
-                    modifier = Modifier.weight(1f).padding(top = 8.dp),
-                )
-            }
+            TrackerGrid(
+                state = state,
+                workstation = workstation,
+                modifier = Modifier.weight(1.5f).fillMaxHeight(),
+            )
             Spacer(Modifier.width(12.dp))
             PadBank(
                 state = state,
                 workstation = workstation,
                 onCoproducer = onPalette,
                 onVocal = { applyAccelerator("vocal", workstation, effects) },
-                modifier = Modifier.width(if (form == FormFactor.Desktop) 340.dp else 280.dp).fillMaxHeight(),
+                modifier = Modifier
+                    .weight(1f)
+                    .widthIn(min = 300.dp, max = 520.dp)
+                    .fillMaxHeight(),
             )
         }
-        ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette)
+        ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette, onHelp = onHelp)
+        Text(
+            "F1 manual    Ctrl+K commands    Space plays",
+            color = Chassis.muted,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+        )
         Text(
             statusLine(state),
             color = Chassis.muted,

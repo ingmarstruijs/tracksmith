@@ -1,5 +1,6 @@
 package app.tracksmith.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -12,11 +13,17 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
@@ -69,16 +76,14 @@ fun PadBank(
                 }
             }
         }
-        PadMode.entries.chunked(2).forEach { rowModes ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                rowModes.forEach { mode ->
-                    ChassisKey(
-                        label = mode.label,
-                        active = state.padMode == mode,
-                        onClick = { workstation.setPadMode(mode) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            PadMode.entries.forEach { mode ->
+                ChassisKey(
+                    label = shortMode(mode),
+                    active = state.padMode == mode,
+                    onClick = { workstation.setPadMode(mode) },
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
         if (state.padMode == PadMode.SIXTEEN_LEVELS) {
@@ -183,8 +188,10 @@ private fun Pad(
                 }
             }
             .padding(8.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        PadMark(index = index, color = if (lit) Chassis.void else accent)
         Text(
             padTitle(state, index),
             color = if (lit) Chassis.void else Chassis.text,
@@ -202,6 +209,34 @@ private fun Pad(
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+@Composable
+private fun PadMark(index: Int, color: Color) {
+    Canvas(Modifier.size(36.dp)) {
+        val r = size.minDimension / 2f
+        val c = Offset(size.width / 2f, size.height / 2f)
+        when (index) {
+            0 -> drawCircle(color, radius = r * 0.72f, center = c)
+            1 -> {
+                drawCircle(color, radius = r * 0.85f, center = c, style = Stroke(width = 3f))
+                drawCircle(color, radius = r * 0.28f, center = c)
+            }
+            2 -> drawLine(color, Offset(4f, c.y), Offset(size.width - 4f, c.y), strokeWidth = 4f, cap = StrokeCap.Round)
+            3 -> drawCircle(color, radius = r * 0.45f, center = Offset(c.x, c.y + 4f))
+            4 -> drawCircle(color, radius = r * 0.55f, center = c)
+            5 -> drawLine(color, Offset(c.x, 4f), Offset(c.x, size.height - 4f), strokeWidth = 4f, cap = StrokeCap.Round)
+            6 -> drawCircle(color, radius = r * 0.7f, center = c, style = Stroke(width = 4f))
+            else -> drawCircle(color, radius = r * 0.9f, center = c, style = Stroke(width = 2f))
+        }
+    }
+}
+
+private fun shortMode(mode: PadMode): String = when (mode) {
+    PadMode.DRUM_KIT -> "DRUM"
+    PadMode.SIXTEEN_LEVELS -> "LEVELS"
+    PadMode.PATTERN_TRIG -> "TRIG"
+    PadMode.MIC_SAMPLE -> "MIC"
 }
 
 private fun padTitle(state: WorkstationState, index: Int): String = when (state.padMode) {
