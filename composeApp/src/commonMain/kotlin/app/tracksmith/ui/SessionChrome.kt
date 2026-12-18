@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -282,85 +283,160 @@ fun ToolDock(
     ) {
         DockBand(
             title = "MAKE",
-            hint = "FORGE renders a one-shot on this pad from the built-in synth. Try tight kick, open hat, or dark tom.",
+            hint = "The pad is the column under the cursor. Each key says what it changes.",
         ) {
             var prompt by remember { mutableStateOf("tight kick") }
-            OutlinedTextField(
-                value = prompt,
-                onValueChange = { prompt = it },
-                modifier = Modifier.width(180.dp),
-                singleLine = true,
-                textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 14.sp),
-                placeholder = { Text("tight kick", color = Chassis.muted) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { workstation.forge(prompt) }),
-                colors = fieldColors(),
-            )
-            ChassisKey(label = "FORGE", active = false, onClick = { workstation.forge(prompt) })
-            ChassisKey(label = "VOCAL", active = false, onClick = {
+            Column(Modifier.width(180.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                OutlinedTextField(
+                    value = prompt,
+                    onValueChange = { prompt = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 14.sp),
+                    placeholder = { Text("tight kick", color = Chassis.muted) },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { workstation.forge(prompt) }),
+                    colors = fieldColors(),
+                )
+                Text(
+                    "Words for FORGE. Try tight kick, open hat, dark tom.",
+                    color = Chassis.muted,
+                    fontFamily = ChassisType.ui,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                )
+            }
+            JobKey("FORGE", "Builds that sound on this pad") { workstation.forge(prompt) }
+            JobKey("VOCAL", "Reads this pad and writes a melody") {
                 applyAccelerator("vocal", workstation, doors.asEffects())
-            })
-            ChassisKey(label = "RHYTHM", active = state.suggestRhythm, onClick = workstation::pullRhythm)
-            ChassisKey(label = "GROOVE", active = false, onClick = {
+            }
+            JobKey("RHYTHM", "Puts this pad on the beats", active = state.suggestRhythm, onClick = workstation::pullRhythm)
+            JobKey("GROOVE", "Pushes and pulls the velocities") {
                 applyAccelerator("humanize", workstation, doors.asEffects())
-            })
-            ChassisKey(label = "EXTEND", active = false, onClick = {
+            }
+            JobKey("EXTEND", "Copies this slot into the next") {
                 applyAccelerator("extend", workstation, doors.asEffects())
-            })
-            ChassisKey(label = "ASK", active = false, onClick = onPalette)
-            ChassisKey(label = "UNDO", active = false, onClick = { applyAccelerator("undo", workstation, doors.asEffects()) })
-            OutlinedTextField(
-                value = lyric,
-                onValueChange = { lyric = it },
-                modifier = Modifier.width(220.dp),
-                singleLine = true,
-                textStyle = TextStyle(color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 14.sp),
-                placeholder = { Text("lyric, then Enter", color = Chassis.muted, fontFamily = FontFamily.Monospace) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = {
-                    applyAccelerator("lyric $lyric", workstation, doors.asEffects())
-                }),
-                colors = fieldColors(),
-            )
+            }
+            JobKey("ASK", "Opens the command line", onClick = onPalette)
+            JobKey("UNDO", "Puts the last draft back") {
+                applyAccelerator("undo", workstation, doors.asEffects())
+            }
+            Column(Modifier.width(220.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                OutlinedTextField(
+                    value = lyric,
+                    onValueChange = { lyric = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    textStyle = TextStyle(color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 14.sp),
+                    placeholder = { Text("walk the line", color = Chassis.muted, fontFamily = FontFamily.Monospace) },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = {
+                        applyAccelerator("lyric $lyric", workstation, doors.asEffects())
+                    }),
+                    colors = fieldColors(),
+                )
+                Text(
+                    "Enter writes one note per syllable, from the cursor.",
+                    color = Chassis.muted,
+                    fontFamily = ChassisType.ui,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                )
+            }
         }
         DockBand(
             title = "FILE",
-            hint = "WAV loads onto the pad under the cursor. You can also drop a wav onto a pad. SAVE and OPEN stay on this machine.",
+            hint = "Samples and the song stay on this machine. Dropping a wav on a pad does the same as WAV.",
         ) {
-            ChassisKey(label = "WAV", active = false, onClick = doors.wav)
-            ChassisKey(label = "SAVE", active = false, onClick = doors.save)
-            ChassisKey(label = "OPEN", active = false, onClick = doors.open)
-            ChassisKey(label = "CARRY", active = false, onClick = doors.carry)
-            ChassisKey(label = "CATCH", active = false, onClick = doors.catch)
-            Text(
-                "BENCH ${BenchCode.of(state.project)}",
-                color = Chassis.amber,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(top = 10.dp),
-            )
+            JobKey("WAV", "Loads a sample onto this pad", onClick = doors.wav)
+            JobKey("SAVE", "Writes the song file here", onClick = doors.save)
+            JobKey("OPEN", "Reads a song file from here", onClick = doors.open)
+            JobKey("CARRY", "Hands the file to another device", onClick = doors.carry)
+            JobKey("CATCH", "Takes a file that arrived", onClick = doors.catch)
+            Column(Modifier.width(112.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    "BENCH ${BenchCode.of(state.project)}",
+                    color = Chassis.amber,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    "Same code on both machines",
+                    color = Chassis.muted,
+                    fontFamily = ChassisType.ui,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
         if (showTransportExtras) {
             DockBand(
                 title = "HARDWARE",
-                hint = "K1 cutoff, K2 level, K3 tune and K4 decay shape the selected pad. K5 tempo, K6 swing, K7 delay, K8 drive.",
+                hint = "On the Mini, K1 cutoff, K2 level, K3 tune, K4 decay. K5 tempo, K6 swing, K7 delay, K8 drive.",
             ) {
-                ChassisKey(label = "MIDI", active = false, onClick = workstation::cycleMidi)
-                ChassisKey(label = "SYNC", active = false, onClick = workstation::syncHardware)
-                ChassisKey(
-                    label = "LEARN",
-                    active = state.learning != null,
-                    onClick = { workstation.learn("cutoff") },
-                )
-                ChassisKey(label = "CUT-", active = false, onClick = { workstation.setCutoff(cutoff - 8) })
-                Text(cutoff.toString(), color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
-                ChassisKey(label = "CUT+", active = false, onClick = { workstation.setCutoff(cutoff + 8) })
-                Text("OCT ${state.octave}", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-                ChassisKey(label = "OCT-", active = false, onClick = { workstation.nudgeOctave(-1) })
-                ChassisKey(label = "OCT+", active = false, onClick = { workstation.nudgeOctave(1) })
-                ChassisKey(label = "HELP", active = false, onClick = onHelp)
+                JobKey("MIDI", "Next MIDI input", onClick = workstation::cycleMidi)
+                JobKey("SYNC", "Sends tempo, octave and knob names", onClick = workstation::syncHardware)
+                JobKey("LEARN", "Move a knob to bind cutoff", active = state.learning != null) {
+                    workstation.learn("cutoff")
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ChassisKey(label = "CUT-", active = false, onClick = { workstation.setCutoff(cutoff - 8) })
+                        Text(cutoff.toString(), color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
+                        ChassisKey(label = "CUT+", active = false, onClick = { workstation.setCutoff(cutoff + 8) })
+                    }
+                    Text(
+                        "Filter on this pad",
+                        color = Chassis.muted,
+                        fontFamily = ChassisType.ui,
+                        fontSize = 11.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("OCT ${state.octave}", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                        ChassisKey(label = "OCT-", active = false, onClick = { workstation.nudgeOctave(-1) })
+                        ChassisKey(label = "OCT+", active = false, onClick = { workstation.nudgeOctave(1) })
+                    }
+                    Text(
+                        "Keybed octave, also on the Mini",
+                        color = Chassis.muted,
+                        fontFamily = ChassisType.ui,
+                        fontSize = 11.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                JobKey("HELP", "Opens this manual", onClick = onHelp)
             }
         }
+    }
+}
+
+@Composable
+private fun JobKey(
+    label: String,
+    job: String,
+    active: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Column(
+        Modifier.width(112.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        ChassisKey(label = label, active = active, onClick = onClick, modifier = Modifier.fillMaxWidth())
+        Text(
+            job,
+            color = Chassis.muted,
+            fontFamily = ChassisType.ui,
+            fontSize = 11.sp,
+            lineHeight = 13.sp,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
