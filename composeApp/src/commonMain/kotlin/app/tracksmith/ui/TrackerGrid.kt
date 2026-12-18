@@ -3,6 +3,8 @@ package app.tracksmith.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -69,11 +71,13 @@ fun TrackerGrid(
     LaunchedEffect(state.playheadRow, state.playing) {
         if (state.playing && state.playheadRow != null) bring.bringIntoView()
     }
+    val stage = RoundedCornerShape(18.dp)
     BoxWithConstraints(
         modifier
             .fillMaxSize()
+            .clip(stage)
             .background(Chassis.panel)
-            .border(1.dp, Chassis.line),
+            .border(1.dp, Chassis.line, stage),
     ) {
         val stretchedRow = (maxHeight - 44.dp) / rows
         val rowHeight = if (stretchedRow > minRow) stretchedRow else minRow
@@ -116,8 +120,9 @@ fun TrackerGrid(
                         Text(
                             voice.short,
                             color = padAccent(index),
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
+                            fontFamily = ChassisType.ui,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                            fontSize = 11.sp,
                         )
                     }
                 }
@@ -141,13 +146,25 @@ fun TrackerGrid(
                     repeat(Track.CHANNELS) { channel ->
                         val cell = pattern.channels[channel].cells[row]
                         val selected = state.covers(channel, row)
+                        val cellShape = RoundedCornerShape(6.dp)
                         Box(
                             Modifier
                                 .width(cellWidth)
                                 .fillMaxSize()
-                                .padding(horizontal = 1.dp, vertical = 1.dp)
-                                .background(if (selected) Chassis.amber.copy(alpha = 0.16f) else Color.Transparent)
-                                .border(1.dp, if (selected) Chassis.amber else Chassis.line.copy(alpha = 0.35f))
+                                .padding(horizontal = 2.dp, vertical = 1.dp)
+                                .clip(cellShape)
+                                .background(
+                                    when {
+                                        selected -> Chassis.amber.copy(alpha = 0.18f)
+                                        playhead -> Color.Transparent
+                                        else -> Chassis.cell
+                                    },
+                                )
+                                .border(
+                                    1.dp,
+                                    if (selected) Chassis.amber else Chassis.line.copy(alpha = 0.45f),
+                                    cellShape,
+                                )
                                 .clickable {
                                     focusRequester.requestFocus()
                                     workstation.setCursor(channel, row)

@@ -1,5 +1,7 @@
 package app.tracksmith.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,11 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,41 +39,53 @@ fun BenchFrame(
     onSettings: () -> Unit,
     effects: AcceleratorEffects,
 ) {
+    val stage = RoundedCornerShape(18.dp)
     Column(
-        Modifier.fillMaxSize().padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxSize().padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                "TRACKSMITH",
-                color = Chassis.amber,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                letterSpacing = 2.sp,
-            )
-            Text("LOCAL", color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
-            Text(state.midiDevice, color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
-            Text(
-                state.project.benchLabel(),
-                color = Chassis.text,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 13.sp,
-            )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column {
+                Text(
+                    "TRACKSMITH",
+                    color = Chassis.amber,
+                    fontFamily = ChassisType.ui,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    letterSpacing = 2.4.sp,
+                )
+                Text(
+                    state.project.benchLabel(),
+                    color = Chassis.text,
+                    fontFamily = ChassisType.ui,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 26.sp,
+                )
+            }
             Spacer(Modifier.weight(1f))
+            StatusPill("LOCAL", Chassis.local)
+            StatusPill(state.midiDevice, Chassis.local)
             ChassisKey(label = "SETTINGS", active = false, onClick = onSettings)
-            ChassisKey(label = "HELP", active = false, onClick = onHelp)
             ChassisKey(label = "GO", active = false, onClick = onPalette)
         }
-        TransportCluster(state, workstation, showPlay = true, showPatterns = true)
-        SongStrip(state, workstation)
-        Row(Modifier.weight(1f).fillMaxWidth()) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(stage)
+                .background(Chassis.panel)
+                .border(1.dp, Chassis.line, stage)
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            TransportCluster(state, workstation, showPlay = true, showPatterns = true)
+            SongStrip(state, workstation)
+        }
+        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             TrackerGrid(
                 state = state,
                 workstation = workstation,
-                modifier = Modifier.weight(1.5f).fillMaxHeight(),
+                modifier = Modifier.weight(1.6f).fillMaxHeight(),
             )
-            Spacer(Modifier.width(12.dp))
             PadBank(
                 state = state,
                 workstation = workstation,
@@ -78,22 +93,47 @@ fun BenchFrame(
                 onVocal = { applyAccelerator("vocal", workstation, effects) },
                 modifier = Modifier
                     .weight(1f)
-                    .widthIn(min = 300.dp, max = 520.dp)
+                    .widthIn(min = 320.dp, max = 540.dp)
                     .fillMaxHeight(),
             )
         }
         ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette, onHelp = onHelp)
-        Text(
-            "F1 manual    Ctrl+K commands    Shift+arrows select    Ctrl+C copy    Ctrl+V paste    Ctrl+D duplicate    Ctrl+Backspace clears the row",
-            color = Chassis.muted,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-        )
-        Text(
-            statusLine(state),
-            color = Chassis.muted,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
-        )
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                statusLine(state),
+                color = Chassis.text,
+                fontFamily = ChassisType.cell,
+                fontSize = 13.sp,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "F1 manual   Ctrl+K   Shift+arrows   Ctrl+C V D",
+                color = Chassis.muted,
+                fontFamily = ChassisType.ui,
+                fontSize = 12.sp,
+            )
+            ChassisKey(label = "HELP", active = false, onClick = onHelp)
+        }
     }
+}
+
+@Composable
+private fun StatusPill(label: String, color: androidx.compose.ui.graphics.Color) {
+    val shape = RoundedCornerShape(999.dp)
+    Text(
+        label,
+        color = color,
+        fontFamily = ChassisType.ui,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        modifier = Modifier
+            .clip(shape)
+            .background(color.copy(alpha = 0.12f))
+            .border(1.dp, color.copy(alpha = 0.4f), shape)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+    )
 }

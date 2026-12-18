@@ -2,6 +2,7 @@ package app.tracksmith.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -229,9 +230,10 @@ fun ToolDock(
     Column(
         Modifier
             .fillMaxWidth()
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
             .background(Chassis.panel)
-            .border(1.dp, Chassis.line)
-            .padding(8.dp),
+            .border(1.dp, Chassis.line, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+            .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         DockBand(
@@ -313,8 +315,8 @@ private fun DockBand(
     content: @Composable () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, color = Chassis.amber, fontFamily = FontFamily.Monospace, fontSize = 11.sp, letterSpacing = 1.sp)
-        Text(hint, color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+        ChassisMark(title, Chassis.amber)
+        Text(hint, color = Chassis.muted, fontFamily = ChassisType.ui, fontSize = 12.sp)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -355,19 +357,14 @@ fun Project.benchLabel(): String = name.ifBlank { "Untitled" }
 @Composable
 fun SongStrip(state: WorkstationState, workstation: Workstation) {
     val chain = state.project.chain
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            "SONG is the bar order. Each chip is one bar of a SLOT. SLOT 01–08 are the patterns you edit. NEW starts empty.",
-            color = Chassis.muted,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        ChassisMark("ARRANGEMENT")
         if (chain.isEmpty()) {
             Text(
-                "This song has no order yet, so the slot on screen loops.",
+                "No bar order yet. The slot on screen loops.",
                 color = Chassis.muted,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
+                fontFamily = ChassisType.ui,
+                fontSize = 13.sp,
             )
             ChassisKey(label = "NEW", active = false, onClick = workstation::newSong)
             return
@@ -380,7 +377,7 @@ fun SongStrip(state: WorkstationState, workstation: Workstation) {
         Text(
             "ORDER",
             color = Chassis.muted,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = ChassisType.ui,
             fontSize = 12.sp,
             modifier = Modifier.padding(top = 10.dp, end = 2.dp),
         )

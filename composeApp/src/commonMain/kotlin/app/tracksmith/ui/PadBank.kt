@@ -1,14 +1,15 @@
 package app.tracksmith.ui
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,10 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
@@ -48,25 +46,21 @@ fun PadBank(
     onCoproducer: (() -> Unit)? = null,
     onVocal: (() -> Unit)? = null,
 ) {
+    val deck = RoundedCornerShape(18.dp)
     Column(
         modifier
+            .clip(deck)
             .background(Chassis.panel)
-            .border(1.dp, Chassis.line)
-            .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .border(1.dp, Chassis.line, deck)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
-            Text(
-                "PADS",
-                color = Chassis.muted,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                letterSpacing = 1.5.sp,
-            )
+            ChassisMark("PADS")
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (onVocal != null) {
                     ChassisKey(label = "VOCAL", active = false, onClick = onVocal)
@@ -76,12 +70,6 @@ fun PadBank(
                 }
             }
         }
-        Text(
-            "BANK A plays the kit. BANK B jumps to a slot: pad 01 is slot 01. While playing, the jump waits for the next row.",
-            color = Chassis.muted,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-        )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
             PadMode.entries.forEach { mode ->
                 ChassisKey(
@@ -94,9 +82,9 @@ fun PadBank(
         }
         Text(
             padModeHelp(state.padMode),
-            color = Chassis.text,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
+            color = Chassis.muted,
+            fontFamily = ChassisType.ui,
+            fontSize = 13.sp,
         )
         if (state.padMode == PadMode.SIXTEEN_LEVELS) {
             Text(
@@ -155,7 +143,7 @@ private fun Pad(
 ) {
     val lit = index in state.litPads
     val accent = padAccent(index)
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(16.dp)
     val border = when {
         lit -> accent
         state.learning == "pad:$index" -> Chassis.amber
@@ -168,8 +156,8 @@ private fun Pad(
     Column(
         modifier
             .clip(shape)
-            .background(if (lit) accent else accent.copy(alpha = 0.16f))
-            .border(2.dp, border, shape)
+            .background(if (lit) accent else Chassis.panelRaised)
+            .border(1.dp, border, shape)
             .semantics { contentDescription = "Pad ${index + 1}" }
             .wavDrop { name, bytes ->
                 workstation.setCursor(index, state.cursorRow)
@@ -195,47 +183,45 @@ private fun Pad(
                     }
                 }
             }
-            .padding(8.dp),
+            .padding(bottom = 8.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        PadMark(index = index, color = if (lit) Chassis.void else accent)
-        Text(
-            padTitle(state, index),
-            color = if (lit) Chassis.void else Chassis.text,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 16.sp,
-            maxLines = 1,
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .background(if (lit) Chassis.void.copy(alpha = 0.35f) else accent),
         )
-        Text(
-            padCaption(state, index),
-            color = if (lit) Chassis.void else Chassis.muted,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-private fun PadMark(index: Int, color: Color) {
-    Canvas(Modifier.size(36.dp)) {
-        val r = size.minDimension / 2f
-        val c = Offset(size.width / 2f, size.height / 2f)
-        when (index) {
-            0 -> drawCircle(color, radius = r * 0.72f, center = c)
-            1 -> {
-                drawCircle(color, radius = r * 0.85f, center = c, style = Stroke(width = 3f))
-                drawCircle(color, radius = r * 0.28f, center = c)
-            }
-            2 -> drawLine(color, Offset(4f, c.y), Offset(size.width - 4f, c.y), strokeWidth = 4f, cap = StrokeCap.Round)
-            3 -> drawCircle(color, radius = r * 0.45f, center = Offset(c.x, c.y + 4f))
-            4 -> drawCircle(color, radius = r * 0.55f, center = c)
-            5 -> drawLine(color, Offset(c.x, 4f), Offset(c.x, size.height - 4f), strokeWidth = 4f, cap = StrokeCap.Round)
-            6 -> drawCircle(color, radius = r * 0.7f, center = c, style = Stroke(width = 4f))
-            else -> drawCircle(color, radius = r * 0.9f, center = c, style = Stroke(width = 2f))
+        Column(
+            Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                "%02d".format(index + 1),
+                modifier = Modifier.padding(top = 8.dp),
+                color = if (lit) Chassis.void.copy(alpha = 0.7f) else accent,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+            )
+            Text(
+                padTitle(state, index),
+                color = if (lit) Chassis.void else Chassis.text,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
+                maxLines = 1,
+            )
+            Text(
+                padCaption(state, index),
+                color = if (lit) Chassis.void.copy(alpha = 0.75f) else Chassis.muted,
+                fontFamily = ChassisType.ui,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -255,7 +241,7 @@ private fun shortMode(mode: PadMode): String = when (mode) {
 }
 
 private fun padTitle(state: WorkstationState, index: Int): String = when (state.padMode) {
-    PadMode.DRUM_KIT -> "%02d  %s".format(index + 1, state.project.kit[index].short)
+    PadMode.DRUM_KIT -> state.project.kit[index].short
     PadMode.SIXTEEN_LEVELS -> CellFormat.formatPitch(Track.DRUM_PITCH + index)
     PadMode.PATTERN_TRIG -> "SLOT %02d".format(index + 1)
     PadMode.MIC_SAMPLE -> "%02d".format(index + 1)

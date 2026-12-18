@@ -44,26 +44,25 @@ fun SettingsPanel(
                 .padding(24.dp)
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(Chassis.panel)
-                .border(1.dp, Chassis.amber, RoundedCornerShape(8.dp))
+                .border(1.dp, Chassis.line, RoundedCornerShape(20.dp))
                 .clickable {}
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "SETTINGS",
-                color = Chassis.amber,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                letterSpacing = 1.5.sp,
+                "Settings",
+                color = Chassis.text,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 22.sp,
             )
             Text(
                 "Look, key size, and a blank song. Escape closes this.",
                 color = Chassis.muted,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
+                fontFamily = ChassisType.ui,
+                fontSize = 14.sp,
             )
             Text("THEME", color = Chassis.text, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

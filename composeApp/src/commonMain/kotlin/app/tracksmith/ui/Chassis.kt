@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -47,34 +48,34 @@ data class ChassisMetrics(
 )
 
 private val amberColors = ChassisColors(
-    void = Color(0xFF0B0C0E),
-    panel = Color(0xFF161513),
-    panelRaised = Color(0xFF221F1B),
-    line = Color(0xFF3A342C),
-    amber = Color(0xFFFFB000),
-    amberDim = Color(0xFF8A5A00),
-    rec = Color(0xFFE23B2F),
-    text = Color(0xFFE7E1D6),
-    muted = Color(0xFF8E877C),
-    rubber = Color(0xFF2C2824),
-    cell = Color(0xFF100F0D),
-    playhead = Color(0x33FFB000),
+    void = Color(0xFF070708),
+    panel = Color(0xFF121214),
+    panelRaised = Color(0xFF1C1C20),
+    line = Color(0xFF2C2C34),
+    amber = Color(0xFFFFC14D),
+    amberDim = Color(0xFF8A6420),
+    rec = Color(0xFFFF4D3A),
+    text = Color(0xFFF4F4F6),
+    muted = Color(0xFF8E8E9A),
+    rubber = Color(0xFF0E0E10),
+    cell = Color(0xFF0C0C0E),
+    playhead = Color(0x2EFFC14D),
     local = Color(0xFF3DDC97),
 )
 
 private val signalColors = ChassisColors(
-    void = Color(0xFF07080C),
-    panel = Color(0xFF12141A),
-    panelRaised = Color(0xFF1C1F28),
-    line = Color(0xFF2E3442),
-    amber = Color(0xFFFFB000),
-    amberDim = Color(0xFF8A5A00),
-    rec = Color(0xFFFF3B30),
-    text = Color(0xFFF2F4F8),
+    void = Color(0xFF06070C),
+    panel = Color(0xFF10131C),
+    panelRaised = Color(0xFF181C28),
+    line = Color(0xFF2A3144),
+    amber = Color(0xFF6AE4FF),
+    amberDim = Color(0xFF1C6C80),
+    rec = Color(0xFFFF4D6A),
+    text = Color(0xFFF4F7FB),
     muted = Color(0xFF8B93A7),
-    rubber = Color(0xFF181B22),
-    cell = Color(0xFF0C0E12),
-    playhead = Color(0x33FFB000),
+    rubber = Color(0xFF0C0E14),
+    cell = Color(0xFF0A0C12),
+    playhead = Color(0x2E6AE4FF),
     local = Color(0xFF3DDC97),
 )
 
@@ -96,6 +97,11 @@ val LocalChassisColors = staticCompositionLocalOf { amberColors }
 val LocalFormFactor = staticCompositionLocalOf { FormFactor.Desktop }
 val LocalChassisMetrics = staticCompositionLocalOf { pointerMetrics }
 val LocalPadAccents = staticCompositionLocalOf { padAccents }
+
+object ChassisType {
+    val ui = FontFamily.SansSerif
+    val cell = FontFamily.Monospace
+}
 
 object Chassis {
     val void: Color @Composable get() = LocalChassisColors.current.void
@@ -159,25 +165,38 @@ fun ChassisKey(
 ) {
     val metrics = LocalChassisMetrics.current
     val color = activeColor ?: Chassis.amber
-    val shape = RoundedCornerShape(3.dp)
+    val shape = RoundedCornerShape(10.dp)
     Box(
         modifier
             .height(metrics.keyHeight)
             .widthIn(min = metrics.keyHeight)
             .clip(shape)
-            .background(if (active) color.copy(alpha = 0.18f) else Chassis.panelRaised)
+            .background(if (active) color.copy(alpha = 0.22f) else Chassis.panelRaised)
             .border(1.dp, if (active) color else Chassis.line, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
             color = if (active) color else Chassis.text,
-            fontSize = if (metrics.keyHeight >= 48.dp) 13.sp else 11.sp,
-            fontFamily = FontFamily.Monospace,
+            fontSize = if (metrics.keyHeight >= 48.dp) 13.sp else 12.sp,
+            fontFamily = ChassisType.ui,
+            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+@Composable
+fun ChassisMark(text: String, color: Color = Chassis.muted) {
+    Text(
+        text,
+        color = color,
+        fontFamily = ChassisType.ui,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 11.sp,
+        letterSpacing = 1.2.sp,
+    )
 }

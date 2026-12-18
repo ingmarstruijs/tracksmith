@@ -39,7 +39,7 @@ fun PhoneBench(
             Text(
                 "TRACKSMITH",
                 color = Chassis.amber,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = ChassisType.ui,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
                 letterSpacing = 1.5.sp,

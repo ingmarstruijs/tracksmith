@@ -60,17 +60,18 @@ fun CommandPalette(
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(Chassis.panel)
-                .border(1.dp, Chassis.amber, RoundedCornerShape(8.dp))
+                .border(1.dp, Chassis.line, RoundedCornerShape(20.dp))
                 .clickable {}
                 .padding(12.dp),
         ) {
             Text(
-                "GO",
-                color = Chassis.amber,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 12.sp,
+                "Go",
+                color = Chassis.text,
+                fontFamily = ChassisType.ui,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                fontSize = 20.sp,
             )
             OutlinedTextField(
                 value = text,
