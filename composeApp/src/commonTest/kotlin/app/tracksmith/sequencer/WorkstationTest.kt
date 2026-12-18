@@ -254,6 +254,35 @@ class WorkstationTest {
     }
 
     @Test
+    fun recordSaysItWritesTheGrid() = runWs { ws ->
+        ws.toggleRecord()
+        assertEquals(true, ws.state.value.recording)
+        assertEquals("REC on. Pad hits go into the grid.", ws.state.value.status)
+    }
+
+    @Test
+    fun micPageShowsWhetherAMicrophoneIsOpen() {
+        val clock = MeterClock()
+        val ws = Workstation(Project().normalized(), clock)
+        try {
+            ws.setPadMode(PadMode.MIC_SAMPLE)
+            val deadline = System.currentTimeMillis() + 1000
+            while (!ws.state.value.micOpen && System.currentTimeMillis() < deadline) Thread.sleep(20)
+            assertEquals(true, clock.listening)
+            assertEquals("USB Mic", ws.state.value.micName)
+            assertEquals(0.42f, ws.state.value.micLevel)
+            ws.setPadMode(PadMode.DRUM_KIT)
+            val end = System.currentTimeMillis() + 1000
+            while (ws.state.value.micOpen && System.currentTimeMillis() < end) Thread.sleep(20)
+            assertEquals(false, clock.listening)
+            assertEquals(false, ws.state.value.micOpen)
+            assertEquals(0f, ws.state.value.micLevel)
+        } finally {
+            ws.close()
+        }
+    }
+
+    @Test
     fun keyboardWritesTheCursorCell() = runWs { ws ->
         ws.enterPitch(49)
         assertEquals(49, cell(ws, 0, 0).pitch)
@@ -261,6 +290,19 @@ class WorkstationTest {
         assertEquals(1, ws.state.value.cursorRow)
         ws.clearCell()
         assertEquals(Cell(), cell(ws, 0, 1))
+    }
+}
+
+private class MeterClock : SequencerClock {
+    var listening: Boolean = false
+    override fun start(bpm: Int, onTick: () -> Unit) = Unit
+    override fun stop() = Unit
+    override fun setBpm(bpm: Int) = Unit
+    override fun listenMic(enabled: Boolean) {
+        listening = enabled
+    }
+    override fun micMeter(): MicMeter {
+        return if (listening) MicMeter(true, "USB Mic", 0.42f) else MicMeter(false, "No microphone", 0f)
     }
 }
 

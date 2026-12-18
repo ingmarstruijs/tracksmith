@@ -18,7 +18,9 @@ import app.tracksmith.midi.AkaiMpkMiniDriver
 import app.tracksmith.midi.UniversalMidiManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +53,9 @@ data class WorkstationState(
     val anchorChannel: Int,
     val anchorRow: Int,
     val chooseArrangement: Boolean,
+    val micOpen: Boolean,
+    val micName: String,
+    val micLevel: Float,
     val status: String,
 ) {
     fun selectionOffer(): SelectionOffer? {
@@ -113,6 +118,10 @@ class Workstation(
     private var anchorRow: Int = 0
     private var confirmNew: Boolean = false
     private var chooseArrangement: Boolean = false
+    private var micOpen: Boolean = false
+    private var micName: String = "No microphone"
+    private var micLevel: Float = 0f
+    private var micJob: Job? = null
     private var clip: Clip? = null
     private var status: String = "Ready"
     private val flashToken = IntArray(Track.PADS)
@@ -234,7 +243,11 @@ class Workstation(
     fun toggleRecord() {
         update {
             recording = !recording
-            status = if (recording) "Record" else "Record off"
+            status = if (recording) {
+                "REC on. Pad hits go into the grid."
+            } else {
+                "REC off. Pads play, the grid stays."
+            }
         }
     }
 
@@ -337,9 +350,18 @@ class Workstation(
 
     fun setPadMode(mode: PadMode) {
         update {
+            if (padMode == PadMode.MIC_SAMPLE && mode != PadMode.MIC_SAMPLE && capturing) {
+                commitMic(armedMicSlot ?: 0)
+                capturing = false
+            }
             padMode = mode
-            status = mode.label
+            status = when (mode) {
+                PadMode.DRUM_KIT -> "DRUM. REC writes pad hits into the grid."
+                PadMode.MIC_SAMPLE -> "MIC opens the microphone. The bar is its level."
+                else -> mode.label
+            }
         }
+        followMic(mode == PadMode.MIC_SAMPLE)
     }
 
     fun setLevelSlot(slot: Int) {
@@ -780,7 +802,7 @@ class Workstation(
                         armedMicSlot = index
                         capturing = true
                         light(index)
-                        status = "Recording slot ${index + 1}"
+                        status = "Recording pad ${index + 1}. Tap it again to keep the take."
                     }
                 }
             }
@@ -995,7 +1017,7 @@ class Workstation(
         val taken = engine.stopCapture()
         armedMicSlot = slot
         if (taken == null) {
-            status = "Mic empty"
+            status = "No microphone, or the take was silent."
             return
         }
         val path = persistSample(slot, WavPcm.encode(taken))
@@ -1101,8 +1123,36 @@ class Workstation(
         anchorChannel = anchorChannel,
         anchorRow = anchorRow,
         chooseArrangement = chooseArrangement,
+        micOpen = micOpen,
+        micName = micName,
+        micLevel = micLevel,
         status = status,
     )
+
+    private fun followMic(on: Boolean) {
+        clock.listenMic(on)
+        micJob?.cancel()
+        micJob = null
+        if (!on) {
+            update {
+                micOpen = false
+                micLevel = 0f
+                micName = "No microphone"
+            }
+            return
+        }
+        micJob = flashScope.launch {
+            while (isActive) {
+                val meter = clock.micMeter()
+                update {
+                    micOpen = meter.open
+                    micName = meter.name
+                    micLevel = meter.level
+                }
+                delay(66)
+            }
+        }
+    }
 
     private fun selectionBounds(): Selection {
         if (!selecting) return Selection(cursorChannel, cursorChannel, cursorRow, cursorRow)

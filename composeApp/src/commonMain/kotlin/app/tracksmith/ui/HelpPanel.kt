@@ -28,7 +28,7 @@ private data class HelpTopic(val title: String, val body: String)
 private val topics = listOf(
     HelpTopic(
         "Play",
-        "PLAY asks which arrangement to hear when there is more than one, then starts at its first bar. PLAY again jumps back to bar 1 of the one that is playing. STOP halts. REC arms the grid. SLOT follows the MPK Mini: top row 05–08, bottom row 01–04. Drag a bar to move it, + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. SAVE writes them into the song file.",
+        "PLAY asks which arrangement to hear when there is more than one, then starts at its first bar. PLAY again jumps back to bar 1 of the one that is playing. STOP halts. REC writes pad hits into the grid. It does not open the microphone. SLOT follows the MPK Mini: top row 05–08, bottom row 01–04. Drag a bar to move it, + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. SAVE writes them into the song file.",
     ),
     HelpTopic(
         "Grid",
@@ -36,7 +36,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Pads",
-        "The top row matches the top row of an MPK Mini. DRUM is the kit. LEVELS is one sound at eight pitches. TRIG jumps to a slot. MIC records into a pad: tap once, tap again to keep it. A short press plays. Hold a pad to read it. Right-click learns MIDI. Drop a wav onto a pad.",
+        "The top row matches the top row of an MPK Mini. DRUM is the kit. LEVELS is one sound at eight pitches. TRIG jumps to a slot. MIC opens the microphone, names it, and shows its level on the bar. No name means no microphone is attached. Tap a pad to record, tap it again to keep the take. A short press plays. Hold a pad to read it. Right-click learns MIDI. Drop a wav onto a pad.",
     ),
     HelpTopic(
         "GO",

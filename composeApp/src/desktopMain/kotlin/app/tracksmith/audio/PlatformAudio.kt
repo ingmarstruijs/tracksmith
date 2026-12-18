@@ -45,6 +45,14 @@ private class DesktopPcmOutput : PcmOutput {
     }
 }
 
+internal actual fun describeMic(): String = try {
+    AudioSystem.getMixerInfo().firstOrNull { info ->
+        AudioSystem.getMixer(info).targetLineInfo.isNotEmpty()
+    }?.name?.takeIf { it.isNotBlank() } ?: "No microphone"
+} catch (_: Exception) {
+    "No microphone"
+}
+
 internal actual fun openMicReader(): MicReader? = try {
     val format = AudioFormat(48_000f, 16, 1, true, false)
     val line = AudioSystem.getTargetDataLine(format)

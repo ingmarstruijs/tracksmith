@@ -1,7 +1,9 @@
 package app.tracksmith.audio
 
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.AudioTrack
 import android.media.MediaRecorder
@@ -63,6 +65,18 @@ private class AndroidPcmOutput : PcmOutput {
     } catch (_: Exception) {
         null
     }
+}
+
+internal actual fun describeMic(): String = try {
+    val manager = AndroidContext.context.getSystemService(AudioManager::class.java)
+    val inputs = manager.getDevices(AudioManager.GET_DEVICES_INPUTS)
+    val mic = inputs.firstOrNull { device ->
+        device.isSource && device.type != AudioDeviceInfo.TYPE_TELEPHONY
+    }
+    mic?.productName?.toString()?.takeIf { it.isNotBlank() }
+        ?: if (inputs.isEmpty()) "No microphone" else "Microphone"
+} catch (_: Exception) {
+    "No microphone"
 }
 
 internal actual fun openMicReader(): MicReader? = try {

@@ -86,6 +86,7 @@ fun PadBank(
             fontFamily = ChassisType.ui,
             fontSize = 13.sp,
         )
+        MicStrip(state)
         if (state.padMode == PadMode.SIXTEEN_LEVELS) {
             Text(
                 "SLOT",
@@ -230,11 +231,56 @@ private fun Pad(
     }
 }
 
+@Composable
+private fun MicStrip(state: WorkstationState) {
+    val listening = state.padMode == PadMode.MIC_SAMPLE
+    val hot = listening && state.micLevel > 0.92f
+    val bar = when {
+        hot -> Chassis.rec
+        listening && state.micOpen -> Chassis.local
+        else -> Chassis.line
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                when {
+                    listening && state.micOpen -> state.micName
+                    listening -> "No microphone"
+                    else -> "Open MIC for the microphone and its level"
+                },
+                color = if (listening && !state.micOpen) Chassis.rec else Chassis.text,
+                fontFamily = ChassisType.ui,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (listening && state.capturing) {
+                Text("REC", color = Chassis.rec, fontFamily = ChassisType.ui, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(99.dp))
+                .background(Chassis.void),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(if (listening) state.micLevel.coerceIn(0f, 1f) else 0f)
+                    .fillMaxHeight()
+                    .background(bar),
+            )
+        }
+    }
+}
+
 private fun padModeHelp(mode: PadMode): String = when (mode) {
     PadMode.DRUM_KIT -> "DRUM: each pad is one kit sound. REC writes it in that pad's column."
     PadMode.SIXTEEN_LEVELS -> "LEVELS: one sound, eight pitches from C-4 up. Pick the sound, then play."
     PadMode.PATTERN_TRIG -> "TRIG: pad 01 jumps to slot 01. While playing, the jump waits for the next row."
-    PadMode.MIC_SAMPLE -> "MIC: tap a pad to record. Tap the same pad again to keep the take."
+    PadMode.MIC_SAMPLE -> "MIC: the bar above is the mic level. Tap a pad to record. Tap it again to keep the take."
 }
 
 private fun shortMode(mode: PadMode): String = when (mode) {

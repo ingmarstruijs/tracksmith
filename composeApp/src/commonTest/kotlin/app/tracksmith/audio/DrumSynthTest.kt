@@ -14,6 +14,13 @@ class DrumSynthTest {
     }
 
     @Test
+    fun micLevelRisesThenFalls() {
+        val up = risingLevel(0.1f, floatArrayOf(0.2f, -0.5f), 2)
+        assertEquals(0.5f, up)
+        assertEquals(0.5f * 0.85f, risingLevel(0.5f, floatArrayOf(0.1f), 1))
+    }
+
+    @Test
     fun kickHasEnergyThenDecays() {
         val synth = DrumSynth()
         val silent = FloatArray(64)
