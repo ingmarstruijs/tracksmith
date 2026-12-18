@@ -197,16 +197,27 @@ fun TransportCluster(
                     onClick = { workstation.setPatternLength(rows) },
                 )
             }
-            Text("SLOT", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-            repeat(Track.PATTERNS) { index ->
-                val pending = state.pendingPattern == index
-                val active = state.project.activePattern == index
-                ChassisKey(
-                    label = "%02d".format(index + 1),
-                    active = active || pending,
-                    activeColor = if (pending && !active) Chassis.amberDim else Chassis.amber,
-                    onClick = { workstation.requestPattern(index) },
-                )
+            MpkSlots(state, workstation)
+        }
+    }
+}
+
+@Composable
+private fun MpkSlots(state: WorkstationState, workstation: Workstation) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("SLOT", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+        listOf(4 until 8, 0 until 4).forEach { range ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                range.forEach { index ->
+                    val pending = state.pendingPattern == index
+                    val active = state.project.activePattern == index
+                    ChassisKey(
+                        label = "%02d".format(index + 1),
+                        active = active || pending,
+                        activeColor = if (pending && !active) Chassis.amberDim else Chassis.amber,
+                        onClick = { workstation.requestPattern(index) },
+                    )
+                }
             }
         }
     }

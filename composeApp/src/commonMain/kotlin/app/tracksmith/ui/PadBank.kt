@@ -93,14 +93,18 @@ fun PadBank(
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                state.project.kit.forEachIndexed { index, voice ->
-                    ChassisKey(
-                        label = voice.short,
-                        active = state.levelSlot == index,
-                        onClick = { workstation.setLevelSlot(index) },
-                        modifier = Modifier.weight(1f),
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(4 until 8, 0 until 4).forEach { range ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+                        range.forEach { index ->
+                            ChassisKey(
+                                label = state.project.kit[index].short,
+                                active = state.levelSlot == index,
+                                onClick = { workstation.setLevelSlot(index) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
             }
             Text(
