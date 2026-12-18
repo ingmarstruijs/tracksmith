@@ -46,23 +46,13 @@ fun BenchFrame(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column {
-                Text(
-                    "TRACKSMITH",
-                    color = Chassis.amber,
-                    fontFamily = ChassisType.ui,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    letterSpacing = 2.4.sp,
-                )
-                Text(
-                    state.project.benchLabel(),
-                    color = Chassis.text,
-                    fontFamily = ChassisType.ui,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 26.sp,
-                )
-            }
+            Text(
+                state.project.benchLabel(),
+                color = Chassis.text,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 26.sp,
+            )
             Spacer(Modifier.weight(1f))
             StatusPill("LOCAL", Chassis.local)
             StatusPill(state.midiDevice, Chassis.local)
