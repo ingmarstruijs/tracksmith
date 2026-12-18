@@ -1,6 +1,7 @@
 package app.tracksmith.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -33,7 +34,7 @@ import app.tracksmith.sequencer.Workstation
 import app.tracksmith.sequencer.WorkstationState
 
 @Composable
-fun TracksmithApp(store: ProjectStore) {
+fun TracksmithApp(store: ProjectStore, chrome: @Composable () -> Unit = {}) {
     val workstation = remember {
         val engine = VoiceEngine()
         val clock = AudioSequencerClock(engine, openPcmOutput())
@@ -80,6 +81,9 @@ fun TracksmithApp(store: ProjectStore) {
     var touch by rememberSaveable { mutableStateOf(false) }
     val look = ChassisLook.valueOf(lookName)
     ChassisTheme(look = look, touchForced = touch) {
+        Column(Modifier.fillMaxSize()) {
+            chrome()
+            Box(Modifier.weight(1f)) {
         WorkstationScreen(
             workstation = workstation,
             store = store,
@@ -89,6 +93,8 @@ fun TracksmithApp(store: ProjectStore) {
             onLook = { lookName = it.name },
             onTouch = { touch = it },
         )
+            }
+        }
     }
 }
 
@@ -108,6 +114,7 @@ fun WorkstationScreen(
     var palette by remember { mutableStateOf(false) }
     var help by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(false) }
+    var bench by remember { mutableStateOf(false) }
     var pageName by rememberSaveable { mutableStateOf(PhonePage.Pads.name) }
     val page = PhonePage.valueOf(pageName)
     val effects = AcceleratorEffects(
@@ -166,6 +173,7 @@ fun WorkstationScreen(
                 onPalette = { palette = true },
                 onHelp = { help = true },
                 onSettings = { settings = true },
+                onBench = { bench = true },
                 effects = effects,
             )
             FormFactor.Tablet, FormFactor.Desktop -> BenchFrame(
@@ -180,7 +188,18 @@ fun WorkstationScreen(
                 onPalette = { palette = true },
                 onHelp = { help = true },
                 onSettings = { settings = true },
+                onBench = { bench = true },
                 effects = effects,
+            )
+        }
+        if (bench) {
+            BenchPanel(
+                state = state,
+                workstation = workstation,
+                doors = doors,
+                onPalette = { palette = true },
+                onHelp = { help = true },
+                onDismiss = { bench = false },
             )
         }
         if (settings) {

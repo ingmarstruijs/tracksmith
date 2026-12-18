@@ -176,6 +176,29 @@ class WorkstationTest {
     }
 
     @Test
+    fun arrangementsKeepEarlierOrders() = runWs(Project.demo()) { ws ->
+        assertEquals(1, ws.state.value.project.arrangements.size)
+        assertEquals("Main", ws.state.value.project.arrangements[0].name)
+        ws.addBar(2)
+        assertEquals(17, ws.state.value.project.chain.size)
+        ws.newArrangement()
+        assertEquals(2, ws.state.value.project.arrangements.size)
+        assertEquals(0, ws.state.value.project.chain.size)
+        ws.selectArrangement(0)
+        assertEquals(17, ws.state.value.project.chain.size)
+    }
+
+    @Test
+    fun dragSelectionCoversTheBlock() = runWs { ws ->
+        ws.selectBlock(1, 2, 3, 5)
+        val state = ws.state.value
+        assertTrue(state.covers(1, 2))
+        assertTrue(state.covers(3, 5))
+        assertTrue(state.covers(2, 4))
+        assertTrue(!state.covers(0, 2))
+    }
+
+    @Test
     fun keyboardWritesTheCursorCell() = runWs { ws ->
         ws.enterPitch(49)
         assertEquals(49, cell(ws, 0, 0).pitch)

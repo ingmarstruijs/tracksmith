@@ -2,9 +2,14 @@ package app.tracksmith.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.abs
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
@@ -97,10 +102,30 @@ fun TrackerGrid(
                     }
                 }
                 .onKeyEvent { event -> handleKey(event, state, workstation) }
+                .pointerInput(cellWidth, rowHeight, rows) {
+                    val header = 32.dp.toPx()
+                    val label = RowLabel.toPx()
+                    val cell = cellWidth.toPx()
+                    val rowPx = rowHeight.toPx()
+                    val slop = 4.dp.toPx()
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        focusRequester.requestFocus()
+                        val start = gridHit(down.position, header, label, cell, rowPx, rows) ?: return@awaitEachGesture
+                        applyGridHit(workstation, start, rows, extend = false)
+                        drag(down.id) { change ->
+                            val delta = change.position - down.position
+                            if (abs(delta.x) + abs(delta.y) < slop) return@drag
+                            val hit = gridHit(change.position, header, label, cell, rowPx, rows) ?: return@drag
+                            applyGridDrag(workstation, start, hit, rows)
+                            change.consume()
+                        }
+                    }
+                }
                 .horizontalScroll(horizontal)
                 .verticalScroll(vertical),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.height(32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "RW",
                     Modifier.width(RowLabel),
@@ -165,10 +190,6 @@ fun TrackerGrid(
                                     if (selected) Chassis.amber else Chassis.line.copy(alpha = 0.45f),
                                     cellShape,
                                 )
-                                .clickable {
-                                    focusRequester.requestFocus()
-                                    workstation.setCursor(channel, row)
-                                }
                                 .padding(horizontal = 4.dp),
                             contentAlignment = Alignment.CenterStart,
                         ) {
@@ -187,6 +208,83 @@ fun TrackerGrid(
                     }
                 }
             }
+        }
+    }
+}
+
+private sealed interface GridHit {
+    data class Cell(val channel: Int, val row: Int) : GridHit
+    data class Lane(val row: Int) : GridHit
+    data class Column(val channel: Int) : GridHit
+}
+
+private fun gridHit(
+    position: Offset,
+    header: Float,
+    label: Float,
+    cell: Float,
+    row: Float,
+    rows: Int,
+): GridHit? {
+    if (cell <= 0f || row <= 0f) return null
+    if (position.y < header) {
+        if (position.x < label) return null
+        val channel = ((position.x - label) / cell).toInt()
+        if (channel !in 0 until Track.CHANNELS) return null
+        return GridHit.Column(channel)
+    }
+    val index = ((position.y - header) / row).toInt()
+    if (index !in 0 until rows) return null
+    if (position.x < label) return GridHit.Lane(index)
+    val channel = ((position.x - label) / cell).toInt()
+    if (channel !in 0 until Track.CHANNELS) return null
+    return GridHit.Cell(channel, index)
+}
+
+private fun applyGridHit(workstation: Workstation, hit: GridHit, rows: Int, extend: Boolean) {
+    when (hit) {
+        is GridHit.Cell -> if (extend) {
+            workstation.selectBlock(hit.channel, hit.row, hit.channel, hit.row)
+        } else {
+            workstation.setCursor(hit.channel, hit.row)
+        }
+        is GridHit.Lane -> workstation.selectBlock(0, hit.row, Track.CHANNELS - 1, hit.row)
+        is GridHit.Column -> workstation.selectBlock(hit.channel, 0, hit.channel, rows - 1)
+    }
+}
+
+private fun applyGridDrag(workstation: Workstation, start: GridHit, hit: GridHit, rows: Int) {
+    when (start) {
+        is GridHit.Lane -> {
+            val end = when (hit) {
+                is GridHit.Lane -> hit.row
+                is GridHit.Cell -> hit.row
+                is GridHit.Column -> start.row
+            }
+            val from = minOf(start.row, end)
+            val to = maxOf(start.row, end)
+            workstation.selectBlock(0, from, Track.CHANNELS - 1, to)
+        }
+        is GridHit.Column -> {
+            val end = when (hit) {
+                is GridHit.Column -> hit.channel
+                is GridHit.Cell -> hit.channel
+                is GridHit.Lane -> start.channel
+            }
+            workstation.selectBlock(minOf(start.channel, end), 0, maxOf(start.channel, end), rows - 1)
+        }
+        is GridHit.Cell -> {
+            val channel = when (hit) {
+                is GridHit.Cell -> hit.channel
+                is GridHit.Column -> hit.channel
+                is GridHit.Lane -> start.channel
+            }
+            val row = when (hit) {
+                is GridHit.Cell -> hit.row
+                is GridHit.Lane -> hit.row
+                is GridHit.Column -> start.row
+            }
+            workstation.selectBlock(start.channel, start.row, channel, row)
         }
     }
 }

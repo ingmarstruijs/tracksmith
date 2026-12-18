@@ -3,6 +3,12 @@ package app.tracksmith.domain
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class Arrangement(
+    val name: String = "Main",
+    val bars: List<Int> = emptyList(),
+)
+
+@Serializable
 data class Project(
     val name: String = "Untitled",
     val bpm: Int = 120,
@@ -12,6 +18,8 @@ data class Project(
     val slotSamples: List<SlotSample> = emptyList(),
     val activePattern: Int = 0,
     val chain: List<Int> = emptyList(),
+    val arrangements: List<Arrangement> = emptyList(),
+    val arrangement: Int = 0,
 ) {
     fun normalized(): Project {
         val rows = if (patternLength in Track.LENGTHS) patternLength else 16
@@ -47,8 +55,30 @@ data class Project(
                     )
                 },
             activePattern = activePattern.coerceIn(0, Track.PATTERNS - 1),
-            chain = chain.filter { it in 0 until Track.PATTERNS },
+            chain = library(chain, arrangements)[arrangement.coerceIn(0, library(chain, arrangements).lastIndex)].bars,
+            arrangements = library(chain, arrangements),
+            arrangement = arrangement.coerceIn(0, library(chain, arrangements).lastIndex),
         )
+    }
+
+    private fun library(chain: List<Int>, arrangements: List<Arrangement>): List<Arrangement> {
+        val cleaned = arrangements.map { item ->
+            item.copy(
+                name = item.name.ifBlank { "Arrangement" }.take(24),
+                bars = item.bars.filter { it in 0 until Track.PATTERNS },
+            )
+        }
+        return cleaned.ifEmpty {
+            listOf(Arrangement("Main", chain.filter { it in 0 until Track.PATTERNS }))
+        }
+    }
+
+    fun withActiveArrangement(bars: List<Int>, name: String? = null): Project {
+        val books = arrangements.ifEmpty { listOf(Arrangement("Main", chain)) }.toMutableList()
+        val index = arrangement.coerceIn(0, books.lastIndex)
+        val current = books[index]
+        books[index] = current.copy(name = name ?: current.name, bars = bars)
+        return copy(arrangements = books, arrangement = index, chain = bars).normalized()
     }
 
     fun withSlotSample(sample: SlotSample): Project {

@@ -37,6 +37,7 @@ fun BenchFrame(
     onPalette: () -> Unit,
     onHelp: () -> Unit,
     onSettings: () -> Unit,
+    onBench: () -> Unit,
     effects: AcceleratorEffects,
 ) {
     val stage = RoundedCornerShape(18.dp)
@@ -65,6 +66,7 @@ fun BenchFrame(
             Spacer(Modifier.weight(1f))
             StatusPill("LOCAL", Chassis.local)
             StatusPill(state.midiDevice, Chassis.local)
+            ChassisKey(label = "BENCH", active = false, onClick = onBench)
             ChassisKey(label = "SETTINGS", active = false, onClick = onSettings)
             ChassisKey(label = "GO", active = false, onClick = onPalette)
         }
@@ -78,7 +80,7 @@ fun BenchFrame(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             TransportCluster(state, workstation, showPlay = true, showPatterns = true)
-            SongStrip(state, workstation)
+            SongStrip(state, workstation, onSave = doors.save)
         }
         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             TrackerGrid(
@@ -97,7 +99,6 @@ fun BenchFrame(
                     .fillMaxHeight(),
             )
         }
-        ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette, onHelp = onHelp)
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

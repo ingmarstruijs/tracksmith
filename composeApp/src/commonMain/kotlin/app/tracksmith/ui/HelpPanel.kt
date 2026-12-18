@@ -28,11 +28,11 @@ private data class HelpTopic(val title: String, val body: String)
 private val topics = listOf(
     HelpTopic(
         "Play",
-        "Space starts and stops when the grid has focus. PLAY walks the SONG from the slot on screen. SLOT 01–08 are the patterns. SONG is the order of those slots, one bar each. NEW, twice, starts an empty song. SETTINGS holds the theme and the key size.",
+        "PLAY starts from the slot on screen. Press PLAY again to jump back to bar 1. STOP halts. REC arms the grid. SLOT 01–08 are the patterns. An arrangement is a list of those slots. ADD appends the slot on screen. NEW starts another list and keeps the previous one. SAVE writes them into the song file.",
     ),
     HelpTopic(
         "Grid",
-        "Click a cell. Arrows move. Shift+arrows selects a block. Ctrl+C copies, Ctrl+V pastes, Ctrl+D duplicates the block below. Ctrl+Backspace clears the row. Ctrl+Shift+Backspace clears the column. Delete clears the cell or the selection. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. [ and ] change octave.",
+        "Click a cell. Drag across cells, down a row number, or along a column name to select. Shift+arrows also selects. Ctrl+C copies, Ctrl+V pastes, Ctrl+D duplicates the block below. Ctrl+Backspace clears the row. Ctrl+Shift+Backspace clears the column. Delete clears the cell or the selection. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. [ and ] change octave.",
     ),
     HelpTopic(
         "Pads",

@@ -33,4 +33,12 @@ class DrumSynthTest {
         assertTrue(downbeat > offbeat)
         assertEquals(12_000, downbeat + offbeat)
     }
+
+    @Test
+    fun forgeRendersAKickOnThisMachine() {
+        val kick = SampleForge.render("tight kick")
+        assertEquals(0, SampleForge.spec("tight kick").voice)
+        assertEquals(2, SampleForge.spec("open hat").voice)
+        assertTrue(kick.pcm.sumOf { abs(it.toDouble()) } > 1.0)
+    }
 }

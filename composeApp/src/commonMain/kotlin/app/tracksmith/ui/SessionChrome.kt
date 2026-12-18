@@ -2,14 +2,25 @@ package app.tracksmith.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -137,11 +148,13 @@ fun TransportCluster(
     ) {
         if (showPlay) {
             ChassisKey(
-                label = if (state.playing) "STOP" else "PLAY",
+                label = "PLAY",
                 active = state.playing,
-                onClick = { if (state.playing) workstation.stop() else workstation.play() },
+                onClick = { if (state.playing) workstation.restart() else workstation.play() },
             )
             if (showStop) {
+                ChassisKey(label = "STOP", active = false, onClick = workstation::stop)
+            } else if (state.playing) {
                 ChassisKey(label = "STOP", active = false, onClick = workstation::stop)
             }
             ChassisKey(
@@ -238,8 +251,21 @@ fun ToolDock(
     ) {
         DockBand(
             title = "MAKE",
-            hint = "VOCAL turns the wav on this pad into a melody and new sounds. RHYTHM repeats that pad. ASK drafts a groove, an extension, or lyrics.",
+            hint = "FORGE renders a one-shot on this pad from the built-in synth. Try tight kick, open hat, or dark tom.",
         ) {
+            var prompt by remember { mutableStateOf("tight kick") }
+            OutlinedTextField(
+                value = prompt,
+                onValueChange = { prompt = it },
+                modifier = Modifier.width(180.dp),
+                singleLine = true,
+                textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 14.sp),
+                placeholder = { Text("tight kick", color = Chassis.muted) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { workstation.forge(prompt) }),
+                colors = fieldColors(),
+            )
+            ChassisKey(label = "FORGE", active = false, onClick = { workstation.forge(prompt) })
             ChassisKey(label = "VOCAL", active = false, onClick = {
                 applyAccelerator("vocal", workstation, doors.asEffects())
             })
@@ -355,41 +381,116 @@ fun Project.benchLabel(): String = name.ifBlank { "Untitled" }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SongStrip(state: WorkstationState, workstation: Workstation) {
+fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> Unit) {
     val chain = state.project.chain
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        ChassisMark("ARRANGEMENT")
+    val current = state.project.arrangements.getOrNull(state.project.arrangement)
+    var name by remember(current?.name, state.project.arrangement) { mutableStateOf(current?.name ?: "Main") }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            ChassisMark("ARRANGEMENT")
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                modifier = Modifier.width(160.dp),
+                singleLine = true,
+                textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 14.sp),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { workstation.renameArrangement(name) }),
+                colors = fieldColors(),
+            )
+            ChassisKey(label = "NEW", active = false, onClick = workstation::newArrangement)
+            ChassisKey(label = "ADD", active = false, onClick = workstation::addBar)
+            ChassisKey(label = "DROP", active = false, onClick = workstation::removeBar)
+            ChassisKey(label = "SAVE", active = false, onClick = onSave)
+        }
+        Text(
+            "ADD puts the slot on screen at the end. NEW keeps the others and starts a blank order. SAVE writes every arrangement into the song file.",
+            color = Chassis.muted,
+            fontFamily = ChassisType.ui,
+            fontSize = 13.sp,
+        )
+        if (state.project.arrangements.size > 1) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                state.project.arrangements.forEachIndexed { index, item ->
+                    ChassisKey(
+                        label = item.name,
+                        active = index == state.project.arrangement,
+                        onClick = { workstation.selectArrangement(index) },
+                    )
+                }
+            }
+        }
         if (chain.isEmpty()) {
             Text(
-                "No bar order yet. The slot on screen loops.",
+                "No bars yet, so the slot on screen loops.",
                 color = Chassis.muted,
                 fontFamily = ChassisType.ui,
                 fontSize = 13.sp,
             )
-            ChassisKey(label = "NEW", active = false, onClick = workstation::newSong)
-            return
-        }
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(
-            "ORDER",
-            color = Chassis.muted,
-            fontFamily = ChassisType.ui,
-            fontSize = 12.sp,
-            modifier = Modifier.padding(top = 10.dp, end = 2.dp),
-        )
-        ChassisKey(label = "NEW", active = false, onClick = workstation::newSong)
-        chain.forEachIndexed { step, pattern ->
-            val current = state.chainStep == step && state.project.activePattern == pattern
-            ChassisKey(
-                label = state.project.patterns[pattern].name,
-                active = current,
-                onClick = { workstation.requestChainStep(step) },
-            )
+        } else {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                chain.forEachIndexed { step, pattern ->
+                    val here = state.chainStep == step && state.project.activePattern == pattern
+                    ChassisKey(
+                        label = "${step + 1} ${state.project.patterns[pattern].name}",
+                        active = here,
+                        onClick = { workstation.requestChainStep(step) },
+                    )
+                }
+            }
         }
     }
+}
+
+@Composable
+fun BenchPanel(
+    state: WorkstationState,
+    workstation: Workstation,
+    doors: ProjectDoors,
+    onPalette: () -> Unit,
+    onHelp: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.55f))
+            .clickable(onClick = onDismiss),
+    ) {
+        Column(
+            Modifier
+                .align(Alignment.Center)
+                .padding(24.dp)
+                .widthIn(max = 880.dp)
+                .fillMaxWidth()
+                .clip(shape)
+                .background(Chassis.panel)
+                .border(1.dp, Chassis.line, shape)
+                .clickable {}
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            androidx.compose.foundation.layout.Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Bench",
+                    color = Chassis.text,
+                    fontFamily = ChassisType.ui,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 22.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                ChassisKey(label = "CLOSE", active = false, onClick = onDismiss)
+            }
+            ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette, onHelp = onHelp)
+        }
     }
 }

@@ -1,9 +1,11 @@
 package app.tracksmith.sequencer
 
+import app.tracksmith.audio.SampleForge
 import app.tracksmith.audio.VoiceEngine
 import app.tracksmith.audio.WavPcm
 import app.tracksmith.audio.persistSample
 import app.tracksmith.audio.readPersistedSample
+import app.tracksmith.domain.Arrangement
 import app.tracksmith.domain.Cell
 import app.tracksmith.domain.CellFormat
 import app.tracksmith.domain.PadMode
@@ -99,6 +101,25 @@ class Workstation(
     private var undoVocalSlot: Int? = null
     private val _state = MutableStateFlow(snapshot())
     val state: StateFlow<WorkstationState> = _state.asStateFlow()
+
+    fun restart() {
+        clock.stop()
+        update {
+            playing = false
+            playheadRow = null
+            pendingPattern = null
+            chainJump = false
+            litPads = emptySet()
+            cursorRow = 0
+            nextRow = 0
+            if (project.chain.isNotEmpty()) {
+                chainStep = 0
+                followChain = true
+                project = project.copy(activePattern = project.chain[0])
+            }
+        }
+        play()
+    }
 
     fun play() {
         val bpm = runBlocking {
@@ -288,6 +309,92 @@ class Workstation(
             anchorChannel = cursorChannel
             anchorRow = cursorRow
             selecting = false
+        }
+    }
+
+    fun selectBlock(channel: Int, row: Int, channelTo: Int, rowTo: Int) {
+        update {
+            val last = project.patternLength - 1
+            anchorChannel = channel.coerceIn(0, Track.CHANNELS - 1)
+            anchorRow = row.coerceIn(0, last)
+            cursorChannel = channelTo.coerceIn(0, Track.CHANNELS - 1)
+            cursorRow = rowTo.coerceIn(0, last)
+            selecting = anchorChannel != cursorChannel || anchorRow != cursorRow
+        }
+    }
+
+    fun addBar(slot: Int = -1) {
+        update {
+            val chosen = if (slot in 0 until Track.PATTERNS) slot else project.activePattern
+            val bars = project.chain + chosen
+            project = project.withActiveArrangement(bars)
+            status = "Added ${project.patterns[chosen].name}. SAVE writes this arrangement with the song."
+        }
+    }
+
+    fun removeBar() {
+        update {
+            if (project.chain.isEmpty()) {
+                status = "This arrangement has no bars."
+                return@update
+            }
+            val step = chainStep.coerceIn(0, project.chain.lastIndex)
+            val bars = project.chain.filterIndexed { index, _ -> index != step }
+            project = project.withActiveArrangement(bars)
+            chainStep = step.coerceAtMost(bars.lastIndex.coerceAtLeast(0))
+            status = "Removed one bar."
+        }
+    }
+
+    fun newArrangement() {
+        update {
+            val books = project.arrangements.ifEmpty { listOf(Arrangement("Main", project.chain)) }
+            val name = "Take ${books.size + 1}"
+            val next = books + Arrangement(name, emptyList())
+            project = project.copy(
+                arrangements = next,
+                arrangement = next.lastIndex,
+                chain = emptyList(),
+            ).normalized()
+            chainStep = 0
+            followChain = false
+            status = "$name is empty. ADD puts the slot on screen at the end. The previous arrangement stays in the song."
+        }
+    }
+
+    fun selectArrangement(index: Int) {
+        update {
+            if (index !in project.arrangements.indices) return@update
+            val chosen = project.arrangements[index]
+            project = project.copy(arrangement = index, chain = chosen.bars).normalized()
+            chainStep = 0
+            followChain = chosen.bars.isNotEmpty()
+            if (chosen.bars.isNotEmpty()) {
+                project = project.copy(activePattern = chosen.bars.first())
+            }
+            status = "${chosen.name}. ${chosen.bars.size} bars."
+        }
+    }
+
+    fun renameArrangement(name: String) {
+        val cleaned = name.trim().take(24)
+        if (cleaned.isEmpty()) return
+        update {
+            project = project.withActiveArrangement(project.chain, cleaned)
+            status = cleaned
+        }
+    }
+
+    fun forge(prompt: String) {
+        val slot = runBlocking { mutex.withLock { sampleSlot() } }
+        val forged = SampleForge.render(prompt.ifBlank { SampleForge.voiceName(slot) })
+        val path = persistSample(slot, WavPcm.encode(forged.pcm))
+        engine.load(slot, forged.pcm, forged.root, 127)
+        update {
+            project = project.withSlotSample(
+                SlotSample(slot, forged.name, path, root = forged.root),
+            )
+            status = "Forged ${forged.name} on pad ${slot + 1}. It plays from this machine."
         }
     }
 

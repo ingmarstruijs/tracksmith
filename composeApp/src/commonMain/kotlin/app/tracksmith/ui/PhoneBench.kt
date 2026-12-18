@@ -32,6 +32,7 @@ fun PhoneBench(
     onPalette: () -> Unit,
     onHelp: () -> Unit,
     onSettings: () -> Unit,
+    onBench: () -> Unit,
     effects: AcceleratorEffects,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -49,6 +50,7 @@ fun PhoneBench(
             Spacer(Modifier.padding(4.dp))
             Text(state.midiDevice, color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
             Spacer(Modifier.padding(4.dp))
+            ChassisKey(label = "BENCH", active = false, onClick = onBench)
             ChassisKey(label = "SET", active = false, onClick = onSettings)
             ChassisKey(label = "HELP", active = false, onClick = onHelp)
             ChassisKey(label = "GO", active = false, onClick = onPalette)
@@ -79,9 +81,9 @@ fun PhoneBench(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 18.sp,
                     )
-                    SongStrip(state, workstation)
+                    SongStrip(state, workstation, onSave = doors.save)
                     TransportCluster(state, workstation, showPlay = false, showPatterns = true)
-                    ToolDock(state, workstation, doors, showTransportExtras = true, onPalette = onPalette, onHelp = onHelp)
+                    ChassisKey(label = "BENCH", active = false, onClick = onBench)
                 }
             }
         }
