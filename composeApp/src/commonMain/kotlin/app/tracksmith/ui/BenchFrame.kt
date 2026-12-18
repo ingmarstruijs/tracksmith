@@ -130,7 +130,7 @@ fun BenchFrame(
         ) {
             ArrangementDeck(state, workstation)
         }
-        KnobStrip(state)
+        KnobStrip(state, workstation)
         Row(
             Modifier.weight(1f).fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp),

@@ -3,6 +3,7 @@ package app.tracksmith.audio
 import app.tracksmith.domain.Track
 import kotlin.math.abs
 import kotlin.math.pow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -22,6 +23,9 @@ class VoiceEngine(
     private val delay = SlapDelay()
     private var delayMix: Float = 0f
     private var drive: Float = 0f
+    private var master: Float = 1f
+    private val spectrumMeter = SpectrumMeter()
+    val spectrum: StateFlow<FloatArray> = spectrumMeter.bands
     private var captureSlot: Int? = null
     private var captured = FloatArray(0)
     private var capturedCount = 0
@@ -95,6 +99,10 @@ class VoiceEngine(
         drive = amount.coerceIn(0, 127) / 127f
     }
 
+    fun setMaster(amount: Int) {
+        master = amount.coerceIn(0, 127) / 127f
+    }
+
     fun preview(pcm: FloatArray, root: Int, pitch: Int) {
         runBlocking {
             mutex.withLock {
@@ -144,7 +152,9 @@ class VoiceEngine(
                     var mixed = destination[offset + index] + extra
                     if (delayMix > 0f) mixed = delay.process(mixed, delayMix)
                     val driven = mixed * (1f + drive * 6f)
-                    destination[offset + index] = driven / (1f + abs(driven))
+                    val heard = driven / (1f + abs(driven)) * master
+                    destination[offset + index] = heard
+                    spectrumMeter.push(heard)
                 }
             }
         }

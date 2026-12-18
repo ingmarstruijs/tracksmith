@@ -341,6 +341,11 @@ class WorkstationTest {
         assertEquals(18, state.swing)
         assertEquals(0, state.delay)
         assertEquals(22, state.drive)
+        assertEquals(127, state.master)
+        ws.setMaster(80)
+        assertEquals(80, ws.state.value.master)
+        ws.setMaster(0)
+        assertEquals(0, ws.state.value.master)
     }
 
     @Test

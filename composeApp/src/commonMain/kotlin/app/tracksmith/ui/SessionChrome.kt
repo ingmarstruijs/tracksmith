@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +35,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -291,7 +293,7 @@ private fun BpmField(bpm: Int, onCommit: (Int) -> Unit) {
 }
 
 @Composable
-fun KnobStrip(state: WorkstationState, modifier: Modifier = Modifier) {
+fun KnobStrip(state: WorkstationState, workstation: Workstation, modifier: Modifier = Modifier) {
     val slot = if (state.padMode == app.tracksmith.domain.PadMode.SIXTEEN_LEVELS) {
         state.levelSlot
     } else {
@@ -321,25 +323,90 @@ fun KnobStrip(state: WorkstationState, modifier: Modifier = Modifier) {
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    ChassisMark("KNOBS")
+                    Text(
+                        "K1–K4 follow pad $pad $sound. K5–K8 follow the song.",
+                        color = Chassis.muted,
+                        fontFamily = ChassisType.ui,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    knobs.forEach { knob -> KnobReadout(knob) }
+                }
+            }
+            MasterOut(state, workstation)
+        }
+    }
+}
+
+@Composable
+private fun MasterOut(state: WorkstationState, workstation: Workstation) {
+    val bands by workstation.spectrum.collectAsState()
+    val line = Chassis.line
+    Column(
+        Modifier
+            .width(188.dp)
+            .padding(start = 12.dp)
+            .drawBehind {
+                drawLine(line, Offset(0f, 0f), Offset(0f, size.height), strokeWidth = 1.dp.toPx())
+            },
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        ChassisMark("MASTER")
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            ChassisMark("KNOBS")
+            ChassisKey(
+                label = "−",
+                active = false,
+                onClick = { workstation.setMaster(state.master - 4) },
+                hint = "Master volume down.",
+            )
             Text(
-                "K1–K4 follow pad $pad $sound. K5–K8 follow the song.",
-                color = Chassis.muted,
-                fontFamily = ChassisType.ui,
-                fontSize = 11.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                state.master.toString(),
+                color = Chassis.text,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 14.sp,
+                modifier = Modifier.width(32.dp),
+                textAlign = TextAlign.Center,
+            )
+            ChassisKey(
+                label = "+",
+                active = false,
+                onClick = { workstation.setMaster(state.master + 4) },
+                hint = "Master volume up. 0 is silent, 127 is full.",
             )
         }
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            knobs.forEach { knob -> KnobReadout(knob) }
+        ChassisTip("Spectrum of the master output.") {
+            Row(
+                Modifier.fillMaxWidth().height(36.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                val shown = if (bands.size == 16) bands else FloatArray(16)
+                shown.forEach { level ->
+                    val amount = level.coerceIn(0f, 1f)
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight((amount.coerceAtLeast(0.06f)))
+                            .background(Chassis.amber.copy(alpha = 0.28f + 0.72f * amount)),
+                    )
+                }
+            }
         }
     }
 }

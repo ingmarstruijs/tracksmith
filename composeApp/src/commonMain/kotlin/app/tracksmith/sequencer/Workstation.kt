@@ -61,6 +61,7 @@ data class WorkstationState(
     val swing: Int,
     val delay: Int,
     val drive: Int,
+    val master: Int,
     val status: String,
 ) {
     fun selectionOffer(): SelectionOffer? {
@@ -137,6 +138,7 @@ class Workstation(
     private var swingAmount: Int = 0
     private var delayMix: Int = 0
     private var driveAmount: Int = 0
+    private var masterAmount: Int = 127
     private var clip: Clip? = null
     private var status: String = "Ready"
     private val flashToken = IntArray(Track.PADS)
@@ -145,6 +147,7 @@ class Workstation(
     private var undoVocalSlot: Int? = null
     private val _state = MutableStateFlow(snapshot())
     val state: StateFlow<WorkstationState> = _state.asStateFlow()
+    val spectrum: StateFlow<FloatArray> get() = engine.spectrum
 
     init {
         mountSamples(project)
@@ -332,6 +335,13 @@ class Workstation(
         driveAmount = amount
         engine.setDrive(amount)
         update { status = if (amount == 0) "Drive off" else "Drive $amount" }
+    }
+
+    fun setMaster(value: Int) {
+        val amount = value.coerceIn(0, 127)
+        masterAmount = amount
+        engine.setMaster(amount)
+        update { status = if (amount == 0) "Master off" else "Master $amount" }
     }
 
     fun setPatternLength(rows: Int) {
@@ -1243,6 +1253,7 @@ class Workstation(
         swing = swingAmount,
         delay = delayMix,
         drive = driveAmount,
+        master = masterAmount,
         status = status,
     )
 

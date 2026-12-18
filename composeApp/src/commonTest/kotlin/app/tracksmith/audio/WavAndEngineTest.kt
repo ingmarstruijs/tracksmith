@@ -1,7 +1,9 @@
 package app.tracksmith.audio
 
 import app.tracksmith.persist.ProjectCodec
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -28,6 +30,34 @@ class WavAndEngineTest {
         val rendered = FloatArray(200)
         engine.render(rendered, 0, rendered.size)
         assertTrue(rendered.sumOf { abs(it.toDouble()) } > 20.0)
+    }
+
+    @Test
+    fun masterVolumeScalesTheOutput() {
+        val engine = VoiceEngine()
+        val pcm = FloatArray(400) { 0.8f }
+        engine.load(0, pcm, 48, 127)
+        engine.noteOn(0, 100, 48)
+        val full = FloatArray(200)
+        engine.render(full, 0, full.size)
+        engine.setMaster(0)
+        engine.noteOn(0, 100, 48)
+        val silent = FloatArray(200)
+        engine.render(silent, 0, silent.size)
+        assertTrue(full.sumOf { abs(it.toDouble()) } > 20.0)
+        assertTrue(silent.sumOf { abs(it.toDouble()) } < 0.01)
+    }
+
+    @Test
+    fun spectrumRisesAroundTheTone() {
+        val meter = SpectrumMeter()
+        repeat(256) { index ->
+            meter.push(sin(2.0 * PI * 1_000.0 * index / 48_000.0).toFloat())
+        }
+        val bands = meter.peek()
+        val loudest = bands.indices.maxBy { bands[it] }
+        assertEquals(5, loudest)
+        assertTrue(bands[loudest] > 0.2f)
     }
 
     @Test
