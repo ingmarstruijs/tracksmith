@@ -106,8 +106,8 @@ fun BenchFrame(
         ) {
             TransportCluster(state, workstation, showPlay = true, showPatterns = true)
             SongStrip(state, workstation)
+            KnobStrip(state)
         }
-        KnobStrip(state)
         Row(
             Modifier.weight(1f).fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp),

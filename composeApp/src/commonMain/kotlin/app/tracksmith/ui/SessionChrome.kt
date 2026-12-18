@@ -323,7 +323,7 @@ private data class KnobRead(
 
 @Composable
 private fun KnobReadout(knob: KnobRead) {
-    ChassisTip(knob.hint, Modifier.width(96.dp)) {
+    ChassisTip(knob.hint, Modifier.width(84.dp)) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 "${knob.mark}  ${knob.name}",
@@ -337,7 +337,7 @@ private fun KnobReadout(knob: KnobRead) {
                 knob.value,
                 color = Chassis.text,
                 fontFamily = FontFamily.Monospace,
-                fontSize = 16.sp,
+                fontSize = 13.sp,
             )
             Box(
                 Modifier

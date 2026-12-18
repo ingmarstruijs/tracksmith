@@ -8,8 +8,11 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -209,32 +212,37 @@ fun ChassisTip(
         pending = null
         state.dismiss()
     }
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = {
-            PlainTooltip {
-                Text(hint, fontFamily = ChassisType.ui, fontSize = 12.sp)
-            }
-        },
-        state = state,
-        modifier = modifier
-            .onPointerEvent(PointerEventType.Enter) { arm() }
-            .onPointerEvent(PointerEventType.Exit) { clear() }
-            .pointerInput(state) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    if (down.type != PointerType.Touch) return@awaitEachGesture
-                    val released = withTimeoutOrNull(TooltipPause) { waitForUpOrCancellation() }
-                    if (released != null) return@awaitEachGesture
-                    val shown = scope.launch { state.show() }
-                    waitForUpOrCancellation()
-                    shown.cancel()
-                    state.dismiss()
+    BoxWithConstraints(modifier) {
+        val bounds = if (constraints.hasFixedWidth) Modifier.fillMaxWidth() else Modifier.wrapContentWidth()
+        val stature = if (constraints.hasFixedHeight) Modifier.fillMaxHeight() else Modifier.wrapContentHeight()
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+            tooltip = {
+                PlainTooltip {
+                    Text(hint, fontFamily = ChassisType.ui, fontSize = 12.sp)
                 }
             },
-        enableUserInput = false,
-    ) {
-        content()
+            state = state,
+            modifier = bounds
+                .then(stature)
+                .onPointerEvent(PointerEventType.Enter) { arm() }
+                .onPointerEvent(PointerEventType.Exit) { clear() }
+                .pointerInput(state) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        if (down.type != PointerType.Touch) return@awaitEachGesture
+                        val released = withTimeoutOrNull(TooltipPause) { waitForUpOrCancellation() }
+                        if (released != null) return@awaitEachGesture
+                        val shown = scope.launch { state.show() }
+                        waitForUpOrCancellation()
+                        shown.cancel()
+                        state.dismiss()
+                    }
+                },
+            enableUserInput = false,
+        ) {
+            content()
+        }
     }
 }
 
