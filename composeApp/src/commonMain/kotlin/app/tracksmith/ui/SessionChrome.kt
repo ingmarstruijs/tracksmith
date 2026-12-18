@@ -4,7 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -43,7 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -65,6 +68,7 @@ import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.readBytes
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class ProjectDoors(
@@ -790,7 +794,7 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
             ChassisKey(label = "ADD", active = false, onClick = workstation::addBar, hint = "Appends the pattern on screen as one bar.")
         }
         Text(
-            "Each bar shows its slot. Drag the row sideways to scroll. Hold a bar, then drag, to move it. + copies it. × removes it.",
+            "Each bar shows its slot. Drag a bar onto another to move it. The row scrolls when you reach either end. + copies it. × removes it.",
             color = Chassis.muted,
             fontFamily = ChassisType.ui,
             fontSize = 13.sp,
@@ -828,11 +832,17 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
                 val bounds = remember { mutableStateMapOf<Int, Rect>() }
                 var dragging by remember { mutableStateOf<Int?>(null) }
                 var hover by remember { mutableStateOf<Int?>(null) }
+                var rowRect by remember { mutableStateOf<Rect?>(null) }
+                val barScroll = rememberScrollState()
+                val scope = rememberCoroutineScope()
+                var coast by remember { mutableStateOf<Job?>(null) }
+                val edge = with(LocalDensity.current) { 56.dp.toPx() }
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .height(metrics.keyHeight)
-                        .horizontalScroll(rememberScrollState()),
+                        .onGloballyPositioned { rowRect = it.boundsInRoot() }
+                        .horizontalScroll(barScroll),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -844,6 +854,7 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
                             label = if (patternName == slot) slot else "$slot $patternName",
                             active = here,
                             targeted = hover == step && dragging != null && dragging != step,
+                            lifted = dragging == step,
                             onOpen = { workstation.requestChainStep(step) },
                             onCopy = { workstation.duplicateBar(step) },
                             onRemove = { workstation.removeBar(step) },
@@ -851,8 +862,18 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
                             onDrag = { point ->
                                 dragging = step
                                 hover = bounds.entries.firstOrNull { (_, rect) -> rect.contains(point) }?.key
+                                val row = rowRect ?: return@BarChip
+                                val delta = when {
+                                    point.x < row.left + edge -> -28f
+                                    point.x > row.right - edge -> 28f
+                                    else -> 0f
+                                }
+                                if (delta != 0f && coast?.isActive != true) {
+                                    coast = scope.launch { barScroll.scroll { scrollBy(delta) } }
+                                }
                             },
                             onDrop = {
+                                coast?.cancel()
                                 val target = hover
                                 if (target != null && target != step) workstation.moveBar(step, target)
                                 dragging = null
@@ -884,6 +905,7 @@ private fun BarChip(
     label: String,
     active: Boolean,
     targeted: Boolean,
+    lifted: Boolean,
     onOpen: () -> Unit,
     onCopy: () -> Unit,
     onRemove: () -> Unit,
@@ -898,34 +920,46 @@ private fun BarChip(
     val originNow = rememberUpdatedState(origin)
     val dragNow = rememberUpdatedState(onDrag)
     val dropNow = rememberUpdatedState(onDrop)
+    val openNow = rememberUpdatedState(onOpen)
     Row(
         Modifier
             .height(metrics.keyHeight)
             .clip(shape)
-            .background(if (active || targeted) color.copy(alpha = 0.22f) else Chassis.panelRaised)
-            .border(1.dp, if (active || targeted) color else Chassis.line, shape)
-            .onGloballyPositioned {
-                origin = it.positionInRoot()
-                onPlace(it.boundsInRoot())
-            },
+            .background(if (active || targeted || lifted) color.copy(alpha = 0.22f) else Chassis.panelRaised)
+            .border(if (lifted || targeted) 2.dp else 1.dp, if (active || targeted || lifted) color else Chassis.line, shape)
+            .onGloballyPositioned { onPlace(it.boundsInRoot()) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChassisTip("Slot on this bar. A sideways drag scrolls the row. Hold, then drag, to move the bar.") {
+        ChassisTip("Drag this bar onto another to move it. A click shows it.") {
             Text(
                 label,
-                color = if (active || targeted) color else Chassis.text,
+                color = if (active || targeted || lifted) color else Chassis.text,
                 fontFamily = ChassisType.ui,
                 fontWeight = FontWeight.Medium,
                 fontSize = 12.sp,
                 maxLines = 1,
                 modifier = Modifier
-                    .clickable(onClick = onOpen)
+                    .onGloballyPositioned { origin = it.positionInRoot() }
                     .pointerInput(label) {
-                        detectDragGesturesAfterLongPress(
-                            onDrag = { change, _ -> dragNow.value(originNow.value + change.position) },
-                            onDragEnd = { dropNow.value() },
-                            onDragCancel = { dropNow.value() },
-                        )
+                        val slop = viewConfiguration.touchSlop
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            down.consume()
+                            val start = down.position
+                            var moving = false
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) {
+                                    change.consume()
+                                    if (moving) dropNow.value() else openNow.value()
+                                    break
+                                }
+                                change.consume()
+                                if (!moving && (change.position - start).getDistance() > slop) moving = true
+                                if (moving) dragNow.value(originNow.value + change.position)
+                            }
+                        }
                     }
                     .padding(horizontal = 10.dp),
             )
