@@ -1,5 +1,6 @@
 package app.tracksmith.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -7,6 +8,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
@@ -27,6 +29,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +51,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.boundsInRoot
@@ -64,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tracksmith.domain.PadMode
 import app.tracksmith.domain.Project
+import app.tracksmith.domain.SlotSample
 import app.tracksmith.domain.Track
 import app.tracksmith.handoff.ProjectHandoff
 import app.tracksmith.persist.BenchCode
@@ -253,27 +259,22 @@ fun TransportKeys(
 private fun SlotGrid(
     state: WorkstationState,
     workstation: Workstation,
-    gap: androidx.compose.ui.unit.Dp,
-    band: androidx.compose.ui.unit.Dp,
-    modifier: Modifier = Modifier,
+    band: Dp,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
-        ChassisMark("SLOT")
-        listOf(4 until 8, 0 until 4).forEach { range ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                range.forEach { index ->
-                    val pending = state.pendingPattern == index
-                    val active = state.project.activePattern == index
-                    ChassisKey(
-                        label = "%02d".format(index + 1),
-                        active = active || pending,
-                        activeColor = if (pending && !active) Chassis.amberDim else Chassis.amber,
-                        onClick = { workstation.requestPattern(index) },
-                        modifier = Modifier.weight(1f),
-                        hint = "Loads pattern ${index + 1}. While playing, it waits for the next bar.",
-                        height = band,
-                    )
-                }
+    listOf(4 until 8, 0 until 4).forEach { range ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            range.forEach { index ->
+                val pending = state.pendingPattern == index
+                val active = state.project.activePattern == index
+                ChassisKey(
+                    label = "%02d".format(index + 1),
+                    active = active || pending,
+                    activeColor = if (pending && !active) Chassis.amberDim else Chassis.amber,
+                    onClick = { workstation.requestPattern(index) },
+                    modifier = Modifier.weight(1f),
+                    hint = "Loads pattern ${index + 1}. While playing, it waits for the next bar.",
+                    height = band,
+                )
             }
         }
     }
@@ -301,15 +302,85 @@ private fun BpmField(bpm: Int, onCommit: (Int) -> Unit) {
 }
 
 @Composable
-fun KnobStrip(state: WorkstationState, workstation: Workstation, modifier: Modifier = Modifier) {
-    val slot = if (state.padMode == app.tracksmith.domain.PadMode.SIXTEEN_LEVELS) {
-        state.levelSlot
-    } else {
-        state.cursorChannel
-    }.coerceIn(0, Track.PADS - 1)
-    val sample = state.project.slotSamples.find { it.slot == slot }
-    val pad = "%02d".format(slot + 1)
-    val sound = sample?.name ?: state.project.kit.getOrNull(slot)?.label ?: "pad"
+fun ControlDeck(state: WorkstationState, workstation: Workstation, modifier: Modifier = Modifier) {
+    val form = LocalFormFactor.current
+    val band = if (LocalTouch.current) 32.dp else 28.dp
+    val padSlot = (if (state.padMode == PadMode.SIXTEEN_LEVELS) state.levelSlot else state.cursorChannel)
+        .coerceIn(0, Track.PADS - 1)
+    val padSample = state.project.slotSamples.find { it.slot == padSlot }
+    val pad = "%02d".format(padSlot + 1)
+    val sound = padSample?.name ?: state.project.kit.getOrNull(padSlot)?.label ?: "pad"
+    val slotWidth = when (form) {
+        FormFactor.Phone -> 154.dp
+        FormFactor.Tablet -> 178.dp
+        FormFactor.Desktop -> 196.dp
+    }
+    val masterWidth = 128.dp
+    val spectrumWidth = if (form == FormFactor.Phone) 108.dp else 140.dp
+    val gap = if (form == FormFactor.Desktop) 8.dp else 6.dp
+    val minimumWidth = 148.dp + slotWidth + masterWidth + spectrumWidth + gap * 3
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val scroll = rememberScrollState()
+        val rowWidth = maxOf(minimumWidth, maxWidth)
+        Row(
+            Modifier
+                .wheelScrollHorizontally(scroll)
+                .horizontalScroll(scroll)
+                .width(rowWidth)
+                .height(band * 2 + 34.dp),
+            horizontalArrangement = Arrangement.spacedBy(gap),
+        ) {
+            ControlSection("KNOBS", Modifier.weight(1f), "K1–K4 pad $pad $sound · K5–K8 song") {
+                KnobStrip(state, pad, padSample)
+            }
+            ControlSection("SLOT", Modifier.width(slotWidth)) { SlotGrid(state, workstation, band) }
+            ControlSection("MASTER", Modifier.width(masterWidth)) { MasterOut(state, workstation) }
+            ControlSection("SPECTRUM", Modifier.width(spectrumWidth)) { Spectrum(workstation) }
+        }
+    }
+}
+
+@Composable
+private fun ControlSection(
+    label: String,
+    modifier: Modifier = Modifier,
+    caption: String? = null,
+    content: @Composable () -> Unit,
+) {
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        modifier
+            .fillMaxHeight()
+            .clip(shape)
+            .background(Chassis.panel)
+            .border(1.dp, Chassis.line, shape)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (caption == null) {
+            ChassisMark(label)
+        } else {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ChassisMark(label)
+                Text(
+                    caption,
+                    color = Chassis.muted,
+                    fontFamily = ChassisType.ui,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        content()
+    }
+}
+
+@Composable
+private fun KnobStrip(state: WorkstationState, pad: String, sample: SlotSample?) {
     val tune = (sample?.root ?: Track.DRUM_PITCH) - Track.DRUM_PITCH
     val knobs = listOf(
         KnobRead("K1", "CUTOFF", (sample?.cutoff ?: 127).toString(), (sample?.cutoff ?: 127) / 127f, "Dark to open", "K1. Filter on pad $pad. Low is dark, 127 is fully open."),
@@ -321,99 +392,67 @@ fun KnobStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
         KnobRead("K7", "DELAY", state.delay.toString(), state.delay / 127f, if (state.delay == 0) "Off" else "Echo", "K7. Slap echo on the whole mix. 0 is dry."),
         KnobRead("K8", "DRIVE", state.drive.toString(), state.drive / 127f, if (state.drive == 0) "Clean" else "Soft clip", "K8. Soft clipping on the whole mix. 0 is clean."),
     )
-    val shape = RoundedCornerShape(18.dp)
-    Column(
-        modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(Chassis.panel)
-            .border(1.dp, Chassis.line, shape)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+    val scroll = rememberScrollState()
+    Row(
+        Modifier.fillMaxWidth().wheelScrollHorizontally(scroll).horizontalScroll(scroll),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    ChassisMark("KNOBS")
-                    Text(
-                        "K1–K4 follow pad $pad $sound. K5–K8 follow the song.",
-                        color = Chassis.muted,
-                        fontFamily = ChassisType.ui,
-                        fontSize = 11.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    knobs.forEach { knob -> KnobReadout(knob) }
-                }
-            }
-            MasterOut(state, workstation)
-        }
+        knobs.forEach { knob -> KnobReadout(knob) }
     }
 }
 
 @Composable
 private fun MasterOut(state: WorkstationState, workstation: Workstation) {
-    val bands by workstation.spectrum.collectAsState()
-    val line = Chassis.line
-    Column(
-        Modifier
-            .width(188.dp)
-            .padding(start = 12.dp)
-            .drawBehind {
-                drawLine(line, Offset(0f, 0f), Offset(0f, size.height), strokeWidth = 1.dp.toPx())
-            },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+    val height = if (LocalTouch.current) 38.dp else 32.dp
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ChassisMark("MASTER")
+        ChassisKey(
+            label = "−",
+            active = false,
+            onClick = { workstation.setMaster(state.master - 4) },
+            hint = "Master volume down.",
+            modifier = Modifier.weight(1f),
+            height = height,
+        )
+        Text(
+            state.master.toString(),
+            color = Chassis.text,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 14.sp,
+            modifier = Modifier.width(28.dp),
+            textAlign = TextAlign.Center,
+        )
+        ChassisKey(
+            label = "+",
+            active = false,
+            onClick = { workstation.setMaster(state.master + 4) },
+            hint = "Master volume up. 0 is silent, 127 is full.",
+            modifier = Modifier.weight(1f),
+            height = height,
+        )
+    }
+}
+
+@Composable
+private fun Spectrum(workstation: Workstation) {
+    val bands by workstation.spectrum.collectAsState()
+    ChassisTip("Spectrum of the master output.") {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            Modifier.fillMaxWidth().height(48.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.Bottom,
         ) {
-            ChassisKey(
-                label = "−",
-                active = false,
-                onClick = { workstation.setMaster(state.master - 4) },
-                hint = "Master volume down.",
-            )
-            Text(
-                state.master.toString(),
-                color = Chassis.text,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 14.sp,
-                modifier = Modifier.width(32.dp),
-                textAlign = TextAlign.Center,
-            )
-            ChassisKey(
-                label = "+",
-                active = false,
-                onClick = { workstation.setMaster(state.master + 4) },
-                hint = "Master volume up. 0 is silent, 127 is full.",
-            )
-        }
-        ChassisTip("Spectrum of the master output.") {
-            Row(
-                Modifier.fillMaxWidth().height(36.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                val shown = if (bands.size == 16) bands else FloatArray(16)
-                shown.forEach { level ->
-                    val amount = level.coerceIn(0f, 1f)
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight((amount.coerceAtLeast(0.06f)))
-                            .background(Chassis.amber.copy(alpha = 0.28f + 0.72f * amount)),
-                    )
-                }
+            repeat(16) { index ->
+                val amount = bands.getOrElse(index) { 0f }.coerceIn(0f, 1f)
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(amount.coerceAtLeast(0.06f))
+                        .background(Chassis.amber.copy(alpha = 0.28f + 0.72f * amount)),
+                )
             }
         }
     }
@@ -815,41 +854,8 @@ fun SongTitle(
 
 @Composable
 fun ArrangementDeck(state: WorkstationState, workstation: Workstation) {
-    val form = LocalFormFactor.current
-    val gap = if (form == FormFactor.Phone) 4.dp else 6.dp
-    val band = if (form == FormFactor.Phone) 32.dp else 28.dp
-    val slotWidth = when (form) {
-        FormFactor.Phone -> 156.dp
-        FormFactor.Tablet -> 220.dp
-        FormFactor.Desktop -> 248.dp
-    }
-    val barsBelow = LocalTouch.current && form != FormFactor.Desktop
-    val line = Chassis.line
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SongStrip(
-                state,
-                workstation,
-                band,
-                showBars = !barsBelow,
-                modifier = Modifier
-                    .weight(1f)
-                    .drawBehind {
-                        val x = size.width - 0.5.dp.toPx()
-                        drawLine(line, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
-                    }
-                    .padding(end = gap),
-            )
-            SlotGrid(
-                state,
-                workstation,
-                gap = gap,
-                band = band,
-                modifier = Modifier.width(slotWidth).padding(start = gap),
-            )
-        }
-        if (barsBelow) ArrangementBars(state, workstation, band, Modifier.fillMaxWidth())
-    }
+    val band = if (LocalFormFactor.current == FormFactor.Phone) 32.dp else 28.dp
+    SongStrip(state, workstation, band, Modifier.fillMaxWidth())
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -858,7 +864,6 @@ private fun SongStrip(
     state: WorkstationState,
     workstation: Workstation,
     band: Dp,
-    showBars: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val current = state.project.arrangements.getOrNull(state.project.arrangement)
@@ -866,7 +871,7 @@ private fun SongStrip(
     var confirm by remember { mutableStateOf<String?>(null) }
     val phone = LocalFormFactor.current == FormFactor.Phone
     Column(modifier) {
-        if (phone || !showBars) {
+        if (phone) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -875,9 +880,7 @@ private fun SongStrip(
                 ArrangementControls(state, workstation, name, { name = it }, band) { confirm = "delete" }
                 ArrangementNames(state, workstation, band)
             }
-            if (showBars) {
-                ArrangementBars(state, workstation, band, Modifier.fillMaxWidth().padding(top = 4.dp))
-            }
+            ArrangementBars(state, workstation, band, Modifier.fillMaxWidth().padding(top = 4.dp))
         } else {
             Row(
                 Modifier.fillMaxWidth(),
@@ -885,7 +888,15 @@ private fun SongStrip(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 ArrangementControls(state, workstation, name, { name = it }, band) { confirm = "delete" }
-                ArrangementNames(state, workstation, band)
+                val namesScroll = rememberScrollState()
+                Row(
+                    Modifier.widthIn(max = 200.dp)
+                        .wheelScrollHorizontally(namesScroll)
+                        .horizontalScroll(namesScroll),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    ArrangementNames(state, workstation, band)
+                }
                 ArrangementBars(state, workstation, band, Modifier.weight(1f))
             }
         }
@@ -968,6 +979,18 @@ private fun ArrangementNames(state: WorkstationState, workstation: Workstation, 
 
 private val TouchBarActionSize = 48.dp
 
+@OptIn(ExperimentalComposeUiApi::class)
+private fun Modifier.wheelScrollHorizontally(state: ScrollState): Modifier =
+    onPointerEvent(PointerEventType.Scroll) { event ->
+        for (change in event.changes) {
+            val delta = change.scrollDelta
+            // Leave native horizontal gestures alone; translate only vertical mouse wheel events.
+            if (!change.isConsumed && delta.x == 0f && delta.y != 0f) {
+                if (state.dispatchRawDelta(delta.y * 40.dp.toPx()) != 0f) change.consume()
+            }
+        }
+    }
+
 @Composable
 private fun ArrangementBars(
     state: WorkstationState,
@@ -1001,6 +1024,7 @@ private fun ArrangementBars(
                     .fillMaxWidth()
                     .height(barHeight)
                     .onGloballyPositioned { rowRect = it.boundsInRoot() }
+                    .wheelScrollHorizontally(barScroll)
                     .horizontalScroll(barScroll),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,

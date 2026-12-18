@@ -96,7 +96,7 @@ fun PhoneBench(
             )
         }
         TransportCluster(state, workstation, showPlay = true, showPatterns = false, showStop = false)
-        KnobStrip(state, workstation, Modifier.padding(top = 6.dp))
+        ControlDeck(state, workstation, Modifier.padding(top = 6.dp))
         Column(Modifier.weight(1f).padding(top = 8.dp).fillMaxWidth()) {
             when (page) {
                 PhonePage.Pads -> PadBank(
@@ -144,7 +144,7 @@ fun PhoneBench(
                     hint = when (item) {
                         PhonePage.Pads -> "The eight pads and the microphone."
                         PhonePage.Grid -> "The pattern grid."
-                        PhonePage.Song -> "The arrangement and the pattern slots."
+                        PhonePage.Song -> "The arrangement and pattern length."
                     },
                 )
             }

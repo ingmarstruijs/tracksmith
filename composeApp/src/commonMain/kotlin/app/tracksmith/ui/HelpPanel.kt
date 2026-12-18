@@ -28,7 +28,7 @@ private data class HelpTopic(val title: String, val body: String)
 private val topics = listOf(
     HelpTopic(
         "Play",
-        "PLAY, STOP, REC, BPM and LEN sit in the header, centered on the screen, beside the song name. PLAY starts the arrangement that is selected, at its first bar. PLAY again jumps back to bar 1 of the one that is playing. STOP halts. REC writes pad hits and keyboard notes into the grid. Without REC those keys only play. REC does not open the microphone. SLOT sits to the right of the arrangement, behind a divider. Top row 05–08, bottom row 01–04, like the MPK Mini. NEW, DELETE, ADD, the arrangement names and the bars share one row. Each bar shows its slot, such as 01 GROOVE. Drag a bar onto another to move it. The row scrolls when the pointer reaches either end. + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. DELETE asks, then removes the one on screen, and the song keeps the last one. FILE holds New, Open, Save and Save As. New asks once, then replaces the song with an empty one at 128. Save writes the current file. Save As picks a new file.",
+        "PLAY, STOP, REC, BPM and LEN sit in the header, beside the song name. PLAY starts the selected arrangement at its first bar. PLAY again jumps back to bar 1. STOP halts. REC writes pad hits and keyboard notes into the grid; without REC those keys only play. REC does not open the microphone. Each arrangement bar shows its slot, such as 01 GROOVE. Roll the mouse wheel over the bars to scroll sideways. Drag a bar onto another to move it; the row scrolls when the pointer reaches either end. + copies it, × removes it. ADD appends the slot on screen. NEW creates an arrangement. DELETE asks, then removes the one on screen; the song keeps the last one. FILE holds New, Open, Save and Save As. New asks once, then replaces the song with an empty one at 128.",
     ),
     HelpTopic(
         "Grid",
@@ -52,7 +52,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "MPK Mini",
-        "The header names the MIDI input. BANK A plays the eight pads. BANK B jumps to slots 01–08. The keys play notes, and write them while REC is on. The knob section shows K1–K8 with the live value. MASTER sets how loud the output is, and the bars beside it are the spectrum of that output. K1 cutoff, K2 level, K3 tune and K4 decay follow the selected pad. K5 tempo, K6 swing, K7 delay and K8 drive follow the whole song. Hover a knob to read the scale. BPM and OCT still move the Mini 3, from 60 to 240 and octave 0 to 7. MIDI cycles the input. SYNC writes the pad notes and the knob names.",
+        "The header names the MIDI input. BANK A plays the eight pads. BANK B jumps to slots 01–08. The keys play notes, and write them while REC is on. KNOBS, SLOT, MASTER and SPECTRUM share one strip; scroll it sideways on a narrow screen. SLOT shows 05–08 above 01–04, like the MPK Mini. MASTER sets the output level; SPECTRUM shows the output frequencies. K1 cutoff, K2 level, K3 tune and K4 decay follow the selected pad. K5 tempo, K6 swing, K7 delay and K8 drive follow the song. Hover a knob to read the scale. BPM and OCT still move the Mini 3, from 60 to 240 and octave 0 to 7. MIDI cycles the input. SYNC writes the pad notes and the knob names.",
     ),
     HelpTopic(
         "Look",
