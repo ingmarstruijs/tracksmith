@@ -526,6 +526,15 @@ class Workstation(
         }
     }
 
+    fun renameSong(name: String) {
+        val cleaned = name.trim().take(32)
+        if (cleaned.isEmpty()) return
+        update {
+            project = project.copy(name = cleaned).normalized()
+            status = cleaned
+        }
+    }
+
     fun renameArrangement(name: String) {
         val cleaned = name.trim().take(24)
         if (cleaned.isEmpty()) return

@@ -56,7 +56,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Look",
-        "Amber and Signal share every control. Hover a key, or hold it on a touchscreen, to read what it does. Touch enlarges keys on a desktop and opens the on-screen keyboard for BPM, names, FORGE, lyrics and GO. A phone or tablet always uses that keyboard. A window narrower than 720 stays on one page: Pads, Grid, or Song. F1 opens this manual. Escape closes it.",
+        "Amber and Signal share every control. The song name in the heading renames the song. Enter keeps it. Hover a key, or hold it on a touchscreen, to read what it does. Touch enlarges keys on a desktop and opens the on-screen keyboard for the song name, BPM, names, FORGE, lyrics and GO. A phone or tablet always uses that keyboard. A window narrower than 720 stays on one page: Pads, Grid, or Song. F1 opens this manual. Escape closes it.",
     ),
 )
 

@@ -526,6 +526,42 @@ fun ThemeKeys(look: ChassisLook, onLook: (ChassisLook) -> Unit) {
 
 fun Project.benchLabel(): String = name.ifBlank { "Untitled" }
 
+@Composable
+fun SongTitle(
+    name: String,
+    onRename: (String) -> Unit,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    fieldHeight: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
+) {
+    var text by remember(name) { mutableStateOf(name) }
+    ChassisTip("Renames the song. Enter keeps the name.", modifier) {
+        TouchField(
+            value = text,
+            onValueChange = { text = it },
+            title = "SONG",
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = "Untitled",
+            maxLength = 32,
+            doneLabel = "RENAME",
+            textStyle = TextStyle(
+                color = Chassis.text,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = fontSize,
+            ),
+            commitOnBlur = true,
+            plain = true,
+            fieldHeight = fieldHeight,
+            onDone = { typed ->
+                val cleaned = typed.trim()
+                if (cleaned.isEmpty()) text = name else onRename(cleaned)
+            },
+            onCancel = { text = name },
+        )
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> Unit) {

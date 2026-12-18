@@ -159,6 +159,16 @@ class WorkstationTest {
     }
 
     @Test
+    fun renameSongChangesTheTitleOnly() = runWs(Project.demo()) { ws ->
+        ws.renameSong("  Night Bus  ")
+        assertEquals("Night Bus", ws.state.value.project.name)
+        assertEquals(148, ws.state.value.project.bpm)
+        assertEquals("GROOVE", ws.state.value.project.patterns[0].name)
+        ws.renameSong("   ")
+        assertEquals("Night Bus", ws.state.value.project.name)
+    }
+
+    @Test
     fun rhythmWritesDownbeatsAndOffbeats() = runWs { ws ->
         ws.pullRhythm()
         assertEquals(1, cell(ws, 0, 0).instrument)

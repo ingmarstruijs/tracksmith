@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.tracksmith.sequencer.Workstation
@@ -40,14 +39,11 @@ fun PhoneBench(
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                state.project.benchLabel(),
-                color = Chassis.text,
-                fontFamily = ChassisType.ui,
-                fontWeight = FontWeight.SemiBold,
+            SongTitle(
+                name = state.project.name,
+                onRename = workstation::renameSong,
                 fontSize = 18.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                fieldHeight = 32.dp,
                 modifier = Modifier.weight(1f),
             )
             Text("LOCAL", color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)

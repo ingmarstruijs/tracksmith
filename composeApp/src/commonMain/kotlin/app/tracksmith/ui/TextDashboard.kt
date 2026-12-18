@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -71,13 +72,16 @@ fun TouchField(
     suggestions: (String) -> List<String> = { emptyList() },
     pickRuns: Boolean = false,
     commitOnBlur: Boolean = false,
+    plain: Boolean = false,
+    fieldHeight: Dp? = null,
     onDone: (String) -> Unit = {},
     onCancel: () -> Unit = {},
 ) {
     val touch = LocalTouch.current
     val open = LocalTextDashboard.current
     val metrics = LocalChassisMetrics.current
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(if (plain) 8.dp else 10.dp)
+    val height = fieldHeight ?: metrics.keyHeight
     if (!touch || open == null) {
         var armed by remember { mutableStateOf(false) }
         var focused by remember { mutableStateOf(false) }
@@ -87,10 +91,18 @@ fun TouchField(
                 onValueChange(limitText(next, digits, maxLength))
             },
             modifier = modifier
-                .height(metrics.keyHeight)
+                .height(height)
                 .clip(shape)
-                .background(Chassis.panelRaised)
-                .border(1.dp, if (focused) Chassis.amber else Chassis.line, shape)
+                .background(if (plain) Color.Transparent else Chassis.panelRaised)
+                .border(
+                    1.dp,
+                    when {
+                        focused -> Chassis.amber
+                        plain -> Color.Transparent
+                        else -> Chassis.line
+                    },
+                    shape,
+                )
                 .onFocusChanged { focus ->
                     focused = focus.isFocused
                     if (!commitOnBlur) return@onFocusChanged
@@ -101,7 +113,7 @@ fun TouchField(
                         onDone(value)
                     }
                 }
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = if (plain) 4.dp else 12.dp),
             textStyle = textStyle,
             singleLine = true,
             cursorBrush = SolidColor(Chassis.amber),
@@ -127,10 +139,10 @@ fun TouchField(
     }
     Row(
         modifier
-            .height(metrics.keyHeight)
+            .height(height)
             .clip(shape)
-            .background(Chassis.panelRaised)
-            .border(1.dp, Chassis.amber.copy(alpha = 0.7f), shape)
+            .background(if (plain) Color.Transparent else Chassis.panelRaised)
+            .border(1.dp, if (plain) Chassis.amber.copy(alpha = 0.45f) else Chassis.amber.copy(alpha = 0.7f), shape)
             .clickable {
                 open(
                     TextSession(
@@ -147,7 +159,7 @@ fun TouchField(
                     ),
                 )
             }
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = if (plain) 4.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -155,18 +167,21 @@ fun TouchField(
             value.ifEmpty { placeholder },
             color = if (value.isEmpty()) Chassis.muted else textStyle.color,
             fontFamily = textStyle.fontFamily ?: ChassisType.ui,
+            fontWeight = textStyle.fontWeight ?: FontWeight.Medium,
             fontSize = textStyle.fontSize,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Text(
-            if (digits) "123" else "ABC",
-            color = Chassis.amber,
-            fontFamily = ChassisType.ui,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 11.sp,
-        )
+        if (!plain) {
+            Text(
+                if (digits) "123" else "ABC",
+                color = Chassis.amber,
+                fontFamily = ChassisType.ui,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 11.sp,
+            )
+        }
     }
 }
 

@@ -60,14 +60,12 @@ fun BenchFrame(
     ) {
         if (compact) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    state.project.benchLabel(),
-                    color = Chassis.text,
-                    fontFamily = ChassisType.ui,
-                    fontWeight = FontWeight.SemiBold,
+                SongTitle(
+                    name = state.project.name,
+                    onRename = workstation::renameSong,
                     fontSize = 20.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    fieldHeight = 36.dp,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -81,14 +79,11 @@ fun BenchFrame(
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    state.project.benchLabel(),
-                    color = Chassis.text,
-                    fontFamily = ChassisType.ui,
-                    fontWeight = FontWeight.SemiBold,
+                SongTitle(
+                    name = state.project.name,
+                    onRename = workstation::renameSong,
                     fontSize = 26.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    fieldHeight = 44.dp,
                     modifier = Modifier.weight(1f),
                 )
                 StatusPill("LOCAL", Chassis.local)
