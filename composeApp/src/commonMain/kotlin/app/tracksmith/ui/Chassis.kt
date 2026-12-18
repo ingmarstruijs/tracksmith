@@ -3,6 +3,9 @@ package app.tracksmith.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,17 +23,33 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.onPointerEvent
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val TooltipPause = 400L
 
 data class ChassisColors(
     val void: Color,
@@ -164,7 +183,7 @@ fun ChassisTheme(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun ChassisTip(
     hint: String,
@@ -175,6 +194,21 @@ fun ChassisTip(
         Box(modifier) { content() }
         return
     }
+    val state = rememberTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
+    var pending by remember { mutableStateOf<Job?>(null) }
+    fun arm() {
+        pending?.cancel()
+        pending = scope.launch {
+            delay(TooltipPause)
+            state.show()
+        }
+    }
+    fun clear() {
+        pending?.cancel()
+        pending = null
+        state.dismiss()
+    }
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
@@ -182,8 +216,23 @@ fun ChassisTip(
                 Text(hint, fontFamily = ChassisType.ui, fontSize = 12.sp)
             }
         },
-        state = rememberTooltipState(),
-        modifier = modifier,
+        state = state,
+        modifier = modifier
+            .onPointerEvent(PointerEventType.Enter) { arm() }
+            .onPointerEvent(PointerEventType.Exit) { clear() }
+            .pointerInput(state) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    if (down.type != PointerType.Touch) return@awaitEachGesture
+                    val released = withTimeoutOrNull(TooltipPause) { waitForUpOrCancellation() }
+                    if (released != null) return@awaitEachGesture
+                    val shown = scope.launch { state.show() }
+                    waitForUpOrCancellation()
+                    shown.cancel()
+                    state.dismiss()
+                }
+            },
+        enableUserInput = false,
     ) {
         content()
     }
