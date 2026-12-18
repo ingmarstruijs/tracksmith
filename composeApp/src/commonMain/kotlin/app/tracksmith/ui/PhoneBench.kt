@@ -96,6 +96,7 @@ fun PhoneBench(
             )
         }
         TransportCluster(state, workstation, showPlay = true, showPatterns = false, showStop = false)
+        KnobStrip(state, Modifier.padding(top = 6.dp))
         Column(Modifier.weight(1f).padding(top = 8.dp).fillMaxWidth()) {
             when (page) {
                 PhonePage.Pads -> PadBank(

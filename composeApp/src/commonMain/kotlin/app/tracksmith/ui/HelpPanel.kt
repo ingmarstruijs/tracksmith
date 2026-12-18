@@ -52,7 +52,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "MPK Mini",
-        "The header names the MIDI input. BANK A plays the eight pads. BANK B jumps to slots 01–08. The keys play notes, and write them while REC is on. The eight knobs are cutoff, level, tune and decay for the selected pad, then tempo, swing, delay and drive. BPM and OCT still move the Mini 3, from 60 to 240 and octave 0 to 7. MIDI cycles the input. SYNC writes the pad notes and the knob names.",
+        "The header names the MIDI input. BANK A plays the eight pads. BANK B jumps to slots 01–08. The keys play notes, and write them while REC is on. The knob strip under the transport shows K1–K8 with the live value. K1 cutoff, K2 level, K3 tune and K4 decay follow the selected pad. K5 tempo, K6 swing, K7 delay and K8 drive follow the whole song. Hover a knob to read the scale. BPM and OCT still move the Mini 3, from 60 to 240 and octave 0 to 7. MIDI cycles the input. SYNC writes the pad notes and the knob names.",
     ),
     HelpTopic(
         "Look",

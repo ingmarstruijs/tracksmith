@@ -273,6 +273,98 @@ private fun BpmField(bpm: Int, onCommit: (Int) -> Unit) {
     )
 }
 
+@Composable
+fun KnobStrip(state: WorkstationState, modifier: Modifier = Modifier) {
+    val slot = if (state.padMode == app.tracksmith.domain.PadMode.SIXTEEN_LEVELS) {
+        state.levelSlot
+    } else {
+        state.cursorChannel
+    }.coerceIn(0, Track.PADS - 1)
+    val sample = state.project.slotSamples.find { it.slot == slot }
+    val pad = "%02d".format(slot + 1)
+    val sound = sample?.name ?: state.project.kit.getOrNull(slot)?.label ?: "pad"
+    val tune = (sample?.root ?: Track.DRUM_PITCH) - Track.DRUM_PITCH
+    val knobs = listOf(
+        KnobRead("K1", "CUTOFF", (sample?.cutoff ?: 127).toString(), (sample?.cutoff ?: 127) / 127f, "Dark to open", "K1. Filter on pad $pad. Low is dark, 127 is fully open."),
+        KnobRead("K2", "LEVEL", (sample?.level ?: 127).toString(), (sample?.level ?: 127) / 127f, "Quiet to loud", "K2. How loud pad $pad is. 0 is silent, 127 is full."),
+        KnobRead("K3", "TUNE", signed(tune), ((tune + 24) / 48f).coerceIn(0f, 1f), "Semitones", "K3. Pitch of pad $pad, in semitones from the drum note. 0 is unshifted."),
+        KnobRead("K4", "DECAY", (sample?.decay ?: 127).toString(), (sample?.decay ?: 127) / 127f, "Short to long", "K4. How long pad $pad rings. Low is a click, 127 rings out."),
+        KnobRead("K5", "TEMPO", state.project.bpm.toString(), ((state.project.bpm - Track.MIN_BPM).toFloat() / (Track.MAX_BPM - Track.MIN_BPM)).coerceIn(0f, 1f), "Beats / minute", "K5. Song tempo, from ${Track.MIN_BPM} to ${Track.MAX_BPM} BPM."),
+        KnobRead("K6", "SWING", state.swing.toString(), state.swing / 127f, if (state.swing == 0) "Straight" else "Late offbeats", "K6. Pushes the offbeats later. 0 plays straight."),
+        KnobRead("K7", "DELAY", state.delay.toString(), state.delay / 127f, if (state.delay == 0) "Off" else "Echo", "K7. Slap echo on the whole mix. 0 is dry."),
+        KnobRead("K8", "DRIVE", state.drive.toString(), state.drive / 127f, if (state.drive == 0) "Clean" else "Soft clip", "K8. Soft clipping on the whole mix. 0 is clean."),
+    )
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            "K1–K4 follow pad $pad $sound. K5–K8 follow the song.",
+            color = Chassis.muted,
+            fontFamily = ChassisType.ui,
+            fontSize = 11.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            knobs.forEach { knob -> KnobReadout(knob) }
+        }
+    }
+}
+
+private data class KnobRead(
+    val mark: String,
+    val name: String,
+    val value: String,
+    val amount: Float,
+    val meaning: String,
+    val hint: String,
+)
+
+@Composable
+private fun KnobReadout(knob: KnobRead) {
+    ChassisTip(knob.hint, Modifier.width(96.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                "${knob.mark}  ${knob.name}",
+                color = Chassis.muted,
+                fontFamily = ChassisType.ui,
+                fontSize = 10.sp,
+                letterSpacing = 0.6.sp,
+                maxLines = 1,
+            )
+            Text(
+                knob.value,
+                color = Chassis.text,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 16.sp,
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Chassis.line),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(knob.amount.coerceIn(0f, 1f))
+                        .height(3.dp)
+                        .background(Chassis.amber),
+                )
+            }
+            Text(
+                knob.meaning,
+                color = Chassis.muted,
+                fontFamily = ChassisType.ui,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ToolDock(
@@ -393,7 +485,7 @@ fun ToolDock(
         if (showTransportExtras) {
             DockBand(
                 title = "HARDWARE",
-                hint = "On the Mini, K1 cutoff, K2 level, K3 tune, K4 decay. K5 tempo, K6 swing, K7 delay, K8 drive.",
+                hint = "The knob strip shows K1–K8, the value, and what each one changes.",
             ) {
                 JobKey("MIDI", "Next MIDI input", onClick = workstation::cycleMidi)
                 JobKey("SYNC", "Sends tempo, octave and knob names", onClick = workstation::syncHardware)

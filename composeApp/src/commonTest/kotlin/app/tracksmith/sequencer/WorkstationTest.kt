@@ -280,7 +280,7 @@ class WorkstationTest {
     fun recordSaysItWritesTheGrid() = runWs { ws ->
         ws.toggleRecord()
         assertEquals(true, ws.state.value.recording)
-        assertEquals("REC on. Pad hits go into the grid.", ws.state.value.status)
+        assertEquals("REC on. Pad hits and keys go into the grid.", ws.state.value.status)
     }
 
     @Test
@@ -328,6 +328,19 @@ class WorkstationTest {
         ws.keepForge()
         assertNull(ws.state.value.forgeOffer)
         assertTrue(ws.state.value.project.slotSamples.any { it.slot == 0 })
+    }
+
+    @Test
+    fun knobsPublishLevelSwingDelayAndDrive() = runWs { ws ->
+        ws.setLevel(40)
+        ws.setSwing(18)
+        ws.setDelay(0)
+        ws.setDrive(22)
+        val state = ws.state.value
+        assertEquals(40, state.project.slotSamples.find { it.slot == 0 }?.level)
+        assertEquals(18, state.swing)
+        assertEquals(0, state.delay)
+        assertEquals(22, state.drive)
     }
 
     @Test

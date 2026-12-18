@@ -58,6 +58,9 @@ data class WorkstationState(
     val micName: String,
     val micLevel: Float,
     val forgeOffer: ForgeOffer?,
+    val swing: Int,
+    val delay: Int,
+    val drive: Int,
     val status: String,
 ) {
     fun selectionOffer(): SelectionOffer? {
@@ -131,6 +134,9 @@ class Workstation(
     private var forgeDecay: Int = 0
     private var forgeTone: Int = 0
     private var forgePrompt: String = ""
+    private var swingAmount: Int = 0
+    private var delayMix: Int = 0
+    private var driveAmount: Int = 0
     private var clip: Clip? = null
     private var status: String = "Ready"
     private val flashToken = IntArray(Track.PADS)
@@ -142,6 +148,7 @@ class Workstation(
 
     init {
         mountSamples(project)
+        publish()
     }
 
     fun restart() {
@@ -308,18 +315,21 @@ class Workstation(
 
     fun setSwing(value: Int) {
         val swing = value.coerceIn(0, 127)
+        swingAmount = swing
         clock.setSwing(swing)
         update { status = if (swing == 0) "Swing straight" else "Swing $swing" }
     }
 
     fun setDelay(value: Int) {
         val mix = value.coerceIn(0, 127)
+        delayMix = mix
         engine.setDelay(mix)
         update { status = if (mix == 0) "Delay off" else "Delay $mix" }
     }
 
     fun setDrive(value: Int) {
         val amount = value.coerceIn(0, 127)
+        driveAmount = amount
         engine.setDrive(amount)
         update { status = if (amount == 0) "Drive off" else "Drive $amount" }
     }
@@ -1185,7 +1195,10 @@ class Workstation(
             val pcm = WavPcm.decode(bytes) ?: return@forEach
             engine.load(slot.slot, pcm, slot.root, slot.cutoff)
         }
-        if (bundled) engine.setDrive(52)
+        if (bundled) {
+            driveAmount = 52
+            engine.setDrive(52)
+        }
     }
 
     private fun publish() {
@@ -1227,6 +1240,9 @@ class Workstation(
                 tone = forgeTone,
             )
         },
+        swing = swingAmount,
+        delay = delayMix,
+        drive = driveAmount,
         status = status,
     )
 
