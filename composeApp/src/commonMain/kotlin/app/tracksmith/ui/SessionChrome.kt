@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -152,10 +152,14 @@ fun TransportCluster(
     showPatterns: Boolean,
     showStop: Boolean = true,
 ) {
+    val compact = LocalFormFactor.current != FormFactor.Desktop
+    val gap = if (compact) 4.dp else 8.dp
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalArrangement = Arrangement.spacedBy(gap),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         if (showPlay) {
             ChassisKey(
@@ -217,17 +221,18 @@ fun TransportCluster(
                     hint = "This pattern is $rows rows long.",
                 )
             }
-            MpkSlots(state, workstation)
         }
+    }
+    if (showPatterns) SlotGrid(state, workstation, gap)
     }
 }
 
 @Composable
-private fun MpkSlots(state: WorkstationState, workstation: Workstation) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+private fun SlotGrid(state: WorkstationState, workstation: Workstation, gap: androidx.compose.ui.unit.Dp) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
         Text("SLOT", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
         listOf(4 until 8, 0 until 4).forEach { range ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                 range.forEach { index ->
                     val pending = state.pendingPattern == index
                     val active = state.project.activePattern == index
@@ -236,6 +241,7 @@ private fun MpkSlots(state: WorkstationState, workstation: Workstation) {
                         active = active || pending,
                         activeColor = if (pending && !active) Chassis.amberDim else Chassis.amber,
                         onClick = { workstation.requestPattern(index) },
+                        modifier = Modifier.weight(1f),
                         hint = "Loads pattern ${index + 1}. While playing, it waits for the next bar.",
                     )
                 }
@@ -251,7 +257,7 @@ private fun BpmField(bpm: Int, onCommit: (Int) -> Unit) {
         value = text,
         onValueChange = { text = it },
         title = "BPM",
-        modifier = Modifier.width(88.dp),
+        modifier = Modifier.width(if (LocalFormFactor.current == FormFactor.Phone) 64.dp else 88.dp),
         digits = true,
         maxLength = 3,
         doneLabel = "SET",
@@ -528,29 +534,41 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
     var name by remember(current?.name, state.project.arrangement) { mutableStateOf(current?.name ?: "Main") }
     val metrics = LocalChassisMetrics.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        val compact = LocalFormFactor.current != FormFactor.Desktop
+        val gap = if (compact) 4.dp else 8.dp
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalArrangement = Arrangement.spacedBy(gap),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             ChassisMark("ARRANGEMENT")
             TouchField(
                 value = name,
                 onValueChange = { name = it },
                 title = "NAME",
-                modifier = Modifier.width(160.dp),
+                modifier = Modifier.width(if (compact) 112.dp else 160.dp),
                 doneLabel = "RENAME",
                 textStyle = TextStyle(color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 14.sp),
                 onDone = { workstation.renameArrangement(it) },
                 onCancel = { name = current?.name ?: "Main" },
             )
             ChassisKey(label = "NEW", active = false, onClick = workstation::newArrangement, hint = "Starts another arrangement.")
+            ChassisKey(
+                label = "DELETE",
+                active = false,
+                onClick = workstation::deleteArrangement,
+                hint = "Removes this arrangement. The song keeps the last one.",
+            )
             ChassisKey(label = "ADD", active = false, onClick = workstation::addBar, hint = "Appends the pattern on screen as one bar.")
             ChassisKey(label = "DROP", active = false, onClick = workstation::removeBar, hint = "Removes the last bar.")
             ChassisKey(label = "SAVE", active = false, onClick = onSave, hint = "Writes the song file on this machine.")
         }
         Text(
-            "Drag a bar to move it. + copies that bar. × removes it. ADD appends the slot on screen.",
+            "Each bar shows its slot. Drag the row sideways to scroll. Hold a bar, then drag, to move it. + copies it. × removes it.",
             color = Chassis.muted,
             fontFamily = ChassisType.ui,
             fontSize = 13.sp,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         Row(
@@ -586,6 +604,7 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
                 var hover by remember { mutableStateOf<Int?>(null) }
                 Row(
                     Modifier
+                        .fillMaxWidth()
                         .height(metrics.keyHeight)
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -593,8 +612,10 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
                 ) {
                     chain.forEachIndexed { step, pattern ->
                         val here = state.chainStep == step && state.project.activePattern == pattern
+                        val slot = "%02d".format(pattern + 1)
+                        val patternName = state.project.patterns[pattern].name
                         BarChip(
-                            label = "${step + 1} ${state.project.patterns[pattern].name}",
+                            label = if (patternName == slot) slot else "$slot $patternName",
                             active = here,
                             targeted = hover == step && dragging != null && dragging != step,
                             onOpen = { workstation.requestChainStep(step) },
@@ -650,7 +671,7 @@ private fun BarChip(
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChassisTip("Opens this bar. Drag it to another place in the arrangement.") {
+        ChassisTip("Slot on this bar. A sideways drag scrolls the row. Hold, then drag, to move the bar.") {
             Text(
                 label,
                 color = if (active || targeted) color else Chassis.text,
@@ -661,7 +682,7 @@ private fun BarChip(
                 modifier = Modifier
                     .clickable(onClick = onOpen)
                     .pointerInput(label) {
-                        detectDragGestures(
+                        detectDragGesturesAfterLongPress(
                             onDrag = { change, _ -> dragNow.value(originNow.value + change.position) },
                             onDragEnd = { dropNow.value() },
                             onDragCancel = { dropNow.value() },

@@ -208,6 +208,21 @@ class WorkstationTest {
     }
 
     @Test
+    fun deleteArrangementKeepsTheLastOne() = runWs(Project.demo()) { ws ->
+        assertEquals(16, ws.state.value.project.chain.size)
+        ws.newArrangement()
+        ws.addBar(3)
+        assertEquals(1, ws.state.value.project.chain.size)
+        ws.deleteArrangement()
+        assertEquals(1, ws.state.value.project.arrangements.size)
+        assertEquals("Main", ws.state.value.project.arrangements[0].name)
+        assertEquals(16, ws.state.value.project.chain.size)
+        ws.deleteArrangement()
+        assertEquals(1, ws.state.value.project.arrangements.size)
+        assertEquals("The song keeps this arrangement.", ws.state.value.status)
+    }
+
+    @Test
     fun dragSelectionCoversTheBlock() = runWs { ws ->
         ws.selectBlock(1, 2, 3, 5)
         val state = ws.state.value

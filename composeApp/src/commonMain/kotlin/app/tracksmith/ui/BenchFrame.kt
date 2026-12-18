@@ -10,8 +10,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import app.tracksmith.sequencer.Workstation
 import app.tracksmith.sequencer.WorkstationState
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BenchFrame(
     state: WorkstationState,
@@ -49,34 +52,49 @@ fun BenchFrame(
     effects: AcceleratorEffects,
 ) {
     val stage = RoundedCornerShape(18.dp)
+    val compact = form == FormFactor.Tablet
+    val outer = if (compact) 10.dp else 18.dp
     Column(
-        Modifier.fillMaxSize().padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxSize().padding(outer),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                state.project.benchLabel(),
-                color = Chassis.text,
-                fontFamily = ChassisType.ui,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 26.sp,
-            )
-            Spacer(Modifier.weight(1f))
-            StatusPill("LOCAL", Chassis.local)
-            StatusPill(state.midiDevice, Chassis.local)
-            ChassisKey(
-                label = "BENCH",
-                active = bench,
-                onClick = onBench,
-                hint = "Slides the bench in beside the pads, on the pad under the cursor.",
-            )
-            ChassisKey(
-                label = "SETTINGS",
-                active = false,
-                onClick = onSettings,
-                hint = "Theme, key size, and a blank song.",
-            )
-            ChassisKey(label = "GO", active = false, onClick = onPalette, hint = "Opens the command line.")
+        if (compact) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    state.project.benchLabel(),
+                    color = Chassis.text,
+                    fontFamily = ChassisType.ui,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 20.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    StatusPill("LOCAL", Chassis.local)
+                    StatusPill(state.midiDevice, Chassis.local)
+                    HeaderKeys(bench, onBench, onSettings, onPalette)
+                }
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    state.project.benchLabel(),
+                    color = Chassis.text,
+                    fontFamily = ChassisType.ui,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 26.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                StatusPill("LOCAL", Chassis.local)
+                StatusPill(state.midiDevice, Chassis.local)
+                HeaderKeys(bench, onBench, onSettings, onPalette)
+            }
         }
         Column(
             Modifier
@@ -84,13 +102,16 @@ fun BenchFrame(
                 .clip(stage)
                 .background(Chassis.panel)
                 .border(1.dp, Chassis.line, stage)
-                .padding(14.dp),
+                .padding(if (compact) 10.dp else 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             TransportCluster(state, workstation, showPlay = true, showPatterns = true)
             SongStrip(state, workstation, onSave = doors.save)
         }
-        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(
+            Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp),
+        ) {
             TrackerGrid(
                 state = state,
                 workstation = workstation,
@@ -109,7 +130,7 @@ fun BenchFrame(
                     onHelp = onHelp,
                     onDismiss = onDismissBench,
                     docked = true,
-                    modifier = Modifier.width(400.dp).fillMaxHeight(),
+                    modifier = Modifier.width(if (compact) 280.dp else 400.dp).fillMaxHeight(),
                 )
             }
             PadBank(
@@ -120,7 +141,7 @@ fun BenchFrame(
                 showTarget = bench,
                 modifier = Modifier
                     .weight(1f)
-                    .widthIn(min = 280.dp, max = 540.dp)
+                    .widthIn(min = if (compact) 180.dp else 280.dp, max = 540.dp)
                     .fillMaxHeight(),
             )
         }
@@ -138,17 +159,41 @@ fun BenchFrame(
             )
             if (state.selectionOffer() != null) {
                 SelectionProposal(state, workstation, compact = true)
-            } else {
+            } else if (!compact) {
                 Text(
                     "F1 manual   Ctrl+K   Shift+arrows   Ctrl+C V D",
                     color = Chassis.muted,
                     fontFamily = ChassisType.ui,
                     fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             ChassisKey(label = "HELP", active = false, onClick = onHelp, hint = "Opens the manual.")
         }
     }
+}
+
+@Composable
+private fun HeaderKeys(
+    bench: Boolean,
+    onBench: () -> Unit,
+    onSettings: () -> Unit,
+    onPalette: () -> Unit,
+) {
+    ChassisKey(
+        label = "BENCH",
+        active = bench,
+        onClick = onBench,
+        hint = "Slides the bench in beside the pads, on the pad under the cursor.",
+    )
+    ChassisKey(
+        label = "SETTINGS",
+        active = false,
+        onClick = onSettings,
+        hint = "Theme, key size, and a blank song.",
+    )
+    ChassisKey(label = "GO", active = false, onClick = onPalette, hint = "Opens the command line.")
 }
 
 @Composable

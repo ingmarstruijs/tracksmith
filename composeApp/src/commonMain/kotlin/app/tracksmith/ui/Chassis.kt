@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -197,8 +198,20 @@ fun ChassisKey(
     activeColor: Color? = null,
     hint: String = "",
 ) {
-    ChassisTip(hint) {
-        KeyFace(label, active, onClick, modifier, activeColor)
+    ChassisTip(hint, modifier) {
+        BoxWithConstraints {
+            val tight = constraints.hasBoundedWidth &&
+                constraints.minWidth == constraints.maxWidth &&
+                constraints.maxWidth > 0
+            KeyFace(
+                label = label,
+                active = active,
+                onClick = onClick,
+                modifier = if (tight) Modifier.fillMaxWidth() else Modifier,
+                activeColor = activeColor,
+                tight = tight,
+            )
+        }
     }
 }
 
@@ -209,19 +222,21 @@ private fun KeyFace(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     activeColor: Color? = null,
+    tight: Boolean = false,
 ) {
     val metrics = LocalChassisMetrics.current
+    val compact = LocalFormFactor.current != FormFactor.Desktop
     val color = activeColor ?: Chassis.amber
     val shape = RoundedCornerShape(10.dp)
     Box(
         modifier
             .height(metrics.keyHeight)
-            .widthIn(min = metrics.keyHeight)
+            .then(if (tight) Modifier else Modifier.widthIn(min = metrics.keyHeight))
             .clip(shape)
             .background(if (active) color.copy(alpha = 0.22f) else Chassis.panelRaised)
             .border(1.dp, if (active) color else Chassis.line, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = if (compact) 6.dp else 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

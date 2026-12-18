@@ -4,10 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -37,30 +38,61 @@ fun PhoneBench(
     bench: Boolean,
     effects: AcceleratorEffects,
 ) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
-                "TRACKSMITH",
-                color = Chassis.amber,
+                state.project.benchLabel(),
+                color = Chassis.text,
                 fontFamily = ChassisType.ui,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                letterSpacing = 1.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.weight(1f))
             Text("LOCAL", color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
-            Spacer(Modifier.padding(4.dp))
-            Text(state.midiDevice, color = Chassis.local, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
-            Spacer(Modifier.padding(4.dp))
+            Text(
+                state.midiDevice,
+                color = Chassis.local,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 8.dp).widthIn(max = 96.dp),
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             ChassisKey(
                 label = "BENCH",
                 active = bench,
                 onClick = onBench,
+                modifier = Modifier.weight(1f),
                 hint = "Slides the bench over the page, on the pad under the cursor.",
             )
-            ChassisKey(label = "SET", active = false, onClick = onSettings, hint = "Theme, key size, and a blank song.")
-            ChassisKey(label = "HELP", active = false, onClick = onHelp, hint = "Opens the manual.")
-            ChassisKey(label = "GO", active = false, onClick = onPalette, hint = "Opens the command line.")
+            ChassisKey(
+                label = "SET",
+                active = false,
+                onClick = onSettings,
+                modifier = Modifier.weight(1f),
+                hint = "Theme, key size, and a blank song.",
+            )
+            ChassisKey(
+                label = "HELP",
+                active = false,
+                onClick = onHelp,
+                modifier = Modifier.weight(1f),
+                hint = "Opens the manual.",
+            )
+            ChassisKey(
+                label = "GO",
+                active = false,
+                onClick = onPalette,
+                modifier = Modifier.weight(1f),
+                hint = "Opens the command line.",
+            )
         }
         TransportCluster(state, workstation, showPlay = true, showPatterns = false, showStop = false)
         Column(Modifier.weight(1f).padding(top = 8.dp).fillMaxWidth()) {
@@ -73,12 +105,14 @@ fun PhoneBench(
                     modifier = Modifier.fillMaxSize(),
                 )
                 PhonePage.Grid -> Column(Modifier.fillMaxSize()) {
-                    ChassisKey(
-                        label = "GROOVE",
-                        active = false,
-                        onClick = { applyAccelerator("humanize", workstation, effects) },
-                        hint = "Pushes and pulls the velocities of this pattern.",
-                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ChassisKey(
+                            label = "GROOVE",
+                            active = false,
+                            onClick = { applyAccelerator("humanize", workstation, effects) },
+                            hint = "Pushes and pulls the velocities of this pattern.",
+                        )
+                    }
                     Box(Modifier.weight(1f).padding(top = 8.dp).fillMaxWidth()) {
                         TrackerGrid(state, workstation, Modifier.fillMaxSize())
                         SelectionProposal(
@@ -92,26 +126,14 @@ fun PhoneBench(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
-                        state.project.benchLabel(),
-                        color = Chassis.text,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 18.sp,
-                    )
                     SongStrip(state, workstation, onSave = doors.save)
                     TransportCluster(state, workstation, showPlay = false, showPatterns = true)
-                    ChassisKey(
-                        label = "BENCH",
-                        active = bench,
-                        onClick = onBench,
-                        hint = "Slides the bench over the page, on the pad under the cursor.",
-                    )
                 }
             }
         }
         Row(
             Modifier.fillMaxWidth().padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             PhonePage.entries.forEach { item ->
                 ChassisKey(

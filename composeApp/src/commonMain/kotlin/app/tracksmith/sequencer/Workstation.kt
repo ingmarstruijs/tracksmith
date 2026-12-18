@@ -501,6 +501,31 @@ class Workstation(
         }
     }
 
+    fun deleteArrangement() {
+        update {
+            if (project.arrangements.size <= 1) {
+                status = "The song keeps this arrangement."
+                return@update
+            }
+            val index = project.arrangement.coerceIn(0, project.arrangements.lastIndex)
+            val removed = project.arrangements[index].name
+            val books = project.arrangements.filterIndexed { at, _ -> at != index }
+            val next = index.coerceAtMost(books.lastIndex)
+            val chosen = books[next]
+            project = project.copy(
+                arrangements = books,
+                arrangement = next,
+                chain = chosen.bars,
+            ).normalized()
+            chainStep = 0
+            followChain = chosen.bars.isNotEmpty()
+            if (chosen.bars.isNotEmpty()) {
+                project = project.copy(activePattern = chosen.bars.first())
+            }
+            status = "Removed $removed. ${chosen.name} is on screen."
+        }
+    }
+
     fun renameArrangement(name: String) {
         val cleaned = name.trim().take(24)
         if (cleaned.isEmpty()) return
