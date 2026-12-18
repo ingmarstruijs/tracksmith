@@ -332,17 +332,42 @@ class Workstation(
         }
     }
 
-    fun removeBar() {
+    fun removeBar(step: Int = -1) {
         update {
             if (project.chain.isEmpty()) {
                 status = "This arrangement has no bars."
                 return@update
             }
-            val step = chainStep.coerceIn(0, project.chain.lastIndex)
-            val bars = project.chain.filterIndexed { index, _ -> index != step }
+            val index = if (step in project.chain.indices) step else chainStep.coerceIn(0, project.chain.lastIndex)
+            val bars = project.chain.filterIndexed { at, _ -> at != index }
             project = project.withActiveArrangement(bars)
-            chainStep = step.coerceAtMost(bars.lastIndex.coerceAtLeast(0))
-            status = "Removed one bar."
+            chainStep = index.coerceAtMost(bars.lastIndex.coerceAtLeast(0))
+            status = "Removed bar ${index + 1}."
+        }
+    }
+
+    fun moveBar(from: Int, to: Int) {
+        update {
+            if (from !in project.chain.indices || to !in project.chain.indices || from == to) return@update
+            val bars = project.chain.toMutableList()
+            val bar = bars.removeAt(from)
+            bars.add(to, bar)
+            project = project.withActiveArrangement(bars)
+            chainStep = to
+            val name = project.patterns[bar].name
+            status = "Moved $name to bar ${to + 1}."
+        }
+    }
+
+    fun duplicateBar(step: Int) {
+        update {
+            if (step !in project.chain.indices) return@update
+            val bars = project.chain.toMutableList()
+            bars.add(step + 1, bars[step])
+            project = project.withActiveArrangement(bars)
+            chainStep = step + 1
+            val name = project.patterns[bars[step]].name
+            status = "Copied $name after bar ${step + 1}."
         }
     }
 

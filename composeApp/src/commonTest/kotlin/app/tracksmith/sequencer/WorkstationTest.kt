@@ -186,6 +186,15 @@ class WorkstationTest {
         assertEquals(0, ws.state.value.project.chain.size)
         ws.selectArrangement(0)
         assertEquals(17, ws.state.value.project.chain.size)
+        val before = ws.state.value.project.chain.toList()
+        ws.moveBar(0, 2)
+        assertEquals(before[0], ws.state.value.project.chain[2])
+        assertEquals(before[1], ws.state.value.project.chain[0])
+        ws.duplicateBar(2)
+        assertEquals(ws.state.value.project.chain[2], ws.state.value.project.chain[3])
+        val size = ws.state.value.project.chain.size
+        ws.removeBar(3)
+        assertEquals(size - 1, ws.state.value.project.chain.size)
     }
 
     @Test

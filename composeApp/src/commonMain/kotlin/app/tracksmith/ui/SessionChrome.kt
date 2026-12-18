@@ -3,6 +3,7 @@ package app.tracksmith.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -28,11 +30,19 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
@@ -404,7 +414,7 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
             ChassisKey(label = "SAVE", active = false, onClick = onSave)
         }
         Text(
-            "ADD puts the slot on screen at the end. NEW keeps the others and starts a blank order. SAVE writes every arrangement into the song file.",
+            "Drag a bar to move it. + copies that bar. × removes it. ADD appends the slot on screen. SAVE writes every arrangement.",
             color = Chassis.muted,
             fontFamily = ChassisType.ui,
             fontSize = 13.sp,
@@ -428,6 +438,9 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
                 fontSize = 13.sp,
             )
         } else {
+            val bounds = remember { mutableStateMapOf<Int, Rect>() }
+            var dragging by remember { mutableStateOf<Int?>(null) }
+            var hover by remember { mutableStateOf<Int?>(null) }
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -435,14 +448,96 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
             ) {
                 chain.forEachIndexed { step, pattern ->
                     val here = state.chainStep == step && state.project.activePattern == pattern
-                    ChassisKey(
+                    BarChip(
                         label = "${step + 1} ${state.project.patterns[pattern].name}",
                         active = here,
-                        onClick = { workstation.requestChainStep(step) },
+                        targeted = hover == step && dragging != null && dragging != step,
+                        onOpen = { workstation.requestChainStep(step) },
+                        onCopy = { workstation.duplicateBar(step) },
+                        onRemove = { workstation.removeBar(step) },
+                        onPlace = { bounds[step] = it },
+                        onDrag = { point ->
+                            dragging = step
+                            hover = bounds.entries.firstOrNull { (_, rect) -> rect.contains(point) }?.key
+                        },
+                        onDrop = {
+                            val target = hover
+                            if (target != null && target != step) workstation.moveBar(step, target)
+                            dragging = null
+                            hover = null
+                        },
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BarChip(
+    label: String,
+    active: Boolean,
+    targeted: Boolean,
+    onOpen: () -> Unit,
+    onCopy: () -> Unit,
+    onRemove: () -> Unit,
+    onPlace: (Rect) -> Unit,
+    onDrag: (Offset) -> Unit,
+    onDrop: () -> Unit,
+) {
+    val metrics = LocalChassisMetrics.current
+    val shape = RoundedCornerShape(10.dp)
+    val color = if (targeted) Chassis.local else Chassis.amber
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val originNow = rememberUpdatedState(origin)
+    val dragNow = rememberUpdatedState(onDrag)
+    val dropNow = rememberUpdatedState(onDrop)
+    Row(
+        Modifier
+            .height(metrics.keyHeight)
+            .clip(shape)
+            .background(if (active || targeted) color.copy(alpha = 0.22f) else Chassis.panelRaised)
+            .border(1.dp, if (active || targeted) color else Chassis.line, shape)
+            .onGloballyPositioned {
+                origin = it.positionInRoot()
+                onPlace(it.boundsInRoot())
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            color = if (active || targeted) color else Chassis.text,
+            fontFamily = ChassisType.ui,
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            maxLines = 1,
+            modifier = Modifier
+                .clickable(onClick = onOpen)
+                .pointerInput(label) {
+                    detectDragGestures(
+                        onDrag = { change, _ -> dragNow.value(originNow.value + change.position) },
+                        onDragEnd = { dropNow.value() },
+                        onDragCancel = { dropNow.value() },
+                    )
+                }
+                .padding(horizontal = 10.dp),
+        )
+        Text(
+            "+",
+            color = Chassis.muted,
+            fontFamily = ChassisType.ui,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            modifier = Modifier.clickable(onClick = onCopy).padding(horizontal = 6.dp),
+        )
+        Text(
+            "×",
+            color = Chassis.muted,
+            fontFamily = ChassisType.ui,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            modifier = Modifier.clickable(onClick = onRemove).padding(end = 8.dp),
+        )
     }
 }
 
