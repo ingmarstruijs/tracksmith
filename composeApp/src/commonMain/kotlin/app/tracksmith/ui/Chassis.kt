@@ -41,6 +41,10 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -255,6 +259,7 @@ fun ChassisKey(
     activeColor: Color? = null,
     hint: String = "",
     height: Dp? = null,
+    icon: (@Composable (Color) -> Unit)? = null,
 ) {
     ChassisTip(hint, modifier) {
         BoxWithConstraints {
@@ -269,6 +274,7 @@ fun ChassisKey(
                 activeColor = activeColor,
                 tight = tight,
                 height = height,
+                icon = icon,
             )
         }
     }
@@ -283,6 +289,7 @@ private fun KeyFace(
     activeColor: Color? = null,
     tight: Boolean = false,
     height: Dp? = null,
+    icon: (@Composable (Color) -> Unit)? = null,
 ) {
     val metrics = LocalChassisMetrics.current
     val compact = LocalFormFactor.current != FormFactor.Desktop
@@ -296,19 +303,28 @@ private fun KeyFace(
             .clip(shape)
             .background(if (active) color.copy(alpha = 0.22f) else Chassis.panelRaised)
             .border(1.dp, if (active) color else Chassis.line, shape)
-            .clickable(onClick = onClick)
+            .clickable(role = if (icon == null) null else Role.Button, onClick = onClick)
+            .then(if (icon == null) Modifier else Modifier.semantics {
+                contentDescription = label
+                selected = active
+            })
             .padding(horizontal = if (compact) 6.dp else 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = label,
-            color = if (active) color else Chassis.text,
-            fontSize = if (keyHeight >= 48.dp) 13.sp else 12.sp,
-            fontFamily = ChassisType.ui,
-            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val foreground = if (active) color else Chassis.text
+        if (icon != null) {
+            icon(foreground)
+        } else {
+            Text(
+                text = label,
+                color = foreground,
+                fontSize = if (keyHeight >= 48.dp) 13.sp else 12.sp,
+                fontFamily = ChassisType.ui,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

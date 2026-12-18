@@ -1,5 +1,6 @@
 package app.tracksmith.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -209,20 +212,28 @@ fun TransportKeys(
 ) {
     if (showPlay) {
         ChassisKey(
-            label = "PLAY",
+            label = "Play",
             active = state.playing,
             onClick = { if (state.playing) workstation.restart() else workstation.requestPlay() },
             hint = "Plays the arrangement that is selected. While running, it restarts that arrangement.",
+            icon = { TransportIcon(TransportGlyph.Play, it) },
         )
         if (showStop || state.playing) {
-            ChassisKey(label = "STOP", active = false, onClick = workstation::stop, hint = "Stops the clock.")
+            ChassisKey(
+                label = "Stop",
+                active = false,
+                onClick = workstation::stop,
+                hint = "Stops the clock.",
+                icon = { TransportIcon(TransportGlyph.Stop, it) },
+            )
         }
         ChassisKey(
-            label = "REC",
+            label = "Record",
             active = state.recording,
             onClick = workstation::toggleRecord,
             activeColor = Chassis.rec,
             hint = "Pad hits and keyboard notes write into the grid. The microphone stays closed.",
+            icon = { TransportIcon(TransportGlyph.Record, it) },
         )
         Text("BPM", color = Chassis.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
         BpmField(bpm = state.project.bpm, onCommit = workstation::setBpm)
@@ -248,6 +259,31 @@ fun TransportKeys(
                 onClick = { workstation.setPatternLength(rows) },
                 hint = "This pattern is $rows rows long.",
             )
+        }
+    }
+}
+
+private enum class TransportGlyph { Play, Stop, Record }
+
+@Composable
+private fun TransportIcon(glyph: TransportGlyph, color: Color) {
+    Canvas(Modifier.size(16.dp)) {
+        when (glyph) {
+            TransportGlyph.Play -> {
+                val triangle = Path().apply {
+                    moveTo(size.width * 0.22f, size.height * 0.08f)
+                    lineTo(size.width * 0.9f, size.height / 2)
+                    lineTo(size.width * 0.22f, size.height * 0.92f)
+                    close()
+                }
+                drawPath(triangle, color)
+            }
+            TransportGlyph.Stop -> drawRect(
+                color,
+                topLeft = Offset(size.width * 0.14f, size.height * 0.14f),
+                size = Size(size.width * 0.72f, size.height * 0.72f),
+            )
+            TransportGlyph.Record -> drawCircle(color, radius = size.minDimension * 0.39f)
         }
     }
 }
