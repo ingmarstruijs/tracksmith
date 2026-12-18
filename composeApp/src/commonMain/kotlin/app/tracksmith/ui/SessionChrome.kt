@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -756,6 +757,7 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
     val current = state.project.arrangements.getOrNull(state.project.arrangement)
     var name by remember(current?.name, state.project.arrangement) { mutableStateOf(current?.name ?: "Main") }
     val metrics = LocalChassisMetrics.current
+    var confirm by remember { mutableStateOf<String?>(null) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val compact = LocalFormFactor.current != FormFactor.Desktop
         val gap = if (compact) 4.dp else 8.dp
@@ -779,11 +781,22 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
             ChassisKey(
                 label = "DELETE",
                 active = false,
-                onClick = workstation::deleteArrangement,
-                hint = "Removes this arrangement. The song keeps the last one.",
+                onClick = {
+                    if (state.project.arrangements.size <= 1) workstation.deleteArrangement()
+                    else confirm = "delete"
+                },
+                hint = "Asks, then removes this arrangement. The song keeps the last one.",
             )
             ChassisKey(label = "ADD", active = false, onClick = workstation::addBar, hint = "Appends the pattern on screen as one bar.")
-            ChassisKey(label = "DROP", active = false, onClick = workstation::removeBar, hint = "Removes the last bar.")
+            ChassisKey(
+                label = "DROP",
+                active = false,
+                onClick = {
+                    if (chain.isEmpty()) workstation.removeBar()
+                    else confirm = "drop"
+                },
+                hint = "Asks, then removes the bar on screen.",
+            )
         }
         Text(
             "Each bar shows its slot. Drag the row sideways to scroll. Hold a bar, then drag, to move it. + copies it. × removes it.",
@@ -858,6 +871,35 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, modifier: Modif
                     }
                 }
             }
+        }
+        if (confirm == "delete") {
+            val title = current?.name ?: "this arrangement"
+            ConfirmAction(
+                title = "Delete $title?",
+                body = "This removes the arrangement. The other arrangements stay in the song.",
+                confirm = "DELETE",
+                onConfirm = {
+                    confirm = null
+                    workstation.deleteArrangement()
+                },
+                onDismiss = { confirm = null },
+            )
+        } else if (confirm == "drop" && chain.isNotEmpty()) {
+            val index = state.chainStep.coerceIn(0, chain.lastIndex)
+            val pattern = chain[index]
+            val slot = "%02d".format(pattern + 1)
+            val patternName = state.project.patterns[pattern].name
+            val label = if (patternName == slot) slot else "$slot $patternName"
+            ConfirmAction(
+                title = "Drop bar ${index + 1}?",
+                body = "This removes $label. The other bars stay.",
+                confirm = "DROP",
+                onConfirm = {
+                    confirm = null
+                    workstation.removeBar()
+                },
+                onDismiss = { confirm = null },
+            )
         }
     }
 }
@@ -1141,6 +1183,7 @@ private fun BenchHead(onDismiss: () -> Unit) {
 
 @Composable
 private fun ForgeDraft(offer: ForgeOffer, workstation: Workstation) {
+    var confirmDrop by remember { mutableStateOf(false) }
     Column(Modifier.width(300.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             "${offer.name} · pad ${offer.slot + 1} · take ${offer.take + 1}",
@@ -1158,7 +1201,24 @@ private fun ForgeDraft(offer: ForgeOffer, workstation: Workstation) {
             ChassisKey(label = "HEAR", active = false, onClick = workstation::hearForge, hint = "Plays this take. The pad keeps its current sample.")
             ChassisKey(label = "ANOTHER", active = false, onClick = workstation::anotherForge, hint = "Renders a different take of the same words.")
             ChassisKey(label = "KEEP", active = false, onClick = workstation::keepForge, hint = "Puts this take on the pad.")
-            ChassisKey(label = "DROP", active = false, onClick = workstation::discardForge, hint = "Throws the preview away.")
+            ChassisKey(
+                label = "DROP",
+                active = false,
+                onClick = { confirmDrop = true },
+                hint = "Asks, then throws the preview away.",
+            )
+        }
+        if (confirmDrop) {
+            ConfirmAction(
+                title = "Drop this take?",
+                body = "This throws the preview away. The pad keeps its current sample.",
+                confirm = "DROP",
+                onConfirm = {
+                    confirmDrop = false
+                    workstation.discardForge()
+                },
+                onDismiss = { confirmDrop = false },
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ChassisKey(label = "TUNE-", active = false, onClick = { workstation.nudgeForge(tune = -1) }, hint = "Pitch down one semitone.")
@@ -1172,3 +1232,38 @@ private fun ForgeDraft(offer: ForgeOffer, workstation: Workstation) {
 }
 
 private fun signed(value: Int): String = if (value > 0) "+$value" else value.toString()
+
+@Composable
+private fun ConfirmAction(
+    title: String,
+    body: String,
+    confirm: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            ChassisKey(
+                label = confirm,
+                active = true,
+                activeColor = Chassis.rec,
+                onClick = onConfirm,
+                hint = "",
+            )
+        },
+        dismissButton = {
+            ChassisKey(label = "CANCEL", active = false, onClick = onDismiss, hint = "")
+        },
+        title = {
+            Text(title, fontFamily = ChassisType.ui, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        },
+        text = {
+            Text(body, fontFamily = ChassisType.ui, fontSize = 14.sp)
+        },
+        shape = RoundedCornerShape(18.dp),
+        containerColor = Chassis.panel,
+        titleContentColor = Chassis.text,
+        textContentColor = Chassis.muted,
+    )
+}
