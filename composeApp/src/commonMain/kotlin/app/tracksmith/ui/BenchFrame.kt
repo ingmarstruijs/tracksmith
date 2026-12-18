@@ -78,6 +78,7 @@ fun BenchFrame(
                 state = state,
                 workstation = workstation,
                 onCoproducer = onPalette,
+                onVocal = { applyAccelerator("vocal", workstation, effects) },
                 modifier = Modifier.width(if (form == FormFactor.Desktop) 340.dp else 280.dp).fillMaxHeight(),
             )
         }

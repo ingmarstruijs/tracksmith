@@ -31,6 +31,8 @@ sealed interface AcceleratorCommand {
     data class Touch(val enabled: Boolean) : AcceleratorCommand
     data class Page(val page: PhonePage) : AcceleratorCommand
     data class Rename(val name: String) : AcceleratorCommand
+    data object Vocal : AcceleratorCommand
+    data object Undo : AcceleratorCommand
     data object Humanize : AcceleratorCommand
     data object Extend : AcceleratorCommand
     data class Lyric(val text: String) : AcceleratorCommand
@@ -59,6 +61,8 @@ object Accelerator {
         "mode drum",
         "pad 1",
         "humanize",
+        "vocal",
+        "undo",
         "extend",
         "lyric walk the line",
         "carry",
@@ -122,6 +126,8 @@ fun parseAccelerator(raw: String): AcceleratorCommand? {
         "touch" -> touchOf(rest)?.let { AcceleratorCommand.Touch(it) }
         "page" -> pageOf(rest)?.let { AcceleratorCommand.Page(it) }
         "name" -> rest.takeIf { it.isNotBlank() }?.let { AcceleratorCommand.Rename(it) }
+        "vocal" -> AcceleratorCommand.Vocal
+        "undo" -> AcceleratorCommand.Undo
         "humanize", "groove" -> AcceleratorCommand.Humanize
         "extend" -> AcceleratorCommand.Extend
         "lyric" -> AcceleratorCommand.Lyric(rest)
@@ -189,6 +195,8 @@ fun applyAccelerator(
             val named = workstation.state.value.project.copy(name = command.name).normalized()
             workstation.revise(named, "Name ${named.name}")
         }
+        AcceleratorCommand.Vocal -> workstation.accompanyVocal()
+        AcceleratorCommand.Undo -> workstation.undo()
         AcceleratorCommand.Humanize -> reviseDraft(workstation, CoproducerDrafts.humanize(workstation.state.value.project))
         AcceleratorCommand.Extend -> reviseDraft(workstation, CoproducerDrafts.extend(workstation.state.value.project))
         is AcceleratorCommand.Lyric -> {
@@ -196,7 +204,7 @@ fun applyAccelerator(
             val draft = CoproducerDrafts.lyric(state.project, state.cursorChannel, state.cursorRow, command.text)
             reviseDraft(workstation, draft)
         }
-        AcceleratorCommand.Help -> workstation.setStatus("play, bpm, ptn, humanize, lyric, carry, theme, page")
+        AcceleratorCommand.Help -> workstation.setStatus("play, bpm, ptn, vocal, humanize, lyric, carry, theme, page")
     }
     return true
 }

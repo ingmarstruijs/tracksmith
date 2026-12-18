@@ -10,6 +10,7 @@ import app.tracksmith.domain.PadMode
 import app.tracksmith.domain.Project
 import app.tracksmith.domain.SlotSample
 import app.tracksmith.domain.Track
+import app.tracksmith.vocal.VocalAccompaniment
 import app.tracksmith.midi.UniversalMidiManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +68,9 @@ class Workstation(
     private var octave: Int = 4
     private var status: String = "Ready"
     private val flashToken = IntArray(Track.PADS)
+    private var undoProject: Project? = null
+    private var undoSlots: List<Int> = emptyList()
+    private var undoVocalSlot: Int? = null
     private val _state = MutableStateFlow(snapshot())
     val state: StateFlow<WorkstationState> = _state.asStateFlow()
 
@@ -257,6 +261,64 @@ class Workstation(
         }
     }
 
+    fun accompanyVocal() {
+        if (playingNow()) {
+            setStatus("Stop the transport first")
+            return
+        }
+        val slot = runBlocking { mutex.withLock { sampleSlot() } }
+        val pcm = engine.peek(slot)
+        if (pcm == null) {
+            setStatus("Load or record a vocal on this pad")
+            return
+        }
+        val plan = VocalAccompaniment.plan(pcm, state.value.project, slot)
+        if (!plan.voiced) {
+            setStatus(plan.detail)
+            return
+        }
+        val previous = state.value.project
+        val stored = plan.shots.map { shot ->
+            val path = persistSample(shot.slot, WavPcm.encode(shot.pcm))
+            engine.load(shot.slot, shot.pcm, shot.root, 127)
+            SlotSample(shot.slot, shot.name, path, root = shot.root)
+        }
+        engine.load(slot, pcm, plan.rootMidi, 127)
+        val vocal = previous.slotSamples.find { it.slot == slot }
+            ?: SlotSample(slot, "vocal", root = plan.rootMidi)
+        undoProject = previous
+        undoSlots = stored.map { it.slot }
+        undoVocalSlot = slot
+        update {
+            var next = project.withSlotSample(vocal.copy(root = plan.rootMidi, name = vocal.name.ifBlank { "vocal" }))
+            stored.forEach { sample -> next = next.withSlotSample(sample) }
+            plan.cells.forEach { placed ->
+                next = next.withCell(next.activePattern, placed.channel, placed.row, placed.cell)
+            }
+            project = next
+            status = plan.detail
+        }
+    }
+
+    fun undo() {
+        val previous = undoProject
+        if (previous == null) {
+            setStatus("Nothing to undo")
+            return
+        }
+        undoSlots.forEach { engine.clear(it) }
+        val slot = undoVocalSlot
+        val restored = slot?.let { index -> previous.slotSamples.find { it.slot == index } }
+        val pcm = slot?.let { engine.peek(it) }
+        if (slot != null && pcm != null) {
+            engine.load(slot, pcm, restored?.root ?: Track.DRUM_PITCH, restored?.cutoff ?: 127)
+        }
+        undoProject = null
+        undoSlots = emptyList()
+        undoVocalSlot = null
+        revise(previous, "Undone")
+    }
+
     fun loadWav(name: String, bytes: ByteArray) {
         val pcm = WavPcm.decode(bytes)
         if (pcm == null) {
@@ -360,6 +422,8 @@ class Workstation(
         clock.close()
         flashScope.cancel()
     }
+
+    private fun playingNow(): Boolean = runBlocking { mutex.withLock { playing } }
 
     private fun sampleSlot(): Int =
         if (padMode == PadMode.SIXTEEN_LEVELS) levelSlot else cursorChannel

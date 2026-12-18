@@ -232,6 +232,9 @@ fun ToolDock(
             fontFamily = FontFamily.Monospace,
             fontSize = 12.sp,
         )
+        ChassisKey(label = "VOCAL", active = false, onClick = {
+            applyAccelerator("vocal", workstation, doors.asEffects())
+        })
         ChassisKey(label = "GROOVE", active = false, onClick = {
             applyAccelerator("humanize", workstation, doors.asEffects())
         })

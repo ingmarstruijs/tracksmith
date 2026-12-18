@@ -19,6 +19,21 @@ class VoiceEngine(
     private var captured = FloatArray(0)
     private var capturedCount = 0
 
+    fun peek(slot: Int): FloatArray? {
+        if (slot !in frames.indices) return null
+        return runBlocking { mutex.withLock { frames[slot]?.copyOf() } }
+    }
+
+    fun clear(slot: Int) {
+        if (slot !in frames.indices) return
+        runBlocking {
+            mutex.withLock {
+                frames[slot] = null
+                voices[slot].alive = false
+            }
+        }
+    }
+
     fun load(slot: Int, pcm: FloatArray, root: Int, cutoff: Int) {
         if (slot !in frames.indices) return
         runBlocking {

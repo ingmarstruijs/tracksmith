@@ -39,6 +39,7 @@ fun PadBank(
     workstation: Workstation,
     modifier: Modifier = Modifier,
     onCoproducer: (() -> Unit)? = null,
+    onVocal: (() -> Unit)? = null,
 ) {
     Column(
         modifier
@@ -59,8 +60,13 @@ fun PadBank(
                 fontSize = 11.sp,
                 letterSpacing = 1.5.sp,
             )
-            if (onCoproducer != null) {
-                ChassisKey(label = "AI", active = false, onClick = onCoproducer)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (onVocal != null) {
+                    ChassisKey(label = "VOCAL", active = false, onClick = onVocal)
+                }
+                if (onCoproducer != null) {
+                    ChassisKey(label = "AI", active = false, onClick = onCoproducer)
+                }
             }
         }
         PadMode.entries.chunked(2).forEach { rowModes ->
