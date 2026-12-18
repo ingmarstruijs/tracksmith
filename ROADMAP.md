@@ -2,35 +2,33 @@
 
 ## Executive summary
 
-Tracksmith is a native desktop and Android workstation: eight velocity pads, an eight-channel tracker, and a built-in 808, with no account, no subscription, and no cloud model. The manifesto still sets the build order. Version 0.1.0 already has the Compose workstation, the domain model, a demo pattern, `.tsm` projects, and a sample-counted 808 clock. That clock is not yet a miniaudio callback. Wav loading and the microphone are missing, the effect column is stored and silent, and MIDI and the co-producer are absent. This roadmap finishes those four phases in order, then puts a local model on the song, the cells, the performance, the drums, the voice, the mix, the controller, and the conversation. New drum sounds are recipes: decay, noise, and tune stay on the pad, an 808 or a local audio model renders the wav, and a named artist is refused. A finished sung record from a prompt stays a cloud trick. The score is what the player reads, previews, undoes, and performs with the network off.
+Tracksmith is a native desktop and Android workstation: eight velocity pads, an eight-channel tracker, and a built-in 808, with no account, no subscription, and no cloud model. [`README.md`](./README.md) describes the app as it runs. This file is the build order.
+
+As of December 2026 the workstation, `.tsm` songs, arrangement chain, wav pads, microphone takes, MIDI learn, and the Akai MPK Mini driver are in the app. The co-producer can draft humanize, extend, lyric, and vocal accompaniment, and it does that without a loaded model. The effect column is stored and still silent. The sample clock is a miniaudio callback on Windows (WASAPI) and Android (AAudio). The Linux desktop build falls back to the JVM mixer, and the callback still calls into Kotlin. This roadmap closes those gaps, then puts a local model on the song, the cells, the performance, the drums, the voice, the mix, the controller, and the conversation. New drum sounds are recipes: decay, noise, and tune stay on the pad, an 808 or a local audio model renders the wav, and a named artist is refused. A finished sung record from a prompt stays a cloud trick. The score is what the player reads, previews, undoes, and performs with the network off.
 
 ---
 
 ## Where the repo actually is
 
-Read against `MANIFESTO.md` and `composeApp/` at version 0.1.0 (December 2026). The manifesto’s own checklist still marks every build phase open. The code is further along than that checklist, and short of what the checklist’s later lines assume.
+Read against `composeApp/` in December 2026.
 
-**Manifesto phase 1 is in the tree, and it is not closed.**
+**The workstation, samples, and hardware mapping ship.**
 
-The common UI is a real workstation: transport, an eight-by-N tracker drawn as `NOTE INST VOL FX`, an eight-pad bank, and a layout that stacks on a narrow window. The domain matches the manifesto’s numbers: 8 channels, 8 pads, 8 patterns, lengths 16/32/64, tempo 40–300, cells of pitch, instrument, volume, and a 12-bit effect. Pad modes exist in the sequencer: drum kit, 16 levels, pattern trigger, and mic sample. Record writes notes onto the current row, or onto the playhead while the clock runs. Pattern changes during playback wait for the next row. Projects round-trip through kotlinx serialization as `.tsm`. Desktop opens a file chooser. Android reads and writes a single `project.tsm` in app storage. A demo pattern (kick, snare, hat) is what the app boots into. Computer keys play a tracker layout into the cell under the cursor.
+The common UI is the workstation in the README screenshot: transport, an eight-by-N tracker drawn as `NOTE INST VOL FX`, an arrangement strip, an eight-pad bank, and a layout that stacks on a narrow window. The domain is 8 channels, 8 pads, 8 patterns, lengths 16/32/64, tempo 40–300, and cells of pitch, instrument, volume, and a 12-bit effect. Pad modes are drum kit, 16 levels, pattern trigger, and mic sample. Record writes notes onto the current row, or onto the playhead while the clock runs. Pattern changes during playback wait for the next row. An arrangement is an ordered list of pattern bars, with more than one arrangement per song. Projects round-trip through kotlinx serialization as `.tsm`. Desktop opens a file chooser. Example songs live in `examples/` and bundle their wavs. The app boots into Hard Peak, a short 808 demo.
 
-Three holes keep phase 1 from being a finished instrument:
+A pad is an 808 voice or a wav. FileKit picks `.wav`. The microphone records a take onto the armed pad. Per-pad cutoff, level, tune, and decay are heard on the next note. `DrumSynth` is an eight-voice 808 at 48 kHz, 32-bit float. `AudioSequencerClock` counts samples per row. On Windows and Android that count runs inside the miniaudio callback (`composeApp/src/native/tracksmith_audio.c`). On Linux the native library is not what plays: the clock writes 16-bit mono through `javax.sound.sampled`. Each tick still calls back into `Workstation`, which takes a mutex with `runBlocking`.
 
-- The effect word is formatted, parsed, clamped, and preserved. Nothing in the synth reads it.
-- There is no song. Eight patterns sit in the file, and only the active one plays. There is no chain, no section, no repeat count.
-- The keyboard enters pitches. It does not edit the instrument, volume, or effect digits. Those columns are visible and mostly inert.
+MIDI learn binds pads and knobs and saves `Tracksmith/midi-profile.json`. `AkaiMpkMiniDriver` maps the Mini’s pads, bank B pattern slots, and eight knobs, and can push a RAM program (pad notes, tempo, octave, knob names) to a Mini 3.
 
-**Manifesto phase 2 has a preview, not the engine the manifesto names.**
+**What is still open inside those phases**
 
-`DrumSynth` is a genuine eight-voice 808: kick, snare, hat, clap, tom, rim, cowbell, cymbal, rendered at 48 kHz in 32-bit float, with pitch ratio for 16-levels. `AudioSequencerClock` counts samples per row (`48_000 × 60 / bpm / 4`, so 6,000 frames at 120 BPM) and renders 256-frame blocks. The app wires that clock, not `MockSequencerClock`. The mock clock remains the test double and the `Workstation` default.
+- The effect word is formatted, parsed, clamped, and preserved. Nothing in the synth reads it. Digit editing of instrument, volume, and effect inside a cell is still thin: the keyboard enters pitches.
+- The audio callback is not lock-free, and Linux desktop does not use it.
+- Playback of a sample is in. A stress test that keeps the callback free of locks while the UI scrubs the grid is not.
 
-The output path is not miniaudio, and it is not a native callback. Desktop writes 16-bit mono through `javax.sound.sampled`. Android writes 16-bit mono through `AudioTrack`. The render loop runs on a coroutine dispatcher. Each tick calls back into `Workstation`, which takes a mutex with `runBlocking`, and the synth takes the same kind of lock to render. That is a sample count, not a realtime audio thread. There is no C, JNI, or miniaudio anywhere in the tree. There is no FileKit dependency, no wav reader, and no sample voice. Mic sample lights a pad and sets a status line. It does not open an input. Playback ignores any instrument outside 1–8, so the grid cannot yet hold a part the 808 does not already know. The Gradle toolchain is JDK 17; the manifesto asks for 21.
+**The co-producer is a draft, not a model.**
 
-**Manifesto phases 3 and 4 are absent.**
-
-No MIDI manager, no learn profile, no SysEx, no Akai driver. No `LocalAiCoproducer`, no llama.cpp, no MediaPipe. The co-producer’s three jobs (humanize, extend a 16 into a 64, lyric-to-melody) have no types, no UI, and no tests.
-
-The build order does not change because a preview clock exists. Phase 1 closes first. Phase 2 replaces the preview clock with the callback the manifesto describes. Phase 3 teaches hardware. Phase 4 is the first phase allowed to call a model.
+`humanize`, `extend`, and `lyric` are deterministic edits in `CoproducerDrafts`. `vocal` reads a wav and writes a melody and kit tones. The UI says the local model is not loaded. There is no llama.cpp, no MediaPipe, and no checker around a model answer. Phase 4 is the first phase allowed to load one. Do not start phase 5 until a model answer is parsed, previewed, and undone as one edit, and until the effect column and the callback gaps above are closed.
 
 ## What the field is doing
 
@@ -58,7 +56,7 @@ The products below are the neighborhood as of late 2026. The notes are limited t
 
 [Splice Create](https://splice.com/create) is a standalone studio with the Splice catalog inside it. Its [Assist](https://support.splice.com/en/articles/17787804-splice-create-faq) can group tracks, search human-made samples, write a MIDI pattern, or list variations, and one undo reverts the whole request. It does not generate a new recording. That undo rule is the right shape for a tracker. The catalog is the wrong dependency. (Nothing in this pass turned up a music workstation named Spline. The catalog assistant in market is Splice.)
 
-[Output Co-Producer](https://support.output.com/en/articles/10628997-co-producer-user-guide) listens to four or eight bars, plus an optional prompt, and recommends loops from Output’s library. The audio is uploaded for analysis. Re-imagine (1.6, September 2026) will also vary audio you captured. The pitch — “AI finds, you decide” — matches the manifesto. The upload does not.
+[Output Co-Producer](https://support.output.com/en/articles/10628997-co-producer-user-guide) listens to four or eight bars, plus an optional prompt, and recommends loops from Output’s library. The audio is uploaded for analysis. Re-imagine (1.6, September 2026) will also vary audio you captured. The pitch — “AI finds, you decide” — matches Tracksmith. The upload does not.
 
 [BandLab SongStarter](https://www.bandlab.com/songstarter) rolls genre, vibe, and lyric prompts into royalty-free MIDI sketches that open in a browser studio. [AIVA](https://www.aiva.ai/plans) sells compositions whose copyright stays with AIVA on the free and Standard plans and transfers on Pro (€33/month). Its [license](https://www.aiva.ai/legal/1) also takes a training right on MIDI or audio you upload as an influence. A co-producer that claims the song, or that trains on the project, is the opposite of a `.tsm` the player owns.
 
@@ -76,7 +74,7 @@ Ozone’s editable chain and a user-supplied reference are compatible with Track
 
 **On-device models that already exist.**
 
-Google’s [MediaPipe LLM Inference](https://developers.google.com/edge/mediapipe/solutions/genai/llm_inference) runs Gemma 3 1B fully on device, and the API is now in maintenance, with LiteRT-LM as the path forward. The manifesto’s Android runtime should follow that on-device successor. It should not grow a network fallback. Desktop stays llama.cpp and a GGUF the user places on disk. A small instruct model is enough to read and write hex cells. It is not enough to invent a commercial vocal.
+Google’s [MediaPipe LLM Inference](https://developers.google.com/edge/mediapipe/solutions/genai/llm_inference) runs Gemma 3 1B fully on device, and the API is now in maintenance, with LiteRT-LM as the path forward. Android’s runtime should follow that on-device successor. It should not grow a network fallback. Desktop stays llama.cpp and a GGUF the user places on disk. A small instruct model is enough to read and write hex cells. It is not enough to invent a commercial vocal.
 
 Native audio inference is consolidating in projects such as [audio.cpp](https://github.com/0xShug0/audio.cpp): GGUF runtimes for stem models in the HTDemucs family, ACE-Step and YuE-class music models, and realtime-leaning music models in the Magenta RealTime line. [Basic Pitch](https://github.com/spotify/basic-pitch) remains the right *shape* for audio-to-MIDI: a small network, instrument-agnostic, best on one source at a time, with TFLite and ONNX builds. Tracksmith should absorb that capability as a platform model behind the existing mic and sample slots, not as a Python sidecar.
 
@@ -104,7 +102,7 @@ These apply to every phase.
 2. **An AI edit is a tracker operation.** It has a name, a before, an after, a preview, and one undo that restores the whole request. A cell edit shows the hex it is about to write. A sample recipe shows decay, noise, and tune on the pad. Empty output, a scale break, or a write into a channel or pad the player pinned does not land. A named artist is rewritten into timbre, or refused.
 3. **Inference stays on the machine.** The player may copy a model file onto the device once. No musical action opens a socket. There is no account, no trial that phones home, and no quiet fallback to a hosted model when the local one is slow. If the model is missing or late, the written pattern plays.
 4. **The project is the memory.** Song history, persona, lyrics, and rejected edits live in the `.tsm` or beside it as files the player can copy. They are not training data for a shared model.
-5. **Do not start the next manifesto phase until the current one meets the acceptance lines below.**
+5. **Do not start the next phase until the current one meets the acceptance lines below.**
 
 ## How a pad gets a new sound
 
@@ -133,6 +131,8 @@ Named artists, records, and "in the style of" a person are not prompts. The chec
 
 Horizons are product order, not a staffing plan. Each phase ships on desktop and Android, or it names the one platform that waits and what the other platform does instead.
 
+Phases 1–3 below are the original acceptance lines. The workstation, the arrangement, wav pads, the microphone, and MIDI learn already ship. Read each “Ship when” list against the gaps in “Where the repo actually is.” Phase 4’s three commands draft cells today. Loading a model is what is left of that phase.
+
 ### Phase 1 — Close the grid
 
 **Outcome.** What the grid shows is what the 808 plays, including the effect column, and eight patterns can form a song.
@@ -160,7 +160,7 @@ This phase does not add a model. It gives later models a score worth writing.
 
 **User-facing**
 
-- File pick for `.wav` onto the pad under the cursor (FileKit, as the manifesto specifies). The sample is stored with the project or referenced by a relative path the player can see. Mono or stereo in, summed or kept as stereo in the voice, always played from the float callback.
+- File pick for `.wav` onto the pad under the cursor (FileKit). This picker already ships. The sample is stored with the project or referenced by a relative path the player can see. Mono or stereo in, summed or kept as stereo in the voice, always played from the float callback.
 - Per-pad source: synth or sample. 16-levels repitches the sample from the pad index the way it already repitches the 808. A one-pole filter and a pitch offset sit on the pad, written into the kit, heard on the next note.
 - Mic sample records from the device input into the armed pad, trims silence, and normalizes. The take is a wav in the project, not a status string.
 - Pattern length, tempo, and effects from phase 1 apply to samples. `Dxx` delays a sample the same way it delays a kick.
@@ -170,7 +170,7 @@ This phase does not add a model. It gives later models a score worth writing.
 - miniaudio via JNI on both platforms, callback-driven. The coroutine clock and the 16-bit `SourceDataLine` / `AudioTrack` write path retire.
 - UI, disk, and (later) the model talk to the callback through a single-producer queue and an atomic snapshot swap at a row boundary. `Workstation.onClockTick` stops taking a mutex on the audio thread. It publishes the row index for the UI and enqueues the notes for that row before the row is due.
 
-**Depends on.** Phase 1’s effect interpreter and kit fields, because samples must honor the same cell. JDK 21, matching the manifesto, so the native toolchain has one baseline.
+**Depends on.** Phase 1’s effect interpreter and kit fields, because samples must honor the same cell. The toolchain stays JDK 17.
 
 **Stops here.** No MIDI learn, no stem split, no sample recipes yet. A pad has to be able to play a wav before phase 7 renders one. Resampling quality should be plain and predictable (linear or a short windowed sinc). A neural resampler is a later option, not this phase.
 
@@ -183,7 +183,7 @@ This phase does not add a model. It gives later models a score worth writing.
 **User-facing**
 
 - Long-press or right-click a pad, a knob, or a transport key, then move one control. The app binds the MIDI message it hears and writes a hardware profile next to the `.tsm`.
-- Profiles are JSON, human-readable, and interchangeable between desktop and Android. Desktop uses `javax.sound.midi`. Android uses `android.media.midi`. Raw SysEx stays in the platform driver, as the manifesto says.
+- Profiles are JSON, human-readable, and interchangeable between desktop and Android. Desktop uses `javax.sound.midi`. Android uses `android.media.midi`. Raw SysEx stays in the platform driver. MIDI learn and the MPK Mini RAM program already ship.
 - `AkaiMpkMiniDriver` maps the mini’s pads, knobs, and transport, and can push a pad-light state that matches `litPads`. Other controllers work through learn alone. Arturia, Novation, Roland, and a homemade controller are profiles, not new engines.
 - MIDI notes record the same way pad hits already record. CC from a learned knob, while recording, prints the matching effect (`1xx`, `2xx`, filter, volume) into the cell so the performance remains in the grid after the controller is unplugged.
 - Flashback, in the modest tracker sense: the callback keeps a few bars of notes that were *played* and not written. The player can commit them into the pattern. Logic’s Flashback Capture is the idea; the implementation is a ring buffer already required for the clock, not a cloud take locker.
@@ -198,7 +198,7 @@ This phase does not add a model. It gives later models a score worth writing.
 
 **Ship when.** With the network disabled, each of the three commands changes a pattern, plays the change, and returns to the exact previous cells on undo. A command that would write an empty pattern or break a pinned channel reports why and writes nothing.
 
-This is the manifesto’s phase 4, and the first phase allowed to load a model.
+This is the first phase allowed to load a model. The three commands already draft cells without one.
 
 **User-facing**
 

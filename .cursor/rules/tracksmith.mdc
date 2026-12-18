@@ -5,7 +5,7 @@ alwaysApply: true
 
 # TRACKSMITH
 
-`MANIFESTO.md` is the source of truth. Native offline workstation for desktop and Android. No subscriptions, no cloud inference, no browser runtime.
+`README.md` describes the app. `ROADMAP.md` is the build order. Native offline workstation for desktop and Android. No subscriptions, no cloud inference, no browser runtime.
 
 ## Stack
 
@@ -23,9 +23,7 @@ alwaysApply: true
 
 ## Build order
 
-Finish the current roadmap phase before starting the next:
+The workstation, wav pads, microphone, and MIDI learn already ship. Finish the open gaps before starting the next roadmap phase:
 
-1. Compose UI, domain models, mock sequencer
-2. FileKit `.wav` loader and miniaudio engine
-3. `UniversalMidiManager`, MIDI Learn JSON profiles, `AkaiMpkMiniDriver`
-4. `LocalAiCoproducer` (humanize, extend, lyric-to-melody)
+1. Play the effect column. Keep the audio callback lock-free, including on Linux desktop.
+2. Load the on-device co-producer. Humanize, extend, and lyric-to-melody already draft cells. A model answer must preview and undo as one edit.
