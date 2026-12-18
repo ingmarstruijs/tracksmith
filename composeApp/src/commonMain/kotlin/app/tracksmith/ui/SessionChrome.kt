@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,7 +66,9 @@ import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.launch
 
 class ProjectDoors(
+    val newSong: () -> Unit,
     val save: () -> Unit,
+    val saveAs: () -> Unit,
     val open: () -> Unit,
     val carry: () -> Unit,
     val catch: () -> Unit,
@@ -106,7 +110,9 @@ fun rememberProjectDoors(
     }
     return remember(workstation, store, handoff, wavPicker, tsmPicker) {
         ProjectDoors(
+            newSong = { newProject(workstation, store) },
             save = { saveProject(workstation, store) },
+            saveAs = { saveProjectAs(workstation, store) },
             open = { openProject(workstation, store) },
             carry = { carryProject(workstation, handoff) },
             catch = { tsmPicker.launch() },
@@ -115,10 +121,22 @@ fun rememberProjectDoors(
     }
 }
 
+private fun newProject(workstation: Workstation, store: ProjectStore) {
+    if (workstation.newSong()) store.detach()
+}
+
 private fun saveProject(workstation: Workstation, store: ProjectStore) {
     runCatching { store.save(workstation.state.value.project) }
         .onSuccess { path ->
             workstation.setStatus(if (path == null) "Save cancelled" else "Saved $path")
+        }
+        .onFailure { error -> workstation.setStatus(error.message ?: "Save failed") }
+}
+
+private fun saveProjectAs(workstation: Workstation, store: ProjectStore) {
+    runCatching { store.saveAs(workstation.state.value.project) }
+        .onSuccess { path ->
+            workstation.setStatus(if (path == null) "Save as cancelled" else "Saved $path")
         }
         .onFailure { error -> workstation.setStatus(error.message ?: "Save failed") }
 }
@@ -363,12 +381,10 @@ fun ToolDock(
             }
         }
         DockBand(
-            title = "FILE",
-            hint = "Samples and the song stay on this machine. Dropping a wav on a pad does the same as WAV.",
+            title = "SHARE",
+            hint = "WAV loads a sample onto this pad. CARRY and CATCH move the song between machines. New, Open, Save and Save As are in the FILE menu.",
         ) {
             JobKey("WAV", "Loads a sample onto this pad", onClick = doors.wav)
-            JobKey("SAVE", "Writes the song file here", onClick = doors.save)
-            JobKey("OPEN", "Reads a song file from here", onClick = doors.open)
             JobKey("CARRY", "Hands the file to another device", onClick = doors.carry)
             JobKey("CATCH", "Takes a file that arrived", onClick = doors.catch)
             Column(Modifier.width(112.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -503,6 +519,7 @@ private fun ProjectDoors.asEffects() = AcceleratorEffects(
     setPage = {},
     save = save,
     open = open,
+    newSong = newSong,
     carry = carry,
     catch = catch,
     wav = wav,
@@ -525,6 +542,57 @@ fun ThemeKeys(look: ChassisLook, onLook: (ChassisLook) -> Unit) {
 }
 
 fun Project.benchLabel(): String = name.ifBlank { "Untitled" }
+
+@Composable
+fun FileMenu(doors: ProjectDoors) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        ChassisKey(
+            label = "FILE",
+            active = open,
+            onClick = { open = true },
+            hint = "New, Open, Save, and Save As.",
+        )
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            containerColor = Chassis.panel,
+        ) {
+            fileCommand("New", "Ctrl+N", "Press twice. The second press starts an empty song at 128.") {
+                open = false
+                doors.newSong()
+            }
+            fileCommand("Open", "Ctrl+O", "Reads a song file from this machine.") {
+                open = false
+                doors.open()
+            }
+            fileCommand("Save", "Ctrl+S", "Writes the current file. The first time it asks where.") {
+                open = false
+                doors.save()
+            }
+            fileCommand("Save As", "Ctrl+Shift+S", "Writes a new file and keeps saving there.") {
+                open = false
+                doors.saveAs()
+            }
+        }
+    }
+}
+
+@Composable
+private fun fileCommand(label: String, shortcut: String, hint: String, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = {
+            Column {
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Text(label, color = Chassis.text, fontFamily = ChassisType.ui, fontSize = 14.sp)
+                    Text(shortcut, color = Chassis.muted, fontFamily = ChassisType.ui, fontSize = 12.sp)
+                }
+                Text(hint, color = Chassis.muted, fontFamily = ChassisType.ui, fontSize = 11.sp)
+            }
+        },
+        onClick = onClick,
+    )
+}
 
 @Composable
 fun SongTitle(
@@ -564,7 +632,7 @@ fun SongTitle(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> Unit) {
+fun SongStrip(state: WorkstationState, workstation: Workstation) {
     val chain = state.project.chain
     val current = state.project.arrangements.getOrNull(state.project.arrangement)
     var name by remember(current?.name, state.project.arrangement) { mutableStateOf(current?.name ?: "Main") }
@@ -597,13 +665,6 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
             )
             ChassisKey(label = "ADD", active = false, onClick = workstation::addBar, hint = "Appends the pattern on screen as one bar.")
             ChassisKey(label = "DROP", active = false, onClick = workstation::removeBar, hint = "Removes the last bar.")
-            ChassisKey(label = "SAVE", active = false, onClick = onSave, hint = "Writes the song file on this machine.")
-            ChassisKey(
-                label = "NEW SONG",
-                active = false,
-                onClick = workstation::newSong,
-                hint = "Press twice. The second press replaces this song with an empty one at 128 BPM.",
-            )
         }
         Text(
             "Each bar shows its slot. Drag the row sideways to scroll. Hold a bar, then drag, to move it. + copies it. × removes it.",

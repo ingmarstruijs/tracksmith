@@ -60,13 +60,16 @@ fun BenchFrame(
     ) {
         if (compact) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SongTitle(
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FileMenu(doors)
+                    SongTitle(
                     name = state.project.name,
                     onRename = workstation::renameSong,
                     fontSize = 20.sp,
                     fieldHeight = 36.dp,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.weight(1f),
                 )
+                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -79,6 +82,7 @@ fun BenchFrame(
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FileMenu(doors)
                 SongTitle(
                     name = state.project.name,
                     onRename = workstation::renameSong,
@@ -101,7 +105,7 @@ fun BenchFrame(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             TransportCluster(state, workstation, showPlay = true, showPatterns = true)
-            SongStrip(state, workstation, onSave = doors.save)
+            SongStrip(state, workstation)
         }
         Row(
             Modifier.weight(1f).fillMaxWidth(),

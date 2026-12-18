@@ -38,7 +38,12 @@ fun PhoneBench(
     effects: AcceleratorEffects,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            FileMenu(doors)
             SongTitle(
                 name = state.project.name,
                 onRename = workstation::renameSong,
@@ -122,7 +127,7 @@ fun PhoneBench(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    SongStrip(state, workstation, onSave = doors.save)
+                    SongStrip(state, workstation)
                     TransportCluster(state, workstation, showPlay = false, showPatterns = true)
                 }
             }

@@ -634,11 +634,12 @@ class Workstation(
         }
     }
 
-    fun newSong() {
+    fun newSong(): Boolean {
+        var replaced = false
         update {
             if (!confirmNew) {
                 confirmNew = true
-                status = "NEW SONG again replaces this song with an empty one at 128."
+                status = "New again replaces this song with an empty one at 128."
                 return@update
             }
             confirmNew = false
@@ -652,9 +653,11 @@ class Workstation(
             anchorRow = 0
             selecting = false
             playheadRow = null
+            replaced = true
             status = "Empty song. SLOT is one pattern. SONG is the bar order, still empty, so SLOT 01 loops."
         }
-        pushHardware()
+        if (replaced) pushHardware()
+        return replaced
     }
 
     fun continueSelection() {

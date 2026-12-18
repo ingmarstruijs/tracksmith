@@ -22,6 +22,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -132,6 +133,7 @@ fun WorkstationScreen(
         setPage = { pageName = it.name },
         save = doors.save,
         open = doors.open,
+        newSong = doors.newSong,
         carry = doors.carry,
         catch = doors.catch,
         wav = doors.wav,
@@ -162,6 +164,22 @@ fun WorkstationScreen(
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 val command = event.isCtrlPressed || event.isMetaPressed
                 when {
+                    command && event.key == Key.N -> {
+                        doors.newSong()
+                        true
+                    }
+                    command && event.key == Key.O -> {
+                        doors.open()
+                        true
+                    }
+                    command && event.isShiftPressed && event.key == Key.S -> {
+                        doors.saveAs()
+                        true
+                    }
+                    command && event.key == Key.S -> {
+                        doors.save()
+                        true
+                    }
                     command && event.key == Key.K -> {
                         openGo()
                         help = false

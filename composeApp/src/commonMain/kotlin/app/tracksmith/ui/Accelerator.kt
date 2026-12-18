@@ -52,6 +52,7 @@ class AcceleratorEffects(
     val setPage: (PhonePage) -> Unit,
     val save: () -> Unit,
     val open: () -> Unit,
+    val newSong: () -> Unit = {},
     val carry: () -> Unit,
     val catch: () -> Unit,
     val wav: () -> Unit,
@@ -229,7 +230,7 @@ fun applyAccelerator(
             reviseDraft(workstation, draft)
         }
         AcceleratorCommand.Help -> workstation.setStatus("play, slot, vocal, rhythm, new, clear row, duplicate")
-        AcceleratorCommand.NewSong -> workstation.newSong()
+        AcceleratorCommand.NewSong -> effects.newSong()
         AcceleratorCommand.Rhythm -> workstation.pullRhythm()
         AcceleratorCommand.ClearRow -> workstation.clearRow()
         AcceleratorCommand.ClearColumn -> workstation.clearColumn()

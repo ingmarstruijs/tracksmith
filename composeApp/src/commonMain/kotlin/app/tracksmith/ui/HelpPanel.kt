@@ -28,7 +28,7 @@ private data class HelpTopic(val title: String, val body: String)
 private val topics = listOf(
     HelpTopic(
         "Play",
-        "PLAY asks which arrangement to hear when there is more than one, then starts at its first bar. PLAY again jumps back to bar 1 of the one that is playing. STOP halts. REC writes pad hits into the grid. It does not open the microphone. SLOT follows the MPK Mini: top row 05–08, bottom row 01–04, and those keys share the width of the panel. Each bar shows its slot, such as 01 GROOVE. Drag that row sideways to scroll. Hold a bar, then drag, to move it. + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. DELETE removes the one on screen, and the song keeps the last one. NEW SONG sits with those keys. Press it twice to replace the loaded song with an empty one at 128. SAVE writes the song file.",
+        "PLAY asks which arrangement to hear when there is more than one, then starts at its first bar. PLAY again jumps back to bar 1 of the one that is playing. STOP halts. REC writes pad hits into the grid. It does not open the microphone. SLOT follows the MPK Mini: top row 05–08, bottom row 01–04, and those keys share the width of the panel. Each bar shows its slot, such as 01 GROOVE. Drag that row sideways to scroll. Hold a bar, then drag, to move it. + copies it, × removes it. ADD appends the slot on screen. NEW starts another list. DELETE removes the one on screen, and the song keeps the last one. FILE holds New, Open, Save and Save As. New asks once, then replaces the song with an empty one at 128. Save writes the current file. Save As picks a new file.",
     ),
     HelpTopic(
         "Grid",
@@ -48,7 +48,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Files",
-        "SAVE and OPEN keep the .tsm on this machine. CARRY hands that file to the system so you can move it to a tablet or phone. CATCH opens a .tsm that arrived. Both sides show the same bench code. TRACKSMITH does not upload the project.",
+        "FILE, at the left of the song name, is New, Open, Save and Save As. Ctrl+N, Ctrl+O, Ctrl+S and Ctrl+Shift+S do the same. The .tsm stays on this machine. CARRY hands that file to the system so you can move it to a tablet or phone. CATCH opens a .tsm that arrived. Both sides show the same bench code. TRACKSMITH does not upload the project.",
     ),
     HelpTopic(
         "MPK Mini",
