@@ -21,6 +21,51 @@ class WorkstationTest {
     }
 
     @Test
+    fun muteFollowsTheColumnNotTheInstrumentAcrossPatterns() {
+        val note = Cell(pitch = 48, instrument = 3, volume = 100)
+        val song = Project().normalized()
+            .withCell(0, 0, 0, note)
+            .withCell(0, 1, 1, note)
+            .withCell(1, 0, 0, note)
+            .withCell(1, 0, 1, note)
+        runWs(song) { ws ->
+            ws.toggleColumnMute(0)
+            ws.play()
+            ws.onClockTick()
+            assertTrue(ws.state.value.litPads.isEmpty())
+            ws.onClockTick()
+            assertEquals(setOf(2), ws.state.value.litPads)
+
+            ws.stop()
+            ws.requestPattern(1)
+            ws.play()
+            ws.onClockTick()
+            assertTrue(ws.state.value.litPads.isEmpty())
+            ws.toggleColumnMute(0)
+            ws.onClockTick()
+            assertEquals(setOf(2), ws.state.value.litPads)
+            assertEquals(song.patterns, ws.state.value.project.patterns)
+        }
+    }
+
+    @Test
+    fun muteLeavesLiveInputAvailableAndResetsWhenChangingSongs() = runWs { ws ->
+        ws.toggleColumnMute(0)
+        ws.toggleRecord()
+        ws.hitPad(0, 111)
+        assertEquals(1, cell(ws, 0, 0).instrument)
+        assertTrue(0 in ws.state.value.litPads)
+
+        ws.newSong()
+        assertEquals(setOf(0), ws.state.value.mutedColumns)
+        ws.newSong()
+        assertTrue(ws.state.value.mutedColumns.isEmpty())
+        ws.toggleColumnMute(2)
+        ws.replaceProject(Project.demo())
+        assertTrue(ws.state.value.mutedColumns.isEmpty())
+    }
+
+    @Test
     fun demoSongMovesToTheNextSection() = runWs(Project.demo()) { ws ->
         val song = ws.state.value.project
         assertEquals("Hard Peak", song.name)

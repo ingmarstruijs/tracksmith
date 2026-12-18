@@ -20,10 +20,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -48,6 +51,9 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,7 +96,7 @@ fun TrackerGrid(
         val stretchedRow = (maxHeight - HeaderHeight - 16.dp) / rows
         val rowHeight = if (stretchedRow > minRow) stretchedRow else minRow
         val stretchedCell = (maxWidth - RowLabel - 16.dp) / Track.CHANNELS
-        val cellWidth = if (stretchedCell > 96.dp) stretchedCell else 96.dp
+        val cellWidth = maxOf(stretchedCell, if (LocalTouch.current) 120.dp else 96.dp)
         val cellFont = if (rowHeight > 32.dp) 13.sp else 12.sp
         Column(
             Modifier
@@ -137,7 +143,9 @@ fun TrackerGrid(
                     fontSize = 11.sp,
                 )
                 state.project.kit.forEachIndexed { index, voice ->
-                    TrackHead(state, index, voice.short, Modifier.width(cellWidth))
+                    TrackHead(state, index, voice.short, Modifier.width(cellWidth)) {
+                        workstation.toggleColumnMute(index)
+                    }
                 }
             }
             pattern.channels.first().cells.indices.forEach { row ->
@@ -159,6 +167,7 @@ fun TrackerGrid(
                     repeat(Track.CHANNELS) { channel ->
                         val cell = pattern.channels[channel].cells[row]
                         val selected = state.covers(channel, row)
+                        val muted = channel in state.mutedColumns
                         val cellShape = RoundedCornerShape(6.dp)
                         Box(
                             Modifier
@@ -186,6 +195,7 @@ fun TrackerGrid(
                                 color = when {
                                     selected -> Chassis.amber
                                     cell.pitch == null -> Chassis.muted.copy(alpha = 0.55f)
+                                    muted -> Chassis.muted
                                     else -> Chassis.text
                                 },
                                 fontFamily = FontFamily.Monospace,
@@ -201,7 +211,13 @@ fun TrackerGrid(
 }
 
 @Composable
-private fun TrackHead(state: WorkstationState, index: Int, short: String, modifier: Modifier) {
+private fun TrackHead(
+    state: WorkstationState,
+    index: Int,
+    short: String,
+    modifier: Modifier,
+    onToggleMute: () -> Unit,
+) {
     val sample = state.project.slotSamples.find { it.slot == index }
     val sampleName = sample?.name ?: "808"
     val tune = (sample?.root ?: Track.DRUM_PITCH) - Track.DRUM_PITCH
@@ -210,54 +226,78 @@ private fun TrackHead(state: WorkstationState, index: Int, short: String, modifi
     val decay = sample?.decay ?: 127
     val accent = padAccent(index)
     val here = index == state.cursorChannel
+    val muted = index in state.mutedColumns
     val shape = RoundedCornerShape(6.dp)
     val number = "%02d".format(index + 1)
-    ChassisTip(
-        "Pad $number, $sampleName. Level $level, tune $tuneLabel semitones, decay $decay. The knobs follow this pad while the cursor is in this column.",
-        modifier.padding(end = 4.dp),
+    Column(
+        modifier
+            .padding(end = 4.dp)
+            .clip(shape)
+            .background(if (here) accent.copy(alpha = 0.16f) else Color.Transparent)
+            .padding(horizontal = 4.dp, vertical = 2.dp),
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(if (here) accent.copy(alpha = 0.16f) else Color.Transparent)
-                .padding(horizontal = 4.dp, vertical = 2.dp),
-        ) {
-            Box(Modifier.fillMaxWidth().height(3.dp).background(accent))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    number,
-                    color = accent,
-                    fontFamily = ChassisType.ui,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
-                )
-                Text(
-                    short,
-                    color = if (here) Chassis.text else accent,
-                    fontFamily = ChassisType.ui,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(start = 6.dp),
-                    maxLines = 1,
-                )
+        Box(Modifier.fillMaxWidth().height(3.dp).background(accent.copy(alpha = if (muted) 0.4f else 1f)))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ChassisTip(
+                "Pad $number, $sampleName. Level $level, tune $tuneLabel semitones, decay $decay. The knobs follow this pad while the cursor is in this column.",
+                Modifier.weight(1f),
+            ) {
+                Column(Modifier.alpha(if (muted) 0.65f else 1f)) {
+                    Text(
+                        "$number $short",
+                        color = if (here) Chassis.text else accent,
+                        fontFamily = ChassisType.ui,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        sampleName,
+                        color = Chassis.text,
+                        fontFamily = ChassisType.ui,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        "Lv$level ${tuneLabel}st",
+                        color = Chassis.muted,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 9.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-            Text(
-                sampleName,
-                color = Chassis.text,
-                fontFamily = ChassisType.ui,
-                fontSize = 11.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                "Lv $level · ${tuneLabel}st",
-                color = Chassis.muted,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            ChassisTip(
+                if (muted) "Unmute column $number ($short)." else "Mute column $number ($short).",
+            ) {
+                Box(
+                    Modifier
+                        .size(if (LocalTouch.current) 48.dp else 26.dp, 48.dp)
+                        .toggleable(value = muted, role = Role.Switch, onValueChange = { onToggleMute() })
+                        .semantics { contentDescription = "Mute column $number ($short)" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        Modifier
+                            .size(24.dp)
+                            .clip(shape)
+                            .background(if (muted) Chassis.amber.copy(alpha = 0.22f) else Chassis.panelRaised)
+                            .border(1.dp, if (muted) Chassis.amber else Chassis.line, shape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "M",
+                            color = if (muted) Chassis.amber else Chassis.muted,
+                            fontFamily = ChassisType.ui,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -118,13 +118,15 @@ class VoiceEngine(
         }
     }
 
-    fun noteOn(slot: Int, velocity: Int, pitch: Int) {
+    fun noteOn(slot: Int, velocity: Int, pitch: Int, trackerChannel: Int? = null) {
         if (slot !in frames.indices || velocity <= 0) return
-        var cutoff = 1f
-        val played = runBlocking {
+        runBlocking {
             mutex.withLock {
-                cutoff = cutoffs[slot] / 127f
-                val sample = frames[slot] ?: return@withLock false
+                val sample = frames[slot]
+                if (sample == null) {
+                    synth.noteOn(slot, velocity, pitch, cutoffs[slot] / 127f, trackerChannel)
+                    return@withLock
+                }
                 val voice = voices[slot]
                 voice.pcm = sample
                 voice.position = 0.0
@@ -133,10 +135,21 @@ class VoiceEngine(
                 voice.low = 0f
                 voice.env = 1f
                 voice.alive = true
-                true
+                voice.trackerChannel = trackerChannel
             }
         }
-        if (!played) synth.noteOn(slot, velocity, pitch, cutoff)
+    }
+
+    fun stopTrackerChannel(channel: Int) {
+        runBlocking {
+            mutex.withLock {
+                // A pad can be shared by multiple columns or played live.
+                for (voice in voices) {
+                    if (voice.trackerChannel == channel) voice.alive = false
+                }
+                synth.stopTrackerChannel(channel)
+            }
+        }
     }
 
     fun render(destination: FloatArray, offset: Int, count: Int) {
@@ -215,6 +228,7 @@ class VoiceEngine(
         var low: Float = 0f
         var env: Float = 1f
         var alive: Boolean = false
+        var trackerChannel: Int? = null
 
         fun next(cutoff: Float, gain: Float, decay: Int): Float {
             val buffer = pcm

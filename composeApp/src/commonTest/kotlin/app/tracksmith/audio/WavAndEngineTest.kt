@@ -9,6 +9,7 @@ import kotlin.math.abs
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -33,6 +34,33 @@ class WavAndEngineTest {
         val rendered = FloatArray(200)
         engine.render(rendered, 0, rendered.size)
         assertTrue(rendered.sumOf { abs(it.toDouble()) } > 20.0)
+    }
+
+    @Test
+    fun stoppingATrackerColumnSilencesItsVoiceButNotOtherOwnersOfThePad() {
+        for (loadedSample in listOf(false, true)) {
+            val engine = VoiceEngine()
+            if (loadedSample) engine.load(0, FloatArray(1024) { 0.8f }, 48, 127)
+            val buffer = FloatArray(64)
+            fun plays(): Boolean {
+                engine.render(buffer, 0, buffer.size)
+                return buffer.any { abs(it) > 0.001f }
+            }
+
+            engine.noteOn(0, 100, 48, trackerChannel = 3)
+            assertTrue(plays())
+            engine.stopTrackerChannel(3)
+            assertFalse(plays())
+
+            engine.noteOn(0, 100, 48, trackerChannel = 3)
+            engine.noteOn(0, 100, 48, trackerChannel = 4)
+            engine.stopTrackerChannel(3)
+            assertTrue(plays())
+
+            engine.noteOn(0, 100, 48)
+            engine.stopTrackerChannel(4)
+            assertTrue(plays())
+        }
     }
 
     @Test

@@ -32,7 +32,7 @@ private val topics = listOf(
     ),
     HelpTopic(
         "Grid",
-        "Each column header is that pad: its number, short name, sample, level and tune. The cursor column is marked, and the knobs follow that pad. Click a cell. Drag across cells, down a row number, or along a column name to select. A selection offers CONTINUE, which repeats that block down the same lanes, and MELODY, which writes a fitting line on the next free lane. Shift+arrows also selects. Ctrl+C copies, Ctrl+V pastes, Ctrl+D duplicates the block below. Ctrl+Backspace clears the row. Ctrl+Shift+Backspace clears the column. Delete clears the cell or the selection. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. They write into the grid only while REC is on. [ and ] change octave.",
+        "Each column header is that pad: its number, short name, sample, level and tune. Use M to mute or unmute that column across all patterns without changing the song file. You can still play the pads, edit and record. The cursor column is marked, and the knobs follow that pad. Click a cell. Drag across cells, down a row number, or along a column name to select. A selection offers CONTINUE, which repeats that block down the same lanes, and MELODY, which writes a fitting line on the next free lane. Shift+arrows also selects. Ctrl+C copies, Ctrl+V pastes, Ctrl+D duplicates the block below. Ctrl+Backspace clears the row. Ctrl+Shift+Backspace clears the column. Delete clears the cell or the selection. zsxdcvgbhnjm play the lower octave, q2w3er5t6y7u the upper. They write into the grid only while REC is on. [ and ] change octave.",
     ),
     HelpTopic(
         "Pads",

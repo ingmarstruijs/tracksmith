@@ -41,7 +41,13 @@ class DrumSynth {
         }
     }
 
-    fun noteOn(slot: Int, velocity: Int, pitch: Int = Track.DRUM_PITCH, cutoff: Float = 1f) {
+    fun noteOn(
+        slot: Int,
+        velocity: Int,
+        pitch: Int = Track.DRUM_PITCH,
+        cutoff: Float = 1f,
+        trackerChannel: Int? = null,
+    ) {
         if (slot !in voices.indices || velocity <= 0) return
         val ratio = 2.0.pow((pitch - Track.DRUM_PITCH) / 12.0)
         runBlocking {
@@ -51,9 +57,14 @@ class DrumSynth {
                     velocity.coerceIn(1, 127) / 127f,
                     ratio * 2.0.pow((Track.DRUM_PITCH - roots[slot]) / 12.0),
                     cutoff.coerceIn(0.02f, 1f),
+                    trackerChannel,
                 )
             }
         }
+    }
+
+    fun stopTrackerChannel(channel: Int) {
+        runBlocking { mutex.withLock { voices.forEach { it.stopFrom(channel) } } }
     }
 
     fun render(destination: FloatArray, offset: Int, count: Int) {
@@ -88,18 +99,24 @@ private class Voice {
     private var noise: Int = 0x1234567
     private var active: Boolean = false
     private var env: Float = 1f
+    private var trackerChannel: Int? = null
 
-    fun trigger(kind: Int, level: Float, ratio: Double, cutoff: Float) {
+    fun trigger(kind: Int, level: Float, ratio: Double, cutoff: Float, trackerChannel: Int?) {
         this.kind = kind
         this.level = level
         this.ratio = ratio
         this.cutoff = cutoff
+        this.trackerChannel = trackerChannel
         low = 0f
         sampleIndex = 0
         phase = 0.0
         highPass = 0f
         env = 1f
         active = true
+    }
+
+    fun stopFrom(channel: Int) {
+        if (trackerChannel == channel) active = false
     }
 
     fun retune(factor: Double) {

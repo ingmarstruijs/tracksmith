@@ -39,6 +39,7 @@ data class WorkstationState(
     val playheadRow: Int?,
     val playing: Boolean,
     val recording: Boolean,
+    val mutedColumns: Set<Int>,
     val padMode: PadMode,
     val levelSlot: Int,
     val armedMicSlot: Int?,
@@ -106,6 +107,7 @@ class Workstation(
     private var playheadRow: Int? = null
     private var playing: Boolean = false
     private var recording: Boolean = false
+    private var mutedColumns: Set<Int> = emptySet()
     private var padMode: PadMode = PadMode.DRUM_KIT
     private var levelSlot: Int = 0
     private var armedMicSlot: Int? = null
@@ -251,6 +253,16 @@ class Workstation(
     fun togglePlay() {
         val start = runBlocking { mutex.withLock { !playing } }
         if (start) requestPlay() else stop()
+    }
+
+    fun toggleColumnMute(column: Int) {
+        if (column !in 0 until Track.CHANNELS) return
+        update {
+            val mute = column !in mutedColumns
+            mutedColumns = if (mute) mutedColumns + column else mutedColumns - column
+            if (mute) engine.stopTrackerChannel(column)
+            status = "Column ${column + 1} ${if (mute) "muted" else "unmuted"}"
+        }
     }
 
     fun toggleRecord() {
@@ -659,6 +671,7 @@ class Workstation(
             confirmNew = false
             suggestRhythm = false
             project = Project(name = "Untitled", bpm = 128).normalized()
+            mutedColumns = emptySet()
             chainStep = 0
             followChain = false
             cursorChannel = 0
@@ -938,12 +951,13 @@ class Workstation(
             val row = nextRow.mod(length)
             playheadRow = row
             val pads = mutableSetOf<Int>()
-            project.patterns[project.activePattern].channels.forEach { channel ->
-                val cell = channel.cells.getOrNull(row) ?: return@forEach
+            project.patterns[project.activePattern].channels.forEachIndexed { column, channel ->
+                if (column in mutedColumns) return@forEachIndexed
+                val cell = channel.cells.getOrNull(row) ?: return@forEachIndexed
                 val pitch = cell.pitch
                 if (pitch != null && cell.instrument in 1..Track.PADS) {
                     pads += cell.instrument - 1
-                    engine.noteOn(cell.instrument - 1, cell.volume.coerceAtLeast(1), pitch)
+                    engine.noteOn(cell.instrument - 1, cell.volume.coerceAtLeast(1), pitch, trackerChannel = column)
                 }
             }
             litPads = pads.toSet()
@@ -1090,6 +1104,7 @@ class Workstation(
             project = normalized
             playing = false
             recording = false
+            mutedColumns = emptySet()
             playheadRow = null
             cursorChannel = 0
             cursorRow = 0
@@ -1222,6 +1237,7 @@ class Workstation(
         playheadRow = playheadRow,
         playing = playing,
         recording = recording,
+        mutedColumns = mutedColumns,
         padMode = padMode,
         levelSlot = levelSlot,
         armedMicSlot = armedMicSlot,
