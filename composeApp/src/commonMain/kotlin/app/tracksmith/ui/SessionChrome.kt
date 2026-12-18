@@ -3,6 +3,7 @@ package app.tracksmith.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -492,6 +494,7 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
     val chain = state.project.chain
     val current = state.project.arrangements.getOrNull(state.project.arrangement)
     var name by remember(current?.name, state.project.arrangement) { mutableStateOf(current?.name ?: "Main") }
+    val metrics = LocalChassisMetrics.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             ChassisMark("ARRANGEMENT")
@@ -511,59 +514,72 @@ fun SongStrip(state: WorkstationState, workstation: Workstation, onSave: () -> U
             ChassisKey(label = "SAVE", active = false, onClick = onSave)
         }
         Text(
-            "Drag a bar to move it. + copies that bar. × removes it. ADD appends the slot on screen. SAVE writes every arrangement.",
+            "Drag a bar to move it. + copies that bar. × removes it. ADD appends the slot on screen.",
             color = Chassis.muted,
             fontFamily = ChassisType.ui,
             fontSize = 13.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
-        if (state.project.arrangements.size > 1) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                state.project.arrangements.forEachIndexed { index, item ->
-                    ChassisKey(
-                        label = item.name,
-                        active = index == state.project.arrangement,
-                        onClick = { workstation.selectArrangement(index) },
-                    )
-                }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(metrics.keyHeight)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            state.project.arrangements.forEachIndexed { index, item ->
+                ChassisKey(
+                    label = item.name,
+                    active = index == state.project.arrangement,
+                    onClick = { workstation.selectArrangement(index) },
+                )
             }
         }
-        if (chain.isEmpty()) {
-            Text(
-                "No bars yet, so the slot on screen loops.",
-                color = Chassis.muted,
-                fontFamily = ChassisType.ui,
-                fontSize = 13.sp,
-            )
-        } else {
-            val bounds = remember { mutableStateMapOf<Int, Rect>() }
-            var dragging by remember { mutableStateOf<Int?>(null) }
-            var hover by remember { mutableStateOf<Int?>(null) }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                chain.forEachIndexed { step, pattern ->
-                    val here = state.chainStep == step && state.project.activePattern == pattern
-                    BarChip(
-                        label = "${step + 1} ${state.project.patterns[pattern].name}",
-                        active = here,
-                        targeted = hover == step && dragging != null && dragging != step,
-                        onOpen = { workstation.requestChainStep(step) },
-                        onCopy = { workstation.duplicateBar(step) },
-                        onRemove = { workstation.removeBar(step) },
-                        onPlace = { bounds[step] = it },
-                        onDrag = { point ->
-                            dragging = step
-                            hover = bounds.entries.firstOrNull { (_, rect) -> rect.contains(point) }?.key
-                        },
-                        onDrop = {
-                            val target = hover
-                            if (target != null && target != step) workstation.moveBar(step, target)
-                            dragging = null
-                            hover = null
-                        },
-                    )
+        Box(Modifier.fillMaxWidth().height(metrics.keyHeight), contentAlignment = Alignment.CenterStart) {
+            if (chain.isEmpty()) {
+                Text(
+                    "No bars yet, so the slot on screen loops.",
+                    color = Chassis.muted,
+                    fontFamily = ChassisType.ui,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                val bounds = remember { mutableStateMapOf<Int, Rect>() }
+                var dragging by remember { mutableStateOf<Int?>(null) }
+                var hover by remember { mutableStateOf<Int?>(null) }
+                Row(
+                    Modifier
+                        .height(metrics.keyHeight)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    chain.forEachIndexed { step, pattern ->
+                        val here = state.chainStep == step && state.project.activePattern == pattern
+                        BarChip(
+                            label = "${step + 1} ${state.project.patterns[pattern].name}",
+                            active = here,
+                            targeted = hover == step && dragging != null && dragging != step,
+                            onOpen = { workstation.requestChainStep(step) },
+                            onCopy = { workstation.duplicateBar(step) },
+                            onRemove = { workstation.removeBar(step) },
+                            onPlace = { bounds[step] = it },
+                            onDrag = { point ->
+                                dragging = step
+                                hover = bounds.entries.firstOrNull { (_, rect) -> rect.contains(point) }?.key
+                            },
+                            onDrop = {
+                                val target = hover
+                                if (target != null && target != step) workstation.moveBar(step, target)
+                                dragging = null
+                                hover = null
+                            },
+                        )
+                    }
                 }
             }
         }
