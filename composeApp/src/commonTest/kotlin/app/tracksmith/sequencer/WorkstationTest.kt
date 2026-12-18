@@ -119,9 +119,10 @@ class WorkstationTest {
             cell = Cell(pitch = Track.DRUM_PITCH, instrument = 5, volume = 0x64, effect = 0),
         )
         ws.replaceProject(marked)
+        ws.setPadMode(PadMode.PATTERN_TRIG)
         ws.play()
         ws.onClockTick()
-        ws.requestPattern(1)
+        ws.hitPad(1, 100)
         assertEquals(1, ws.state.value.pendingPattern)
         assertEquals(0, ws.state.value.project.activePattern)
         ws.onClockTick()

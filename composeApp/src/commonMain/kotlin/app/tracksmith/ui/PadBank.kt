@@ -26,6 +26,7 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -134,27 +135,44 @@ private fun Pad(
     onHit: (Int) -> Unit,
     modifier: Modifier,
 ) {
-    val lit = index in state.litPads
+    val trig = state.padMode == PadMode.PATTERN_TRIG
+    val activeSlot = trig && state.project.activePattern == index
+    val queuedSlot = trig && !activeSlot && state.pendingPattern == index
+    val slotStatus = when {
+        activeSlot -> "Active"
+        queuedSlot -> "Queued"
+        else -> null
+    }
+    // Sample hits and the tracker column do not indicate which pattern is active.
+    val lit = !trig && index in state.litPads
+    val cursorTarget = !trig && targeted
     val accent = padAccent(index)
     val shape = RoundedCornerShape(16.dp)
     val border = when {
         lit -> accent
-        targeted -> Chassis.amber
+        activeSlot || cursorTarget -> Chassis.amber
         state.learning == "pad:$index" -> Chassis.amber
         state.capturing && state.armedMicSlot == index -> Chassis.rec
         state.padMode == PadMode.MIC_SAMPLE && state.armedMicSlot == index -> Chassis.rec
-        state.padMode == PadMode.PATTERN_TRIG && state.project.activePattern == index -> accent
-        state.padMode == PadMode.PATTERN_TRIG && state.pendingPattern == index -> Chassis.amberDim
+        queuedSlot -> Chassis.amberDim
         else -> accent.copy(alpha = 0.7f)
+    }
+    val background = when {
+        lit -> accent
+        activeSlot -> Chassis.playhead
+        else -> Chassis.panelRaised
     }
     ChassisTip(padHint(state, index), modifier) {
     Column(
         Modifier
             .fillMaxSize()
             .clip(shape)
-            .background(if (lit) accent else Chassis.panelRaised)
-            .border(if (targeted && !lit) 2.dp else 1.dp, border, shape)
-            .semantics { contentDescription = "Pad ${index + 1}" }
+            .background(background)
+            .border(if (activeSlot || (cursorTarget && !lit)) 2.dp else 1.dp, border, shape)
+            .semantics {
+                contentDescription = if (trig) "Slot ${index + 1}" else "Pad ${index + 1}"
+                slotStatus?.let { stateDescription = it }
+            }
             .wavDrop { name, bytes ->
                 workstation.setCursor(index, state.cursorRow)
                 workstation.loadWav(name, bytes)
@@ -211,9 +229,14 @@ private fun Pad(
                 maxLines = 1,
             )
             Text(
-                padCaption(state, index),
-                color = if (lit) Chassis.void.copy(alpha = 0.75f) else Chassis.muted,
+                slotStatus?.uppercase() ?: padCaption(state, index),
+                color = when {
+                    lit -> Chassis.void.copy(alpha = 0.75f)
+                    slotStatus != null -> Chassis.amber
+                    else -> Chassis.muted
+                },
                 fontFamily = ChassisType.ui,
+                fontWeight = if (slotStatus != null) FontWeight.Bold else FontWeight.Normal,
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
