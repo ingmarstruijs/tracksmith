@@ -68,12 +68,12 @@ class WorkstationTest {
     @Test
     fun demoSongMovesToTheNextSection() = runWs(Project.demo()) { ws ->
         val song = ws.state.value.project
-        assertEquals("Hard Peak", song.name)
-        assertEquals(148, song.bpm)
-        assertEquals("GROOVE", song.patterns[0].name)
+        assertEquals("Riot Faint", song.name)
+        assertEquals(200, song.bpm)
+        assertEquals("RIOT", song.patterns[0].name)
         assertEquals(16, song.chain.size)
-        assertEquals(53, song.patterns[0].channels[6].cells[2].pitch)
-        assertEquals("dist kick", song.slotSamples.first { it.slot == 0 }.name)
+        assertEquals(64, song.patterns[0].channels[4].cells[2].pitch)
+        assertEquals("terror kick", song.slotSamples.first { it.slot == 0 }.name)
         ws.play()
         repeat(33) { ws.onClockTick() }
         assertEquals(2, ws.state.value.chainStep)
@@ -220,7 +220,7 @@ class WorkstationTest {
     @Test
     fun newSongClearsOnTheSecondPress() = runWs(Project.demo()) { ws ->
         ws.newSong()
-        assertEquals("Hard Peak", ws.state.value.project.name)
+        assertEquals("Riot Faint", ws.state.value.project.name)
         ws.newSong()
         assertEquals("Untitled", ws.state.value.project.name)
         assertTrue(ws.state.value.project.chain.isEmpty())
@@ -230,8 +230,8 @@ class WorkstationTest {
     fun renameSongChangesTheTitleOnly() = runWs(Project.demo()) { ws ->
         ws.renameSong("  Night Bus  ")
         assertEquals("Night Bus", ws.state.value.project.name)
-        assertEquals(148, ws.state.value.project.bpm)
-        assertEquals("GROOVE", ws.state.value.project.patterns[0].name)
+        assertEquals(200, ws.state.value.project.bpm)
+        assertEquals("RIOT", ws.state.value.project.patterns[0].name)
         ws.renameSong("   ")
         assertEquals("Night Bus", ws.state.value.project.name)
     }

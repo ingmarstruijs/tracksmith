@@ -27,8 +27,9 @@ Open a `.tsm` from [`examples/`](./examples/) with **FILE → Open**. The wavs a
 - `one-drop.tsm` — dub, 72 BPM
 - `redline-signal.tsm` — uptempo hardcore, 228 BPM
 - `soundz-floor.tsm` — hardcore, 186 BPM
+- `riot-faint.tsm` — dark punk hardcore terror, 200 BPM
 
-The app boots into Hard Peak, a short 808 demo at 148 BPM.
+The app boots into Riot Faint, dark punk hardcore terror at 200 BPM.
 
 ## Requirements
 
