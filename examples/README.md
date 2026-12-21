@@ -29,3 +29,9 @@ Uptempo hardcore at 228 BPM (`redline-signal.tsm`). The 56-bar arrangement opens
 Both radio clips are from [NASA Historical Sounds](https://www.nasa.gov/historical-sounds/), trimmed, filtered and converted to mono 48 kHz WAV. NASA is the source of the recordings and is not affiliated with this project.
 
 The track reuses the built-in distorted hat and clap from Fugue State Audio's [Stargate sample pack](https://github.com/stargatedaw/stargate-sample-pack) and the open hat from [Octal house-core](https://github.com/octalmusic/octal-samples), both CC0. The two kicks and the rave stab are original; `python3 examples/uptempo.py` regenerates those three WAVs and the score.
+
+## Riot Faint
+
+Dark punk hardcore terror at 200 BPM (`riot-faint.tsm`). This is also the song the workstation boots into. Sixteen-step bars walk a riot groove, reverse-bass drop, punk break, shouted vocal bars, and a second drop.
+
+The kit is original 48 kHz synthesis: distorted terror kick, punk snare, tight hat, gated reverse bass in E, and a metallic stab. Three vocal shouts — `terror/vocal-riot.wav` ("RIOT"), `terror/vocal-nofuture.wav` ("NO FUTURE"), and `terror/vocal-hey.wav` ("HEY! TERROR!") — are processed megaphone takes. `python3 examples/terror.py` regenerates the WAVs and the score.

@@ -251,6 +251,64 @@ class WavAndEngineTest {
     }
 
     @Test
+    fun riotFaintBootsWithItsKitAndPlaysTheArrangement() {
+        val text = checkNotNull(
+            WavAndEngineTest::class.java.classLoader.getResourceAsStream("riot-faint.tsm"),
+        ).use { it.readBytes().decodeToString() }
+        val project = ProjectCodec.decode(text)
+        assertEquals(Project.demo(), project)
+        assertEquals("Riot Faint", project.name)
+        assertEquals(200, project.bpm)
+        assertEquals(16, project.chain.size)
+        assertEquals(8, project.slotSamples.size)
+
+        var tick: (() -> Unit)? = null
+        val clock = object : SequencerClock {
+            override fun start(bpm: Int, onTick: () -> Unit) {
+                assertEquals(200, bpm)
+                tick = onTick
+            }
+            override fun stop() { tick = null }
+            override fun setBpm(bpm: Int) = Unit
+        }
+        val engine = VoiceEngine()
+        val workstation = Workstation(Project(), clock, engine)
+        try {
+            workstation.replaceProject(project)
+            for (slot in project.slotSamples) {
+                val pcm = assertNotNull(engine.peek(slot.slot), slot.name)
+                assertTrue(pcm.any { abs(it) > 0.05f }, slot.name)
+            }
+            for ((slot, clip) in listOf(5 to "vocal-hey", 6 to "vocal-riot", 7 to "vocal-nofuture")) {
+                assertEquals("bundled:terror/$clip.wav", project.slotSamples[slot].path)
+                assertTrue(checkNotNull(engine.peek(slot)).size > 24_000, clip)
+            }
+
+            workstation.requestPlay()
+            val onTick = assertNotNull(tick)
+            val played = mutableSetOf<Int>()
+            val pcm = FloatArray(48_000 * 60 / (project.bpm * 4))
+            for ((bar, pattern) in project.chain.withIndex()) {
+                repeat(project.patternLength) { row ->
+                    onTick()
+                    val state = workstation.state.value
+                    assertEquals(bar, state.chainStep)
+                    assertEquals(pattern, state.project.activePattern)
+                    assertEquals(row, state.playheadRow)
+                    played += state.litPads
+                    engine.render(pcm, 0, pcm.size)
+                    if (state.litPads.isNotEmpty()) assertTrue(pcm.any { abs(it) > 0.003f })
+                }
+            }
+            assertEquals((0..7).toSet(), played)
+            onTick()
+            assertEquals(0, workstation.state.value.chainStep)
+        } finally {
+            workstation.close()
+        }
+    }
+
+    @Test
     fun cutoffAudiblyDampensHighFrequencies() {
         val tone = FloatArray(2_400) { i -> sin(2.0 * PI * 4_000.0 * i / 48_000.0).toFloat() * 0.8f }
         fun energyAt(cutoff: Int): Double {
